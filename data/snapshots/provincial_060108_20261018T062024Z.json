@@ -1,0 +1,168 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "060108",
+  "distrito": "LLACANORA",
+  "provincia": "CAJAMARCA",
+  "departamento": "CAJAMARCA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-18T06:20:24.165Z",
+  "capturado_en": "2026-10-18T06:23:15+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 17,
+  "totalActas": 17,
+  "participacionCiudadana": 86.158,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-18T06:20:24.165Z",
+  "idUbigeoDepartamento": 60000,
+  "idUbigeoProvincia": 60100,
+  "idUbigeoDistrito": 60108,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 4245,
+  "totalVotosValidos": 3787,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 26.808,
+   "porcentajeVotosValidos": 30.05,
+   "totalVotosValidos": 1138
+  },
+  {
+   "codigoAgrupacionPolitica": "115",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "LIBERTAD POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 23.746,
+   "porcentajeVotosValidos": 26.617,
+   "totalVotosValidos": 1008
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 19.694,
+   "porcentajeVotosValidos": 22.076,
+   "totalVotosValidos": 836
+  },
+  {
+   "codigoAgrupacionPolitica": "102",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO FRENTE DE LA ESPERANZA 2021",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.243,
+   "porcentajeVotosValidos": 6.998,
+   "totalVotosValidos": 265
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.054,
+   "totalVotosValidos": 257
+  },
+  {
+   "codigoAgrupacionPolitica": "146",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "MOVIMIENTO POLITICO REGIONAL CAJAMARCA RENACE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.654,
+   "porcentajeVotosValidos": 6.337,
+   "totalVotosValidos": 240
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.735,
+   "totalVotosValidos": 201
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.604,
+   "porcentajeVotosValidos": 4.04,
+   "totalVotosValidos": 153
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.366,
+   "porcentajeVotosValidos": 1.532,
+   "totalVotosValidos": 58
+  },
+  {
+   "codigoAgrupacionPolitica": "131",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO TODO CON EL PUEBLO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.942,
+   "porcentajeVotosValidos": 1.056,
+   "totalVotosValidos": 40
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.801,
+   "porcentajeVotosValidos": 0.898,
+   "totalVotosValidos": 34
+  },
+  {
+   "codigoAgrupacionPolitica": "121",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEL BUEN GOBIERNO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.165,
+   "porcentajeVotosValidos": 0.185,
+   "totalVotosValidos": 7
+  },
+  {
+   "codigoAgrupacionPolitica": "135",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.094,
+   "porcentajeVotosValidos": 0.106,
+   "totalVotosValidos": 4
+  },
+  {
+   "codigoAgrupacionPolitica": "105",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMÓCRATA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.071,
+   "porcentajeVotosValidos": 0.079,
+   "totalVotosValidos": 3
+  },
+  {
+   "codigoAgrupacionPolitica": "130",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PUEBLO CONSCIENTE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.024,
+   "porcentajeVotosValidos": 0.026,
+   "totalVotosValidos": 1
+  }
+ ],
+ "problemas": []
+}

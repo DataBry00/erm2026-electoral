@@ -1,0 +1,123 @@
+{
+ "meta": {
+  "cargo": "regional",
+  "id_eleccion": 1,
+  "ubigeo": "120609",
+  "distrito": "PATAZ",
+  "provincia": "PATAZ",
+  "departamento": "LA LIBERTAD",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-15T05:20:30.499Z",
+  "capturado_en": "2026-10-15T05:23:15+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 95.833,
+  "contabilizadas": 23,
+  "totalActas": 24,
+  "participacionCiudadana": 45.257,
+  "actasEnviadasJee": 4.167,
+  "enviadasJee": 1,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-15T05:20:30.499Z",
+  "idUbigeoDepartamento": 120000,
+  "idUbigeoProvincia": 120600,
+  "idUbigeoDistrito": 120609,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 3158,
+  "totalVotosValidos": 2317,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 38.125,
+   "porcentajeVotosValidos": 51.964,
+   "totalVotosValidos": 1204
+  },
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 28.372,
+   "porcentajeVotosValidos": 38.671,
+   "totalVotosValidos": 896
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 13.648,
+   "totalVotosValidos": 431
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 12.983,
+   "totalVotosValidos": 410
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.737,
+   "porcentajeVotosValidos": 5.093,
+   "totalVotosValidos": 118
+  },
+  {
+   "codigoAgrupacionPolitica": "104",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO PATRIÓTICO DEL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.045,
+   "porcentajeVotosValidos": 1.424,
+   "totalVotosValidos": 33
+  },
+  {
+   "codigoAgrupacionPolitica": "137",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "RENOVACIÓN POPULAR PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.013,
+   "porcentajeVotosValidos": 1.381,
+   "totalVotosValidos": 32
+  },
+  {
+   "codigoAgrupacionPolitica": "112",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO APRISTA PERUANO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.412,
+   "porcentajeVotosValidos": 0.561,
+   "totalVotosValidos": 13
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.38,
+   "porcentajeVotosValidos": 0.518,
+   "totalVotosValidos": 12
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.285,
+   "porcentajeVotosValidos": 0.388,
+   "totalVotosValidos": 9
+  }
+ ],
+ "problemas": []
+}

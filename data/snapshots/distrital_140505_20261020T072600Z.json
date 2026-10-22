@@ -1,0 +1,78 @@
+{
+ "meta": {
+  "cargo": "distrital",
+  "id_eleccion": 4,
+  "ubigeo": "140505",
+  "distrito": "CHECRAS",
+  "provincia": "HUAURA",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-20T07:26:00.201Z",
+  "capturado_en": "2026-10-20T07:31:54+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 3,
+  "totalActas": 3,
+  "participacionCiudadana": 71.192,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-20T07:26:00.201Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140500,
+  "idUbigeoDistrito": 140505,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 603,
+  "totalVotosValidos": 445,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 35.323,
+   "porcentajeVotosValidos": 47.865,
+   "totalVotosValidos": 213
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 24.046,
+   "totalVotosValidos": 145
+  },
+  {
+   "codigoAgrupacionPolitica": "97",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FUERZA POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 23.715,
+   "porcentajeVotosValidos": 32.135,
+   "totalVotosValidos": 143
+  },
+  {
+   "codigoAgrupacionPolitica": "151",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "CONCERTACIÓN PARA EL DESARROLLO REGIONAL - LIMA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 14.76,
+   "porcentajeVotosValidos": 20.0,
+   "totalVotosValidos": 89
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.156,
+   "totalVotosValidos": 13
+  }
+ ],
+ "problemas": []
+}

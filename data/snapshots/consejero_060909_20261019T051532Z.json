@@ -1,0 +1,105 @@
+{
+ "meta": {
+  "cargo": "consejero",
+  "id_eleccion": 2,
+  "ubigeo": "060909",
+  "distrito": "YAUYUCAN",
+  "provincia": "SANTA CRUZ",
+  "departamento": "CAJAMARCA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-19T05:15:32.869Z",
+  "capturado_en": "2026-10-19T05:19:37+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 10,
+  "totalActas": 10,
+  "participacionCiudadana": 82.234,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-19T05:15:32.869Z",
+  "idUbigeoDepartamento": 60000,
+  "idUbigeoProvincia": 60900,
+  "idUbigeoDistrito": 60909,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 2245,
+  "totalVotosValidos": 1380,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 35.991,
+   "totalVotosValidos": 808
+  },
+  {
+   "codigoAgrupacionPolitica": "146",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "MOVIMIENTO POLITICO REGIONAL CAJAMARCA RENACE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 31.893,
+   "porcentajeVotosValidos": 51.884,
+   "totalVotosValidos": 716
+  },
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 20.401,
+   "porcentajeVotosValidos": 33.188,
+   "totalVotosValidos": 458
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.212,
+   "porcentajeVotosValidos": 8.478,
+   "totalVotosValidos": 117
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.539,
+   "totalVotosValidos": 57
+  },
+  {
+   "codigoAgrupacionPolitica": "96",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "JUNTOS POR EL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.45,
+   "porcentajeVotosValidos": 3.986,
+   "totalVotosValidos": 55
+  },
+  {
+   "codigoAgrupacionPolitica": "135",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.98,
+   "porcentajeVotosValidos": 1.594,
+   "totalVotosValidos": 22
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.535,
+   "porcentajeVotosValidos": 0.87,
+   "totalVotosValidos": 12
+  }
+ ],
+ "problemas": []
+}

@@ -1,0 +1,114 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "140708",
+  "distrito": "COCHAS",
+  "provincia": "YAUYOS",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-15T05:25:30.492Z",
+  "capturado_en": "2026-10-15T05:28:07+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 1,
+  "totalActas": 1,
+  "participacionCiudadana": 86.975,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-15T05:25:30.492Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140700,
+  "idUbigeoDistrito": 140708,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 207,
+  "totalVotosValidos": 194,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 42.029,
+   "porcentajeVotosValidos": 44.845,
+   "totalVotosValidos": 87
+  },
+  {
+   "codigoAgrupacionPolitica": "152",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "APP - LA CHOLITA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 31.884,
+   "porcentajeVotosValidos": 34.021,
+   "totalVotosValidos": 66
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 16.908,
+   "porcentajeVotosValidos": 18.041,
+   "totalVotosValidos": 35
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.314,
+   "totalVotosValidos": 11
+  },
+  {
+   "codigoAgrupacionPolitica": "97",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FUERZA POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.932,
+   "porcentajeVotosValidos": 2.062,
+   "totalVotosValidos": 4
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.966,
+   "totalVotosValidos": 2
+  },
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.483,
+   "porcentajeVotosValidos": 0.515,
+   "totalVotosValidos": 1
+  },
+  {
+   "codigoAgrupacionPolitica": "153",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA RENOVACIÓN POPULAR Y TORO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.483,
+   "porcentajeVotosValidos": 0.515,
+   "totalVotosValidos": 1
+  },
+  {
+   "codigoAgrupacionPolitica": "151",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "CONCERTACIÓN PARA EL DESARROLLO REGIONAL - LIMA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.0,
+   "porcentajeVotosValidos": 0.0,
+   "totalVotosValidos": 0
+  }
+ ],
+ "problemas": []
+}

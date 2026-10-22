@@ -1,0 +1,87 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "061003",
+  "distrito": "LA FLORIDA",
+  "provincia": "SAN MIGUEL",
+  "departamento": "CAJAMARCA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-18T06:20:24.165Z",
+  "capturado_en": "2026-10-18T06:25:04+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 8,
+  "totalActas": 8,
+  "participacionCiudadana": 75.352,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-18T06:20:24.165Z",
+  "idUbigeoDepartamento": 60000,
+  "idUbigeoProvincia": 61000,
+  "idUbigeoDistrito": 61003,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 1764,
+  "totalVotosValidos": 1622,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 32.596,
+   "porcentajeVotosValidos": 35.45,
+   "totalVotosValidos": 575
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 30.045,
+   "porcentajeVotosValidos": 32.676,
+   "totalVotosValidos": 530
+  },
+  {
+   "codigoAgrupacionPolitica": "146",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "MOVIMIENTO POLITICO REGIONAL CAJAMARCA RENACE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 26.814,
+   "porcentajeVotosValidos": 29.162,
+   "totalVotosValidos": 473
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.499,
+   "totalVotosValidos": 97
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.551,
+   "totalVotosValidos": 45
+  },
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.494,
+   "porcentajeVotosValidos": 2.713,
+   "totalVotosValidos": 44
+  }
+ ],
+ "problemas": []
+}

@@ -1,0 +1,123 @@
+{
+ "meta": {
+  "cargo": "consejero",
+  "id_eleccion": 2,
+  "ubigeo": "060808",
+  "distrito": "SAN FELIPE",
+  "provincia": "JAEN",
+  "departamento": "CAJAMARCA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-19T05:15:32.869Z",
+  "capturado_en": "2026-10-19T05:19:22+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 15,
+  "totalActas": 15,
+  "participacionCiudadana": 74.212,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-19T05:15:32.869Z",
+  "idUbigeoDepartamento": 60000,
+  "idUbigeoProvincia": 60800,
+  "idUbigeoDistrito": 60808,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 3226,
+  "totalVotosValidos": 2154,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 28.053,
+   "totalVotosValidos": 905
+  },
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 25.79,
+   "porcentajeVotosValidos": 38.626,
+   "totalVotosValidos": 832
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 13.794,
+   "porcentajeVotosValidos": 20.659,
+   "totalVotosValidos": 445
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 11.903,
+   "porcentajeVotosValidos": 17.827,
+   "totalVotosValidos": 384
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 10.384,
+   "porcentajeVotosValidos": 15.552,
+   "totalVotosValidos": 335
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.177,
+   "totalVotosValidos": 167
+  },
+  {
+   "codigoAgrupacionPolitica": "146",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "MOVIMIENTO POLITICO REGIONAL CAJAMARCA RENACE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.852,
+   "porcentajeVotosValidos": 4.271,
+   "totalVotosValidos": 92
+  },
+  {
+   "codigoAgrupacionPolitica": "96",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "JUNTOS POR EL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.178,
+   "porcentajeVotosValidos": 1.764,
+   "totalVotosValidos": 38
+  },
+  {
+   "codigoAgrupacionPolitica": "135",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.527,
+   "porcentajeVotosValidos": 0.789,
+   "totalVotosValidos": 17
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.341,
+   "porcentajeVotosValidos": 0.511,
+   "totalVotosValidos": 11
+  }
+ ],
+ "problemas": []
+}

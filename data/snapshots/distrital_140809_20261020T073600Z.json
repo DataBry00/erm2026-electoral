@@ -1,0 +1,69 @@
+{
+ "meta": {
+  "cargo": "distrital",
+  "id_eleccion": 4,
+  "ubigeo": "140809",
+  "distrito": "SAN MIGUEL DE ACOS",
+  "provincia": "HUARAL",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-20T07:36:00.190Z",
+  "capturado_en": "2026-10-20T07:43:02+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 4,
+  "totalActas": 4,
+  "participacionCiudadana": 84.103,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-20T07:36:00.190Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140800,
+  "idUbigeoDistrito": 140809,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 783,
+  "totalVotosValidos": 659,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "152",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "APP - LA CHOLITA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 51.469,
+   "porcentajeVotosValidos": 61.153,
+   "totalVotosValidos": 403
+  },
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 32.695,
+   "porcentajeVotosValidos": 38.847,
+   "totalVotosValidos": 256
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 14.943,
+   "totalVotosValidos": 117
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.894,
+   "totalVotosValidos": 7
+  }
+ ],
+ "problemas": []
+}

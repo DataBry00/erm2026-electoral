@@ -1,0 +1,150 @@
+{
+ "meta": {
+  "cargo": "distrital",
+  "id_eleccion": 4,
+  "ubigeo": "140904",
+  "distrito": "SUPE",
+  "provincia": "BARRANCA",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-19T05:15:32.869Z",
+  "capturado_en": "2026-10-19T05:23:56+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 95.775,
+  "contabilizadas": 68,
+  "totalActas": 71,
+  "participacionCiudadana": 74.568,
+  "actasEnviadasJee": 4.225,
+  "enviadasJee": 3,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-19T05:15:32.869Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140900,
+  "idUbigeoDistrito": 140904,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 15660,
+  "totalVotosValidos": 13346,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "152",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "APP - LA CHOLITA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 21.117,
+   "porcentajeVotosValidos": 24.779,
+   "totalVotosValidos": 3307
+  },
+  {
+   "codigoAgrupacionPolitica": "153",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA RENOVACIÓN POPULAR Y TORO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 18.812,
+   "porcentajeVotosValidos": 22.074,
+   "totalVotosValidos": 2946
+  },
+  {
+   "codigoAgrupacionPolitica": "168",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POR EL ENTENDIMIENTO, RECUPERACION Y LA UNIFICACION DEL PERU",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 15.485,
+   "porcentajeVotosValidos": 18.17,
+   "totalVotosValidos": 2425
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 9.579,
+   "porcentajeVotosValidos": 11.239,
+   "totalVotosValidos": 1500
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 9.4,
+   "totalVotosValidos": 1472
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.377,
+   "totalVotosValidos": 842
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.109,
+   "porcentajeVotosValidos": 5.994,
+   "totalVotosValidos": 800
+  },
+  {
+   "codigoAgrupacionPolitica": "121",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEL BUEN GOBIERNO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.368,
+   "porcentajeVotosValidos": 5.125,
+   "totalVotosValidos": 684
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.899,
+   "porcentajeVotosValidos": 3.402,
+   "totalVotosValidos": 454
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.542,
+   "porcentajeVotosValidos": 2.982,
+   "totalVotosValidos": 398
+  },
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.114,
+   "porcentajeVotosValidos": 2.48,
+   "totalVotosValidos": 331
+  },
+  {
+   "codigoAgrupacionPolitica": "151",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "CONCERTACIÓN PARA EL DESARROLLO REGIONAL - LIMA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.024,
+   "porcentajeVotosValidos": 2.375,
+   "totalVotosValidos": 317
+  },
+  {
+   "codigoAgrupacionPolitica": "105",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMÓCRATA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.175,
+   "porcentajeVotosValidos": 1.379,
+   "totalVotosValidos": 184
+  }
+ ],
+ "problemas": []
+}

@@ -1,0 +1,150 @@
+{
+ "meta": {
+  "cargo": "consejero",
+  "id_eleccion": 2,
+  "ubigeo": "070907",
+  "distrito": "VILCABAMBA",
+  "provincia": "LA CONVENCION",
+  "departamento": "CUSCO",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-19T23:52:00.219Z",
+  "capturado_en": "2026-10-19T23:53:24+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 36,
+  "totalActas": 36,
+  "participacionCiudadana": 65.956,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-19T23:52:00.219Z",
+  "idUbigeoDepartamento": 70000,
+  "idUbigeoProvincia": 70900,
+  "idUbigeoDistrito": 70907,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 6746,
+  "totalVotosValidos": 4522,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 30.062,
+   "totalVotosValidos": 2028
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 29.84,
+   "porcentajeVotosValidos": 44.516,
+   "totalVotosValidos": 2013
+  },
+  {
+   "codigoAgrupacionPolitica": "135",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 19.612,
+   "porcentajeVotosValidos": 29.257,
+   "totalVotosValidos": 1323
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 9.576,
+   "porcentajeVotosValidos": 14.286,
+   "totalVotosValidos": 646
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.905,
+   "totalVotosValidos": 196
+  },
+  {
+   "codigoAgrupacionPolitica": "122",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PROGRESEMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.764,
+   "porcentajeVotosValidos": 2.632,
+   "totalVotosValidos": 119
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.556,
+   "porcentajeVotosValidos": 2.322,
+   "totalVotosValidos": 105
+  },
+  {
+   "codigoAgrupacionPolitica": "105",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMÓCRATA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.334,
+   "porcentajeVotosValidos": 1.99,
+   "totalVotosValidos": 90
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.141,
+   "porcentajeVotosValidos": 1.703,
+   "totalVotosValidos": 77
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.978,
+   "porcentajeVotosValidos": 1.46,
+   "totalVotosValidos": 66
+  },
+  {
+   "codigoAgrupacionPolitica": "148",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FRENTE REGIONAL TÚPAC",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.504,
+   "porcentajeVotosValidos": 0.752,
+   "totalVotosValidos": 34
+  },
+  {
+   "codigoAgrupacionPolitica": "124",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "COALICIÓN TRANSFORMADORA TIERRA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.385,
+   "porcentajeVotosValidos": 0.575,
+   "totalVotosValidos": 26
+  },
+  {
+   "codigoAgrupacionPolitica": "117",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO CÍVICO OBRAS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.341,
+   "porcentajeVotosValidos": 0.509,
+   "totalVotosValidos": 23
+  }
+ ],
+ "problemas": []
+}

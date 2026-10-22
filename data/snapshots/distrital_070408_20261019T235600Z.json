@@ -1,0 +1,123 @@
+{
+ "meta": {
+  "cargo": "distrital",
+  "id_eleccion": 4,
+  "ubigeo": "070408",
+  "distrito": "YANATILE",
+  "provincia": "CALCA",
+  "departamento": "CUSCO",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-19T23:56:00.995Z",
+  "capturado_en": "2026-10-19T23:59:55+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 29,
+  "totalActas": 29,
+  "participacionCiudadana": 66.108,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-19T23:56:00.995Z",
+  "idUbigeoDepartamento": 70000,
+  "idUbigeoProvincia": 70400,
+  "idUbigeoDistrito": 70408,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 5202,
+  "totalVotosValidos": 4518,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "96",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "JUNTOS POR EL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 32.661,
+   "porcentajeVotosValidos": 37.605,
+   "totalVotosValidos": 1699
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 31.161,
+   "porcentajeVotosValidos": 35.879,
+   "totalVotosValidos": 1621
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 8.785,
+   "porcentajeVotosValidos": 10.115,
+   "totalVotosValidos": 457
+  },
+  {
+   "codigoAgrupacionPolitica": "115",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "LIBERTAD POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.728,
+   "porcentajeVotosValidos": 8.898,
+   "totalVotosValidos": 402
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.651,
+   "totalVotosValidos": 346
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.498,
+   "totalVotosValidos": 338
+  },
+  {
+   "codigoAgrupacionPolitica": "122",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PROGRESEMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.749,
+   "porcentajeVotosValidos": 4.316,
+   "totalVotosValidos": 195
+  },
+  {
+   "codigoAgrupacionPolitica": "105",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMÓCRATA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.096,
+   "porcentajeVotosValidos": 1.262,
+   "totalVotosValidos": 57
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.846,
+   "porcentajeVotosValidos": 0.974,
+   "totalVotosValidos": 44
+  },
+  {
+   "codigoAgrupacionPolitica": "135",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.827,
+   "porcentajeVotosValidos": 0.952,
+   "totalVotosValidos": 43
+  }
+ ],
+ "problemas": []
+}

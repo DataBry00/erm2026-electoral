@@ -1,0 +1,105 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "071206",
+  "distrito": "CUSIPATA",
+  "provincia": "QUISPICANCHI",
+  "departamento": "CUSCO",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-20T16:56:00.568Z",
+  "capturado_en": "2026-10-20T16:58:51+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 15,
+  "totalActas": 15,
+  "participacionCiudadana": 79.762,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-20T16:56:00.568Z",
+  "idUbigeoDepartamento": 70000,
+  "idUbigeoProvincia": 71200,
+  "idUbigeoDistrito": 71206,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 3287,
+  "totalVotosValidos": 2805,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 27.776,
+   "porcentajeVotosValidos": 32.549,
+   "totalVotosValidos": 913
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 22.939,
+   "porcentajeVotosValidos": 26.881,
+   "totalVotosValidos": 754
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 17.067,
+   "porcentajeVotosValidos": 20.0,
+   "totalVotosValidos": 561
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 14.268,
+   "porcentajeVotosValidos": 16.72,
+   "totalVotosValidos": 469
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 11.135,
+   "totalVotosValidos": 366
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.529,
+   "totalVotosValidos": 116
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.19,
+   "porcentajeVotosValidos": 2.567,
+   "totalVotosValidos": 72
+  },
+  {
+   "codigoAgrupacionPolitica": "148",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FRENTE REGIONAL TÚPAC",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.095,
+   "porcentajeVotosValidos": 1.283,
+   "totalVotosValidos": 36
+  }
+ ],
+ "problemas": []
+}

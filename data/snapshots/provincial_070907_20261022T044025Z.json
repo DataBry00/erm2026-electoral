@@ -1,0 +1,114 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "070907",
+  "distrito": "VILCABAMBA",
+  "provincia": "LA CONVENCION",
+  "departamento": "CUSCO",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-22T04:40:25.299Z",
+  "capturado_en": "2026-10-22T04:45:30+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 36,
+  "totalActas": 36,
+  "participacionCiudadana": 65.956,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-22T04:40:25.299Z",
+  "idUbigeoDepartamento": 70000,
+  "idUbigeoProvincia": 70900,
+  "idUbigeoDistrito": 70907,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 6746,
+  "totalVotosValidos": 6105,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 33.472,
+   "porcentajeVotosValidos": 36.986,
+   "totalVotosValidos": 2258
+  },
+  {
+   "codigoAgrupacionPolitica": "96",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "JUNTOS POR EL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 31.159,
+   "porcentajeVotosValidos": 34.431,
+   "totalVotosValidos": 2102
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 20.264,
+   "porcentajeVotosValidos": 22.391,
+   "totalVotosValidos": 1367
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.811,
+   "totalVotosValidos": 392
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.691,
+   "totalVotosValidos": 249
+  },
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.632,
+   "porcentajeVotosValidos": 4.013,
+   "totalVotosValidos": 245
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.815,
+   "porcentajeVotosValidos": 0.901,
+   "totalVotosValidos": 55
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.682,
+   "porcentajeVotosValidos": 0.753,
+   "totalVotosValidos": 46
+  },
+  {
+   "codigoAgrupacionPolitica": "122",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PROGRESEMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.474,
+   "porcentajeVotosValidos": 0.524,
+   "totalVotosValidos": 32
+  }
+ ],
+ "problemas": []
+}

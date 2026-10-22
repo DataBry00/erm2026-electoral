@@ -1,0 +1,123 @@
+{
+ "meta": {
+  "cargo": "regional",
+  "id_eleccion": 1,
+  "ubigeo": "120706",
+  "distrito": "SANTA CRUZ DE CHUCA",
+  "provincia": "SANTIAGO DE CHUCO",
+  "departamento": "LA LIBERTAD",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-16T22:26:00.475Z",
+  "capturado_en": "2026-10-16T22:32:06+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 9,
+  "totalActas": 9,
+  "participacionCiudadana": 72.129,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-16T22:26:00.475Z",
+  "idUbigeoDepartamento": 120000,
+  "idUbigeoProvincia": 120700,
+  "idUbigeoDistrito": 120706,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 1809,
+  "totalVotosValidos": 1284,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 28.856,
+   "porcentajeVotosValidos": 40.654,
+   "totalVotosValidos": 522
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 26.313,
+   "totalVotosValidos": 476
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 23.659,
+   "porcentajeVotosValidos": 33.333,
+   "totalVotosValidos": 428
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 14.428,
+   "porcentajeVotosValidos": 20.327,
+   "totalVotosValidos": 261
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.709,
+   "totalVotosValidos": 49
+  },
+  {
+   "codigoAgrupacionPolitica": "104",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO PATRIÓTICO DEL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.322,
+   "porcentajeVotosValidos": 3.271,
+   "totalVotosValidos": 42
+  },
+  {
+   "codigoAgrupacionPolitica": "112",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO APRISTA PERUANO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.884,
+   "porcentajeVotosValidos": 1.246,
+   "totalVotosValidos": 16
+  },
+  {
+   "codigoAgrupacionPolitica": "137",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "RENOVACIÓN POPULAR PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.387,
+   "porcentajeVotosValidos": 0.545,
+   "totalVotosValidos": 7
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.221,
+   "porcentajeVotosValidos": 0.312,
+   "totalVotosValidos": 4
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.221,
+   "porcentajeVotosValidos": 0.312,
+   "totalVotosValidos": 4
+  }
+ ],
+ "problemas": []
+}

@@ -1,0 +1,114 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "060702",
+  "distrito": "CHUGUR",
+  "provincia": "HUALGAYOC",
+  "departamento": "CAJAMARCA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-16T22:30:36.796Z",
+  "capturado_en": "2026-10-16T22:36:42+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 11,
+  "totalActas": 11,
+  "participacionCiudadana": 75.369,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-16T22:30:36.796Z",
+  "idUbigeoDepartamento": 60000,
+  "idUbigeoProvincia": 60700,
+  "idUbigeoDistrito": 60702,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 2454,
+  "totalVotosValidos": 2217,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 36.634,
+   "porcentajeVotosValidos": 40.55,
+   "totalVotosValidos": 899
+  },
+  {
+   "codigoAgrupacionPolitica": "102",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO FRENTE DE LA ESPERANZA 2021",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 28.403,
+   "porcentajeVotosValidos": 31.439,
+   "totalVotosValidos": 697
+  },
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 22.412,
+   "porcentajeVotosValidos": 24.808,
+   "totalVotosValidos": 550
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.05,
+   "totalVotosValidos": 173
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.608,
+   "totalVotosValidos": 64
+  },
+  {
+   "codigoAgrupacionPolitica": "146",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "MOVIMIENTO POLITICO REGIONAL CAJAMARCA RENACE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.834,
+   "porcentajeVotosValidos": 2.03,
+   "totalVotosValidos": 45
+  },
+  {
+   "codigoAgrupacionPolitica": "131",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO TODO CON EL PUEBLO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.733,
+   "porcentajeVotosValidos": 0.812,
+   "totalVotosValidos": 18
+  },
+  {
+   "codigoAgrupacionPolitica": "132",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FUERZA CIUDADANA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.204,
+   "porcentajeVotosValidos": 0.226,
+   "totalVotosValidos": 5
+  },
+  {
+   "codigoAgrupacionPolitica": "107",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.122,
+   "porcentajeVotosValidos": 0.135,
+   "totalVotosValidos": 3
+  }
+ ],
+ "problemas": []
+}

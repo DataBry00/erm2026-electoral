@@ -1,0 +1,150 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "070602",
+  "distrito": "COMBAPATA",
+  "provincia": "CANCHIS",
+  "departamento": "CUSCO",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-20T16:52:00.254Z",
+  "capturado_en": "2026-10-20T16:57:38+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 15,
+  "totalActas": 15,
+  "participacionCiudadana": 78.918,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-20T16:52:00.254Z",
+  "idUbigeoDepartamento": 70000,
+  "idUbigeoProvincia": 70600,
+  "idUbigeoDistrito": 70602,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 3339,
+  "totalVotosValidos": 2787,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 27.074,
+   "porcentajeVotosValidos": 32.436,
+   "totalVotosValidos": 904
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 17.85,
+   "porcentajeVotosValidos": 21.385,
+   "totalVotosValidos": 596
+  },
+  {
+   "codigoAgrupacionPolitica": "135",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 16.742,
+   "porcentajeVotosValidos": 20.057,
+   "totalVotosValidos": 559
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 11.86,
+   "totalVotosValidos": 396
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.619,
+   "porcentajeVotosValidos": 7.93,
+   "totalVotosValidos": 221
+  },
+  {
+   "codigoAgrupacionPolitica": "115",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "LIBERTAD POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.14,
+   "porcentajeVotosValidos": 7.356,
+   "totalVotosValidos": 205
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.672,
+   "totalVotosValidos": 156
+  },
+  {
+   "codigoAgrupacionPolitica": "96",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "JUNTOS POR EL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.145,
+   "porcentajeVotosValidos": 3.767,
+   "totalVotosValidos": 105
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.995,
+   "porcentajeVotosValidos": 3.588,
+   "totalVotosValidos": 100
+  },
+  {
+   "codigoAgrupacionPolitica": "122",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PROGRESEMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.557,
+   "porcentajeVotosValidos": 1.866,
+   "totalVotosValidos": 52
+  },
+  {
+   "codigoAgrupacionPolitica": "107",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.659,
+   "porcentajeVotosValidos": 0.789,
+   "totalVotosValidos": 22
+  },
+  {
+   "codigoAgrupacionPolitica": "105",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMÓCRATA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.479,
+   "porcentajeVotosValidos": 0.574,
+   "totalVotosValidos": 16
+  },
+  {
+   "codigoAgrupacionPolitica": "109",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PERÚ MODERNO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.21,
+   "porcentajeVotosValidos": 0.251,
+   "totalVotosValidos": 7
+  }
+ ],
+ "problemas": []
+}

@@ -1,0 +1,150 @@
+{
+ "meta": {
+  "cargo": "consejero",
+  "id_eleccion": 2,
+  "ubigeo": "070806",
+  "distrito": "PICHIGUA",
+  "provincia": "ESPINAR",
+  "departamento": "CUSCO",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-19T23:52:00.219Z",
+  "capturado_en": "2026-10-19T23:53:13+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 16,
+  "totalActas": 16,
+  "participacionCiudadana": 82.865,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-19T23:52:00.219Z",
+  "idUbigeoDepartamento": 70000,
+  "idUbigeoProvincia": 70800,
+  "idUbigeoDistrito": 70806,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 3540,
+  "totalVotosValidos": 2598,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "135",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 24.633,
+   "porcentajeVotosValidos": 33.564,
+   "totalVotosValidos": 872
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 22.458,
+   "totalVotosValidos": 795
+  },
+  {
+   "codigoAgrupacionPolitica": "122",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PROGRESEMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 13.192,
+   "porcentajeVotosValidos": 17.975,
+   "totalVotosValidos": 467
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 10.96,
+   "porcentajeVotosValidos": 14.935,
+   "totalVotosValidos": 388
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.65,
+   "porcentajeVotosValidos": 7.698,
+   "totalVotosValidos": 200
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.537,
+   "porcentajeVotosValidos": 7.544,
+   "totalVotosValidos": 196
+  },
+  {
+   "codigoAgrupacionPolitica": "105",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMÓCRATA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.915,
+   "porcentajeVotosValidos": 6.697,
+   "totalVotosValidos": 174
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.153,
+   "totalVotosValidos": 147
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.164,
+   "porcentajeVotosValidos": 4.311,
+   "totalVotosValidos": 112
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.825,
+   "porcentajeVotosValidos": 3.849,
+   "totalVotosValidos": 100
+  },
+  {
+   "codigoAgrupacionPolitica": "148",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FRENTE REGIONAL TÚPAC",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.243,
+   "porcentajeVotosValidos": 1.694,
+   "totalVotosValidos": 44
+  },
+  {
+   "codigoAgrupacionPolitica": "117",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO CÍVICO OBRAS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.763,
+   "porcentajeVotosValidos": 1.039,
+   "totalVotosValidos": 27
+  },
+  {
+   "codigoAgrupacionPolitica": "124",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "COALICIÓN TRANSFORMADORA TIERRA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.508,
+   "porcentajeVotosValidos": 0.693,
+   "totalVotosValidos": 18
+  }
+ ],
+ "problemas": []
+}

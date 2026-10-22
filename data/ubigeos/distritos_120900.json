@@ -1,0 +1,26 @@
+[
+ {
+  "ubigeo": "120901",
+  "distrito": "CHEPEN",
+  "provincia": "CHEPEN",
+  "departamento": "LA LIBERTAD",
+  "n1": "120000",
+  "n2": "120900"
+ },
+ {
+  "ubigeo": "120902",
+  "distrito": "PACANGA",
+  "provincia": "CHEPEN",
+  "departamento": "LA LIBERTAD",
+  "n1": "120000",
+  "n2": "120900"
+ },
+ {
+  "ubigeo": "120903",
+  "distrito": "PUEBLO NUEVO",
+  "provincia": "CHEPEN",
+  "departamento": "LA LIBERTAD",
+  "n1": "120000",
+  "n2": "120900"
+ }
+]

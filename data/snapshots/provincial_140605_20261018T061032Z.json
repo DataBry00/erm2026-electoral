@@ -1,0 +1,150 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "140605",
+  "distrito": "SAN PEDRO DE CASTA",
+  "provincia": "HUAROCHIRI",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-18T06:10:32.145Z",
+  "capturado_en": "2026-10-18T06:13:34+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 4,
+  "totalActas": 4,
+  "participacionCiudadana": 82.387,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-18T06:10:32.145Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140600,
+  "idUbigeoDistrito": 140605,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 856,
+  "totalVotosValidos": 740,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "97",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FUERZA POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 32.71,
+   "porcentajeVotosValidos": 37.838,
+   "totalVotosValidos": 280
+  },
+  {
+   "codigoAgrupacionPolitica": "153",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA RENOVACIÓN POPULAR Y TORO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 13.668,
+   "porcentajeVotosValidos": 15.811,
+   "totalVotosValidos": 117
+  },
+  {
+   "codigoAgrupacionPolitica": "106",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FE EN EL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 10.631,
+   "porcentajeVotosValidos": 12.297,
+   "totalVotosValidos": 91
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 9.112,
+   "porcentajeVotosValidos": 10.541,
+   "totalVotosValidos": 78
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 8.528,
+   "totalVotosValidos": 73
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.659,
+   "porcentajeVotosValidos": 7.703,
+   "totalVotosValidos": 57
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.491,
+   "porcentajeVotosValidos": 6.351,
+   "totalVotosValidos": 47
+  },
+  {
+   "codigoAgrupacionPolitica": "152",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "APP - LA CHOLITA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.14,
+   "porcentajeVotosValidos": 5.946,
+   "totalVotosValidos": 44
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.023,
+   "totalVotosValidos": 43
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.921,
+   "porcentajeVotosValidos": 3.378,
+   "totalVotosValidos": 25
+  },
+  {
+   "codigoAgrupacionPolitica": "151",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "CONCERTACIÓN PARA EL DESARROLLO REGIONAL - LIMA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.117,
+   "porcentajeVotosValidos": 0.135,
+   "totalVotosValidos": 1
+  },
+  {
+   "codigoAgrupacionPolitica": "122",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PROGRESEMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.0,
+   "porcentajeVotosValidos": 0.0,
+   "totalVotosValidos": 0
+  },
+  {
+   "codigoAgrupacionPolitica": "121",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEL BUEN GOBIERNO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.0,
+   "porcentajeVotosValidos": 0.0,
+   "totalVotosValidos": 0
+  }
+ ],
+ "problemas": []
+}

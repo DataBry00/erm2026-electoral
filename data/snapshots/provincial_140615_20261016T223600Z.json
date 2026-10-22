@@ -1,0 +1,150 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "140615",
+  "distrito": "SAN ANTONIO",
+  "provincia": "HUAROCHIRI",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-16T22:36:00.750Z",
+  "capturado_en": "2026-10-16T22:43:02+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 139,
+  "totalActas": 139,
+  "participacionCiudadana": 72.559,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-16T22:36:00.750Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140600,
+  "idUbigeoDistrito": 140615,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 29712,
+  "totalVotosValidos": 24625,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "153",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA RENOVACIÓN POPULAR Y TORO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 20.8,
+   "porcentajeVotosValidos": 25.096,
+   "totalVotosValidos": 6180
+  },
+  {
+   "codigoAgrupacionPolitica": "97",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FUERZA POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 17.421,
+   "porcentajeVotosValidos": 21.019,
+   "totalVotosValidos": 5176
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 15.543,
+   "porcentajeVotosValidos": 18.753,
+   "totalVotosValidos": 4618
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 10.383,
+   "totalVotosValidos": 3085
+  },
+  {
+   "codigoAgrupacionPolitica": "152",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "APP - LA CHOLITA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.808,
+   "porcentajeVotosValidos": 9.421,
+   "totalVotosValidos": 2320
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.738,
+   "totalVotosValidos": 2002
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.29,
+   "porcentajeVotosValidos": 7.59,
+   "totalVotosValidos": 1869
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.547,
+   "porcentajeVotosValidos": 4.28,
+   "totalVotosValidos": 1054
+  },
+  {
+   "codigoAgrupacionPolitica": "121",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEL BUEN GOBIERNO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.837,
+   "porcentajeVotosValidos": 3.423,
+   "totalVotosValidos": 843
+  },
+  {
+   "codigoAgrupacionPolitica": "106",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FE EN EL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.649,
+   "porcentajeVotosValidos": 3.196,
+   "totalVotosValidos": 787
+  },
+  {
+   "codigoAgrupacionPolitica": "122",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PROGRESEMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.622,
+   "porcentajeVotosValidos": 3.163,
+   "totalVotosValidos": 779
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.555,
+   "porcentajeVotosValidos": 3.082,
+   "totalVotosValidos": 759
+  },
+  {
+   "codigoAgrupacionPolitica": "151",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "CONCERTACIÓN PARA EL DESARROLLO REGIONAL - LIMA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.808,
+   "porcentajeVotosValidos": 0.975,
+   "totalVotosValidos": 240
+  }
+ ],
+ "problemas": []
+}

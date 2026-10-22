@@ -1,0 +1,159 @@
+{
+ "meta": {
+  "cargo": "regional",
+  "id_eleccion": 1,
+  "ubigeo": "070408",
+  "distrito": "YANATILE",
+  "provincia": "CALCA",
+  "departamento": "CUSCO",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-17T22:32:00.217Z",
+  "capturado_en": "2026-10-17T22:36:27+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 96.552,
+  "contabilizadas": 28,
+  "totalActas": 29,
+  "participacionCiudadana": 63.82,
+  "actasEnviadasJee": 3.448,
+  "enviadasJee": 1,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-17T22:32:00.217Z",
+  "idUbigeoDepartamento": 70000,
+  "idUbigeoProvincia": 70400,
+  "idUbigeoDistrito": 70408,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 5022,
+  "totalVotosValidos": 3312,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 25.906,
+   "totalVotosValidos": 1301
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 24.213,
+   "porcentajeVotosValidos": 36.715,
+   "totalVotosValidos": 1216
+  },
+  {
+   "codigoAgrupacionPolitica": "135",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 22.401,
+   "porcentajeVotosValidos": 33.967,
+   "totalVotosValidos": 1125
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 8.144,
+   "totalVotosValidos": 409
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.726,
+   "porcentajeVotosValidos": 11.715,
+   "totalVotosValidos": 388
+  },
+  {
+   "codigoAgrupacionPolitica": "105",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMÓCRATA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.496,
+   "porcentajeVotosValidos": 8.333,
+   "totalVotosValidos": 276
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.907,
+   "porcentajeVotosValidos": 4.408,
+   "totalVotosValidos": 146
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.896,
+   "porcentajeVotosValidos": 1.359,
+   "totalVotosValidos": 45
+  },
+  {
+   "codigoAgrupacionPolitica": "148",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FRENTE REGIONAL TÚPAC",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.617,
+   "porcentajeVotosValidos": 0.936,
+   "totalVotosValidos": 31
+  },
+  {
+   "codigoAgrupacionPolitica": "124",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "COALICIÓN TRANSFORMADORA TIERRA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.538,
+   "porcentajeVotosValidos": 0.815,
+   "totalVotosValidos": 27
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.418,
+   "porcentajeVotosValidos": 0.634,
+   "totalVotosValidos": 21
+  },
+  {
+   "codigoAgrupacionPolitica": "117",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO CÍVICO OBRAS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.398,
+   "porcentajeVotosValidos": 0.604,
+   "totalVotosValidos": 20
+  },
+  {
+   "codigoAgrupacionPolitica": "107",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.339,
+   "porcentajeVotosValidos": 0.513,
+   "totalVotosValidos": 17
+  },
+  {
+   "codigoAgrupacionPolitica": "122",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PROGRESEMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.0,
+   "porcentajeVotosValidos": 0.0,
+   "totalVotosValidos": 0
+  }
+ ],
+ "problemas": []
+}

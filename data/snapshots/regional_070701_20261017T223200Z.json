@@ -1,0 +1,159 @@
+{
+ "meta": {
+  "cargo": "regional",
+  "id_eleccion": 1,
+  "ubigeo": "070701",
+  "distrito": "SANTO TOMAS",
+  "provincia": "CHUMBIVILCAS",
+  "departamento": "CUSCO",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-17T22:32:00.217Z",
+  "capturado_en": "2026-10-17T22:36:48+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 98.305,
+  "contabilizadas": 58,
+  "totalActas": 59,
+  "participacionCiudadana": 64.408,
+  "actasEnviadasJee": 1.695,
+  "enviadasJee": 1,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-17T22:32:00.217Z",
+  "idUbigeoDepartamento": 70000,
+  "idUbigeoProvincia": 70700,
+  "idUbigeoDistrito": 70701,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 10939,
+  "totalVotosValidos": 7350,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "135",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 32.023,
+   "porcentajeVotosValidos": 47.66,
+   "totalVotosValidos": 3503
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 18.219,
+   "totalVotosValidos": 1993
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 14.663,
+   "porcentajeVotosValidos": 21.823,
+   "totalVotosValidos": 1604
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 14.59,
+   "totalVotosValidos": 1596
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 10.495,
+   "porcentajeVotosValidos": 15.619,
+   "totalVotosValidos": 1148
+  },
+  {
+   "codigoAgrupacionPolitica": "107",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.355,
+   "porcentajeVotosValidos": 4.993,
+   "totalVotosValidos": 367
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.09,
+   "porcentajeVotosValidos": 4.599,
+   "totalVotosValidos": 338
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.134,
+   "porcentajeVotosValidos": 1.687,
+   "totalVotosValidos": 124
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.868,
+   "porcentajeVotosValidos": 1.293,
+   "totalVotosValidos": 95
+  },
+  {
+   "codigoAgrupacionPolitica": "148",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FRENTE REGIONAL TÚPAC",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.503,
+   "porcentajeVotosValidos": 0.748,
+   "totalVotosValidos": 55
+  },
+  {
+   "codigoAgrupacionPolitica": "117",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO CÍVICO OBRAS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.384,
+   "porcentajeVotosValidos": 0.571,
+   "totalVotosValidos": 42
+  },
+  {
+   "codigoAgrupacionPolitica": "124",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "COALICIÓN TRANSFORMADORA TIERRA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.347,
+   "porcentajeVotosValidos": 0.517,
+   "totalVotosValidos": 38
+  },
+  {
+   "codigoAgrupacionPolitica": "105",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMÓCRATA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.329,
+   "porcentajeVotosValidos": 0.49,
+   "totalVotosValidos": 36
+  },
+  {
+   "codigoAgrupacionPolitica": "122",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PROGRESEMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.0,
+   "porcentajeVotosValidos": 0.0,
+   "totalVotosValidos": 0
+  }
+ ],
+ "problemas": []
+}

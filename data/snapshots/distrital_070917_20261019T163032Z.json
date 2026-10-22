@@ -1,0 +1,87 @@
+{
+ "meta": {
+  "cargo": "distrital",
+  "id_eleccion": 4,
+  "ubigeo": "070917",
+  "distrito": "CIELO PUNCO",
+  "provincia": "LA CONVENCION",
+  "departamento": "CUSCO",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-19T16:30:32.694Z",
+  "capturado_en": "2026-10-19T16:37:03+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 8,
+  "totalActas": 8,
+  "participacionCiudadana": 81.373,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-19T16:30:32.694Z",
+  "idUbigeoDepartamento": 70000,
+  "idUbigeoProvincia": 70900,
+  "idUbigeoDistrito": 70917,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 1813,
+  "totalVotosValidos": 1733,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 48.593,
+   "porcentajeVotosValidos": 50.837,
+   "totalVotosValidos": 881
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 30.226,
+   "porcentajeVotosValidos": 31.621,
+   "totalVotosValidos": 548
+  },
+  {
+   "codigoAgrupacionPolitica": "96",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "JUNTOS POR EL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 15.113,
+   "porcentajeVotosValidos": 15.811,
+   "totalVotosValidos": 274
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.372,
+   "totalVotosValidos": 43
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.041,
+   "totalVotosValidos": 37
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.655,
+   "porcentajeVotosValidos": 1.731,
+   "totalVotosValidos": 30
+  }
+ ],
+ "problemas": []
+}

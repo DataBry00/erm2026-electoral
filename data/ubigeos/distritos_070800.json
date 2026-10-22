@@ -1,0 +1,66 @@
+[
+ {
+  "ubigeo": "070801",
+  "distrito": "ESPINAR",
+  "provincia": "ESPINAR",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070800"
+ },
+ {
+  "ubigeo": "070802",
+  "distrito": "CONDOROMA",
+  "provincia": "ESPINAR",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070800"
+ },
+ {
+  "ubigeo": "070803",
+  "distrito": "COPORAQUE",
+  "provincia": "ESPINAR",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070800"
+ },
+ {
+  "ubigeo": "070804",
+  "distrito": "OCORURO",
+  "provincia": "ESPINAR",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070800"
+ },
+ {
+  "ubigeo": "070805",
+  "distrito": "PALLPATA",
+  "provincia": "ESPINAR",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070800"
+ },
+ {
+  "ubigeo": "070806",
+  "distrito": "PICHIGUA",
+  "provincia": "ESPINAR",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070800"
+ },
+ {
+  "ubigeo": "070807",
+  "distrito": "SUYCKUTAMBO",
+  "provincia": "ESPINAR",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070800"
+ },
+ {
+  "ubigeo": "070808",
+  "distrito": "ALTO PICHIGUA",
+  "provincia": "ESPINAR",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070800"
+ }
+]

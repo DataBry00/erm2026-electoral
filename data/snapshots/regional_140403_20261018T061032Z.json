@@ -1,0 +1,177 @@
+{
+ "meta": {
+  "cargo": "regional",
+  "id_eleccion": 1,
+  "ubigeo": "140403",
+  "distrito": "CERRO AZUL",
+  "provincia": "CAÑETE",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-18T06:10:32.145Z",
+  "capturado_en": "2026-10-18T06:15:59+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 95.652,
+  "contabilizadas": 22,
+  "totalActas": 23,
+  "participacionCiudadana": 78.729,
+  "actasEnviadasJee": 4.348,
+  "enviadasJee": 1,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-18T06:10:32.145Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140400,
+  "idUbigeoDistrito": 140403,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 5267,
+  "totalVotosValidos": 4622,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "97",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FUERZA POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 22.499,
+   "porcentajeVotosValidos": 25.638,
+   "totalVotosValidos": 1185
+  },
+  {
+   "codigoAgrupacionPolitica": "153",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA RENOVACIÓN POPULAR Y TORO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 19.537,
+   "porcentajeVotosValidos": 22.263,
+   "totalVotosValidos": 1029
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 16.195,
+   "porcentajeVotosValidos": 18.455,
+   "totalVotosValidos": 853
+  },
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.651,
+   "porcentajeVotosValidos": 8.719,
+   "totalVotosValidos": 403
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.594,
+   "porcentajeVotosValidos": 8.654,
+   "totalVotosValidos": 400
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.436,
+   "totalVotosValidos": 339
+  },
+  {
+   "codigoAgrupacionPolitica": "152",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "APP - LA CHOLITA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.36,
+   "porcentajeVotosValidos": 7.248,
+   "totalVotosValidos": 335
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.81,
+   "totalVotosValidos": 306
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.069,
+   "porcentajeVotosValidos": 2.358,
+   "totalVotosValidos": 109
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.032,
+   "porcentajeVotosValidos": 2.315,
+   "totalVotosValidos": 107
+  },
+  {
+   "codigoAgrupacionPolitica": "107",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.633,
+   "porcentajeVotosValidos": 1.861,
+   "totalVotosValidos": 86
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.93,
+   "porcentajeVotosValidos": 1.06,
+   "totalVotosValidos": 49
+  },
+  {
+   "codigoAgrupacionPolitica": "122",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PROGRESEMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.513,
+   "porcentajeVotosValidos": 0.584,
+   "totalVotosValidos": 27
+  },
+  {
+   "codigoAgrupacionPolitica": "121",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEL BUEN GOBIERNO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.475,
+   "porcentajeVotosValidos": 0.541,
+   "totalVotosValidos": 25
+  },
+  {
+   "codigoAgrupacionPolitica": "151",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "CONCERTACIÓN PARA EL DESARROLLO REGIONAL - LIMA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.152,
+   "porcentajeVotosValidos": 0.173,
+   "totalVotosValidos": 8
+  },
+  {
+   "codigoAgrupacionPolitica": "118",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POPULAR CRISTIANO - PPC",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.114,
+   "porcentajeVotosValidos": 0.13,
+   "totalVotosValidos": 6
+  }
+ ],
+ "problemas": []
+}

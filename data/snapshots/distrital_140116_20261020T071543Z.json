@@ -1,0 +1,123 @@
+{
+ "meta": {
+  "cargo": "distrital",
+  "id_eleccion": 4,
+  "ubigeo": "140116",
+  "distrito": "PACHACAMAC",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-20T07:15:43.796Z",
+  "capturado_en": "2026-10-20T07:20:30+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 97.492,
+  "contabilizadas": 311,
+  "totalActas": 319,
+  "participacionCiudadana": 77.174,
+  "actasEnviadasJee": 2.508,
+  "enviadasJee": 8,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-20T07:15:43.796Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140100,
+  "idUbigeoDistrito": 140116,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 72932,
+  "totalVotosValidos": 63071,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 44.631,
+   "porcentajeVotosValidos": 51.609,
+   "totalVotosValidos": 32550
+  },
+  {
+   "codigoAgrupacionPolitica": "137",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "RENOVACIÓN POPULAR PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 13.396,
+   "porcentajeVotosValidos": 15.49,
+   "totalVotosValidos": 9770
+  },
+  {
+   "codigoAgrupacionPolitica": "101",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO MORADO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 9.754,
+   "porcentajeVotosValidos": 11.279,
+   "totalVotosValidos": 7114
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 8.276,
+   "totalVotosValidos": 6036
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.998,
+   "porcentajeVotosValidos": 8.092,
+   "totalVotosValidos": 5104
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.245,
+   "totalVotosValidos": 3825
+  },
+  {
+   "codigoAgrupacionPolitica": "118",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POPULAR CRISTIANO - PPC",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.178,
+   "porcentajeVotosValidos": 4.831,
+   "totalVotosValidos": 3047
+  },
+  {
+   "codigoAgrupacionPolitica": "102",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO FRENTE DE LA ESPERANZA 2021",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.511,
+   "porcentajeVotosValidos": 4.061,
+   "totalVotosValidos": 2561
+  },
+  {
+   "codigoAgrupacionPolitica": "117",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO CÍVICO OBRAS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.152,
+   "porcentajeVotosValidos": 3.645,
+   "totalVotosValidos": 2299
+  },
+  {
+   "codigoAgrupacionPolitica": "116",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO SICREO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.858,
+   "porcentajeVotosValidos": 0.993,
+   "totalVotosValidos": 626
+  }
+ ],
+ "problemas": []
+}

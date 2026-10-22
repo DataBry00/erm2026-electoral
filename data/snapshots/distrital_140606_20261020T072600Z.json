@@ -1,0 +1,96 @@
+{
+ "meta": {
+  "cargo": "distrital",
+  "id_eleccion": 4,
+  "ubigeo": "140606",
+  "distrito": "CUENCA",
+  "provincia": "HUAROCHIRI",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-20T07:26:00.201Z",
+  "capturado_en": "2026-10-20T07:32:10+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 3,
+  "totalActas": 3,
+  "participacionCiudadana": 87.727,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-20T07:26:00.201Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140600,
+  "idUbigeoDistrito": 140606,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 579,
+  "totalVotosValidos": 563,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "97",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FUERZA POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 40.242,
+   "porcentajeVotosValidos": 41.385,
+   "totalVotosValidos": 233
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 32.47,
+   "porcentajeVotosValidos": 33.393,
+   "totalVotosValidos": 188
+  },
+  {
+   "codigoAgrupacionPolitica": "152",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "APP - LA CHOLITA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 20.553,
+   "porcentajeVotosValidos": 21.137,
+   "totalVotosValidos": 119
+  },
+  {
+   "codigoAgrupacionPolitica": "151",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "CONCERTACIÓN PARA EL DESARROLLO REGIONAL - LIMA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.627,
+   "porcentajeVotosValidos": 3.73,
+   "totalVotosValidos": 21
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.727,
+   "totalVotosValidos": 10
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.036,
+   "totalVotosValidos": 6
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.345,
+   "porcentajeVotosValidos": 0.355,
+   "totalVotosValidos": 2
+  }
+ ],
+ "problemas": []
+}

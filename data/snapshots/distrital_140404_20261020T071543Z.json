@@ -1,0 +1,78 @@
+{
+ "meta": {
+  "cargo": "distrital",
+  "id_eleccion": 4,
+  "ubigeo": "140404",
+  "distrito": "COAYLLO",
+  "provincia": "CAÑETE",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-20T07:15:43.796Z",
+  "capturado_en": "2026-10-20T07:21:20+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 5,
+  "totalActas": 5,
+  "participacionCiudadana": 86.407,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-20T07:15:43.796Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140400,
+  "idUbigeoDistrito": 140404,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 1265,
+  "totalVotosValidos": 1034,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 46.798,
+   "porcentajeVotosValidos": 57.253,
+   "totalVotosValidos": 592
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 26.877,
+   "porcentajeVotosValidos": 32.882,
+   "totalVotosValidos": 340
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 15.099,
+   "totalVotosValidos": 191
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 8.063,
+   "porcentajeVotosValidos": 9.865,
+   "totalVotosValidos": 102
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.162,
+   "totalVotosValidos": 40
+  }
+ ],
+ "problemas": []
+}

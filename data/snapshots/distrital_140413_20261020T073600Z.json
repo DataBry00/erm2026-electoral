@@ -1,0 +1,132 @@
+{
+ "meta": {
+  "cargo": "distrital",
+  "id_eleccion": 4,
+  "ubigeo": "140413",
+  "distrito": "SAN LUIS",
+  "provincia": "CAÑETE",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-20T07:36:00.190Z",
+  "capturado_en": "2026-10-20T07:41:18+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 92.105,
+  "contabilizadas": 35,
+  "totalActas": 38,
+  "participacionCiudadana": 77.42,
+  "actasEnviadasJee": 7.895,
+  "enviadasJee": 3,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-20T07:36:00.190Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140400,
+  "idUbigeoDistrito": 140413,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 8606,
+  "totalVotosValidos": 7697,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "152",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "APP - LA CHOLITA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 25.715,
+   "porcentajeVotosValidos": 28.751,
+   "totalVotosValidos": 2213
+  },
+  {
+   "codigoAgrupacionPolitica": "153",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA RENOVACIÓN POPULAR Y TORO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 22.961,
+   "porcentajeVotosValidos": 25.672,
+   "totalVotosValidos": 1976
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 22.786,
+   "porcentajeVotosValidos": 25.477,
+   "totalVotosValidos": 1961
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.007,
+   "totalVotosValidos": 603
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.368,
+   "porcentajeVotosValidos": 7.12,
+   "totalVotosValidos": 548
+  },
+  {
+   "codigoAgrupacionPolitica": "97",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FUERZA POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.601,
+   "porcentajeVotosValidos": 5.145,
+   "totalVotosValidos": 396
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.556,
+   "totalVotosValidos": 306
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.452,
+   "porcentajeVotosValidos": 2.741,
+   "totalVotosValidos": 211
+  },
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.382,
+   "porcentajeVotosValidos": 2.663,
+   "totalVotosValidos": 205
+  },
+  {
+   "codigoAgrupacionPolitica": "99",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO NACIONAL PERÚ LIBRE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.476,
+   "porcentajeVotosValidos": 1.65,
+   "totalVotosValidos": 127
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.697,
+   "porcentajeVotosValidos": 0.78,
+   "totalVotosValidos": 60
+  }
+ ],
+ "problemas": []
+}

@@ -1,0 +1,195 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "140409",
+  "distrito": "NUEVO IMPERIAL",
+  "provincia": "CAÑETE",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-21T04:40:31.831Z",
+  "capturado_en": "2026-10-21T04:46:30+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 67,
+  "totalActas": 67,
+  "participacionCiudadana": 83.079,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-21T04:40:31.831Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140400,
+  "idUbigeoDistrito": 140409,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 16090,
+  "totalVotosValidos": 14247,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 20.099,
+   "porcentajeVotosValidos": 22.7,
+   "totalVotosValidos": 3234
+  },
+  {
+   "codigoAgrupacionPolitica": "153",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA RENOVACIÓN POPULAR Y TORO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 20.075,
+   "porcentajeVotosValidos": 22.671,
+   "totalVotosValidos": 3230
+  },
+  {
+   "codigoAgrupacionPolitica": "152",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "APP - LA CHOLITA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 12.25,
+   "porcentajeVotosValidos": 13.834,
+   "totalVotosValidos": 1971
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 8.776,
+   "porcentajeVotosValidos": 9.911,
+   "totalVotosValidos": 1412
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 8.384,
+   "porcentajeVotosValidos": 9.469,
+   "totalVotosValidos": 1349
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.147,
+   "porcentajeVotosValidos": 8.072,
+   "totalVotosValidos": 1150
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.414,
+   "totalVotosValidos": 1032
+  },
+  {
+   "codigoAgrupacionPolitica": "97",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FUERZA POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.755,
+   "porcentajeVotosValidos": 6.5,
+   "totalVotosValidos": 926
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.04,
+   "totalVotosValidos": 811
+  },
+  {
+   "codigoAgrupacionPolitica": "107",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.753,
+   "porcentajeVotosValidos": 3.109,
+   "totalVotosValidos": 443
+  },
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.504,
+   "porcentajeVotosValidos": 1.699,
+   "totalVotosValidos": 242
+  },
+  {
+   "codigoAgrupacionPolitica": "99",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO NACIONAL PERÚ LIBRE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.684,
+   "porcentajeVotosValidos": 0.772,
+   "totalVotosValidos": 110
+  },
+  {
+   "codigoAgrupacionPolitica": "118",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POPULAR CRISTIANO - PPC",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.392,
+   "porcentajeVotosValidos": 0.442,
+   "totalVotosValidos": 63
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.292,
+   "porcentajeVotosValidos": 0.33,
+   "totalVotosValidos": 47
+  },
+  {
+   "codigoAgrupacionPolitica": "105",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMÓCRATA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.224,
+   "porcentajeVotosValidos": 0.253,
+   "totalVotosValidos": 36
+  },
+  {
+   "codigoAgrupacionPolitica": "130",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PUEBLO CONSCIENTE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.112,
+   "porcentajeVotosValidos": 0.126,
+   "totalVotosValidos": 18
+  },
+  {
+   "codigoAgrupacionPolitica": "132",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FUERZA CIUDADANA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.075,
+   "porcentajeVotosValidos": 0.084,
+   "totalVotosValidos": 12
+  },
+  {
+   "codigoAgrupacionPolitica": "127",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VISIÓN PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.025,
+   "porcentajeVotosValidos": 0.028,
+   "totalVotosValidos": 4
+  }
+ ],
+ "problemas": []
+}

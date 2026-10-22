@@ -1,0 +1,78 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "120201",
+  "distrito": "BOLIVAR",
+  "provincia": "BOLIVAR",
+  "departamento": "LA LIBERTAD",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-16T22:26:00.475Z",
+  "capturado_en": "2026-10-16T22:29:54+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 12,
+  "totalActas": 12,
+  "participacionCiudadana": 56.41,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-16T22:26:00.475Z",
+  "idUbigeoDepartamento": 120000,
+  "idUbigeoProvincia": 120200,
+  "idUbigeoDistrito": 120201,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 1870,
+  "totalVotosValidos": 1508,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 41.444,
+   "porcentajeVotosValidos": 51.393,
+   "totalVotosValidos": 775
+  },
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 37.807,
+   "porcentajeVotosValidos": 46.883,
+   "totalVotosValidos": 707
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 11.872,
+   "totalVotosValidos": 222
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.487,
+   "totalVotosValidos": 140
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.39,
+   "porcentajeVotosValidos": 1.724,
+   "totalVotosValidos": 26
+  }
+ ],
+ "problemas": []
+}

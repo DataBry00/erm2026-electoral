@@ -1,0 +1,96 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "070503",
+  "distrito": "KUNTURKANKI",
+  "provincia": "CANAS",
+  "departamento": "CUSCO",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-16T22:16:00.685Z",
+  "capturado_en": "2026-10-16T22:21:55+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 16,
+  "totalActas": 16,
+  "participacionCiudadana": 79.74,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-16T22:16:00.685Z",
+  "idUbigeoDepartamento": 70000,
+  "idUbigeoProvincia": 70500,
+  "idUbigeoDistrito": 70503,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 3562,
+  "totalVotosValidos": 3257,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 47.81,
+   "porcentajeVotosValidos": 52.287,
+   "totalVotosValidos": 1703
+  },
+  {
+   "codigoAgrupacionPolitica": "135",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 24.144,
+   "porcentajeVotosValidos": 26.405,
+   "totalVotosValidos": 860
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 16.227,
+   "porcentajeVotosValidos": 17.746,
+   "totalVotosValidos": 578
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.857,
+   "totalVotosValidos": 173
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.706,
+   "totalVotosValidos": 132
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.414,
+   "porcentajeVotosValidos": 2.64,
+   "totalVotosValidos": 86
+  },
+  {
+   "codigoAgrupacionPolitica": "148",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FRENTE REGIONAL TÚPAC",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.842,
+   "porcentajeVotosValidos": 0.921,
+   "totalVotosValidos": 30
+  }
+ ],
+ "problemas": []
+}

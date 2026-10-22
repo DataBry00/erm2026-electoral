@@ -1,0 +1,105 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "070206",
+  "distrito": "SANGARARA",
+  "provincia": "ACOMAYO",
+  "departamento": "CUSCO",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-17T22:32:00.217Z",
+  "capturado_en": "2026-10-17T22:33:47+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 11,
+  "totalActas": 11,
+  "participacionCiudadana": 72.338,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-17T22:32:00.217Z",
+  "idUbigeoDepartamento": 70000,
+  "idUbigeoProvincia": 70200,
+  "idUbigeoDistrito": 70206,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 2113,
+  "totalVotosValidos": 1771,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 29.484,
+   "porcentajeVotosValidos": 35.178,
+   "totalVotosValidos": 623
+  },
+  {
+   "codigoAgrupacionPolitica": "148",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FRENTE REGIONAL TÚPAC",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 17.179,
+   "porcentajeVotosValidos": 20.497,
+   "totalVotosValidos": 363
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 14.245,
+   "porcentajeVotosValidos": 16.996,
+   "totalVotosValidos": 301
+  },
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 10.932,
+   "porcentajeVotosValidos": 13.043,
+   "totalVotosValidos": 231
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 9.323,
+   "porcentajeVotosValidos": 11.124,
+   "totalVotosValidos": 197
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 8.708,
+   "totalVotosValidos": 184
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.478,
+   "totalVotosValidos": 158
+  },
+  {
+   "codigoAgrupacionPolitica": "122",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PROGRESEMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.65,
+   "porcentajeVotosValidos": 3.162,
+   "totalVotosValidos": 56
+  }
+ ],
+ "problemas": []
+}

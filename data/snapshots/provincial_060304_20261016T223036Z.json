@@ -1,0 +1,105 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "060304",
+  "distrito": "HUASMIN",
+  "provincia": "CELENDIN",
+  "departamento": "CAJAMARCA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-16T22:30:36.796Z",
+  "capturado_en": "2026-10-16T22:34:23+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 41,
+  "totalActas": 41,
+  "participacionCiudadana": 69.936,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-16T22:30:36.796Z",
+  "idUbigeoDepartamento": 60000,
+  "idUbigeoProvincia": 60300,
+  "idUbigeoDistrito": 60304,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 7295,
+  "totalVotosValidos": 6573,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 41.714,
+   "porcentajeVotosValidos": 46.295,
+   "totalVotosValidos": 3043
+  },
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 34.393,
+   "porcentajeVotosValidos": 38.171,
+   "totalVotosValidos": 2509
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.456,
+   "totalVotosValidos": 471
+  },
+  {
+   "codigoAgrupacionPolitica": "146",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "MOVIMIENTO POLITICO REGIONAL CAJAMARCA RENACE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.661,
+   "porcentajeVotosValidos": 6.283,
+   "totalVotosValidos": 413
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.634,
+   "porcentajeVotosValidos": 6.253,
+   "totalVotosValidos": 411
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.441,
+   "totalVotosValidos": 251
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.234,
+   "porcentajeVotosValidos": 2.48,
+   "totalVotosValidos": 163
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.466,
+   "porcentajeVotosValidos": 0.517,
+   "totalVotosValidos": 34
+  }
+ ],
+ "problemas": []
+}

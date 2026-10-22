@@ -1,0 +1,132 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "120803",
+  "distrito": "CHOCOPE",
+  "provincia": "ASCOPE",
+  "departamento": "LA LIBERTAD",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-20T23:16:00.195Z",
+  "capturado_en": "2026-10-20T23:19:53+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 33,
+  "totalActas": 33,
+  "participacionCiudadana": 76.782,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-20T23:16:00.195Z",
+  "idUbigeoDepartamento": 120000,
+  "idUbigeoProvincia": 120800,
+  "idUbigeoDistrito": 120803,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 7335,
+  "totalVotosValidos": 5951,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "112",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO APRISTA PERUANO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 30.198,
+   "porcentajeVotosValidos": 37.221,
+   "totalVotosValidos": 2215
+  },
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 13.797,
+   "porcentajeVotosValidos": 17.006,
+   "totalVotosValidos": 1012
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 13.074,
+   "totalVotosValidos": 959
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 8.78,
+   "porcentajeVotosValidos": 10.822,
+   "totalVotosValidos": 644
+  },
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 8.589,
+   "porcentajeVotosValidos": 10.586,
+   "totalVotosValidos": 630
+  },
+  {
+   "codigoAgrupacionPolitica": "129",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "UN CAMINO DIFERENTE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.907,
+   "porcentajeVotosValidos": 9.746,
+   "totalVotosValidos": 580
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.794,
+   "totalVotosValidos": 425
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.554,
+   "porcentajeVotosValidos": 5.613,
+   "totalVotosValidos": 334
+  },
+  {
+   "codigoAgrupacionPolitica": "97",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FUERZA POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.149,
+   "porcentajeVotosValidos": 3.882,
+   "totalVotosValidos": 231
+  },
+  {
+   "codigoAgrupacionPolitica": "120",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO PAÍS PARA TODOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.359,
+   "porcentajeVotosValidos": 2.907,
+   "totalVotosValidos": 173
+  },
+  {
+   "codigoAgrupacionPolitica": "116",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO SICREO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.8,
+   "porcentajeVotosValidos": 2.218,
+   "totalVotosValidos": 132
+  }
+ ],
+ "problemas": []
+}

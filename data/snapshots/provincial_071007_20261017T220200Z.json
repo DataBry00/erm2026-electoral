@@ -1,0 +1,96 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "071007",
+  "distrito": "YAURISQUE",
+  "provincia": "PARURO",
+  "departamento": "CUSCO",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-17T22:02:00.194Z",
+  "capturado_en": "2026-10-17T22:04:38+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 10,
+  "totalActas": 10,
+  "participacionCiudadana": 85.536,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-17T22:02:00.194Z",
+  "idUbigeoDepartamento": 70000,
+  "idUbigeoProvincia": 71000,
+  "idUbigeoDistrito": 71007,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 2472,
+  "totalVotosValidos": 2248,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "122",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PROGRESEMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 32.727,
+   "porcentajeVotosValidos": 35.988,
+   "totalVotosValidos": 809
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 26.254,
+   "porcentajeVotosValidos": 28.87,
+   "totalVotosValidos": 649
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 22.29,
+   "porcentajeVotosValidos": 24.511,
+   "totalVotosValidos": 551
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.097,
+   "porcentajeVotosValidos": 5.605,
+   "totalVotosValidos": 126
+  },
+  {
+   "codigoAgrupacionPolitica": "135",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.571,
+   "porcentajeVotosValidos": 5.027,
+   "totalVotosValidos": 113
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.571,
+   "totalVotosValidos": 113
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.49,
+   "totalVotosValidos": 111
+  }
+ ],
+ "problemas": []
+}

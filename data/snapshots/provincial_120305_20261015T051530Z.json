@@ -1,0 +1,96 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "120305",
+  "distrito": "MARCABAL",
+  "provincia": "SANCHEZ CARRION",
+  "departamento": "LA LIBERTAD",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-15T05:15:30.882Z",
+  "capturado_en": "2026-10-15T05:21:52+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 91.667,
+  "contabilizadas": 33,
+  "totalActas": 36,
+  "participacionCiudadana": 66.692,
+  "actasEnviadasJee": 8.333,
+  "enviadasJee": 3,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-15T05:15:30.882Z",
+  "idUbigeoDepartamento": 120000,
+  "idUbigeoProvincia": 120300,
+  "idUbigeoDistrito": 120305,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 7112,
+  "totalVotosValidos": 6120,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 30.976,
+   "porcentajeVotosValidos": 35.997,
+   "totalVotosValidos": 2203
+  },
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 30.02,
+   "porcentajeVotosValidos": 34.886,
+   "totalVotosValidos": 2135
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 22.343,
+   "porcentajeVotosValidos": 25.964,
+   "totalVotosValidos": 1589
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 8.69,
+   "totalVotosValidos": 618
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.259,
+   "totalVotosValidos": 374
+  },
+  {
+   "codigoAgrupacionPolitica": "112",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO APRISTA PERUANO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.434,
+   "porcentajeVotosValidos": 1.667,
+   "totalVotosValidos": 102
+  },
+  {
+   "codigoAgrupacionPolitica": "96",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "JUNTOS POR EL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.28,
+   "porcentajeVotosValidos": 1.487,
+   "totalVotosValidos": 91
+  }
+ ],
+ "problemas": []
+}

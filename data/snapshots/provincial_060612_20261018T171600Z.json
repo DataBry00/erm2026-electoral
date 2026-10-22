@@ -1,0 +1,105 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "060612",
+  "distrito": "PACCHA",
+  "provincia": "CHOTA",
+  "departamento": "CAJAMARCA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-18T17:16:00.259Z",
+  "capturado_en": "2026-10-18T17:21:17+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 16,
+  "totalActas": 16,
+  "participacionCiudadana": 78.154,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-18T17:16:00.259Z",
+  "idUbigeoDepartamento": 60000,
+  "idUbigeoProvincia": 60600,
+  "idUbigeoDistrito": 60612,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 3481,
+  "totalVotosValidos": 2541,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "146",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "MOVIMIENTO POLITICO REGIONAL CAJAMARCA RENACE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 33.697,
+   "porcentajeVotosValidos": 46.163,
+   "totalVotosValidos": 1173
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 24.016,
+   "totalVotosValidos": 836
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 23.987,
+   "porcentajeVotosValidos": 32.861,
+   "totalVotosValidos": 835
+  },
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 12.985,
+   "porcentajeVotosValidos": 17.788,
+   "totalVotosValidos": 452
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.988,
+   "totalVotosValidos": 104
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.235,
+   "porcentajeVotosValidos": 1.692,
+   "totalVotosValidos": 43
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.948,
+   "porcentajeVotosValidos": 1.299,
+   "totalVotosValidos": 33
+  },
+  {
+   "codigoAgrupacionPolitica": "136",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DE LOS TRABAJADORES Y EMPRENDEDORES PTE PERÚ - COMUNIDAD POLÍTICA INKA PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.144,
+   "porcentajeVotosValidos": 0.197,
+   "totalVotosValidos": 5
+  }
+ ],
+ "problemas": []
+}

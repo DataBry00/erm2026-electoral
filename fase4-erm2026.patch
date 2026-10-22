@@ -1,0 +1,331 @@
+--- a/erm2026/onpe_client.py
++++ b/erm2026/onpe_client.py
+@@ -1,6 +1,6 @@
+ """Cliente de referencia para https://resultadoelectoral.onpe.gob.pe/presentacion-backend
+ 
+-Basado en endpoints CONFIRMADOS con capturas HAR de ERM2026 (12-oct-2026). Ver
++Basado en endpoints CONFIRMADOS con capturas HAR de ERM2026 (12 y 18-oct-2026). Ver
+ references/onpe/endpoints.md. No cubre /actas ni /actas/observadas: esos endpoints responden
+ con un desafio anti-bots (AWS WAF) y esta skill NO intenta evadirlo.
+ 
+@@ -41,6 +41,9 @@
+ ROUTES = {
+     "regional": {"path": "/eleccion-gobernador-vicegobernador/participantes-ubicacion-geografica-nombre", "idEleccion": 1},
+     "provincial": {"path": "/eleccion-provincial/participantes-ubicacion-geografica-nombre", "idEleccion": 3},
++    # Fase 4 (HAR del 18-oct-2026): la ruta lleva el cargo en su nombre y el idEleccion sale de la misma peticion.
++    "consejero": {"path": "/eleccion-consejero/participantes-ubicacion-geografica-nombre", "idEleccion": 2},
++    "distrital": {"path": "/eleccion-distrital/participantes-ubicacion-geografica-nombre", "idEleccion": 4},
+ }
+ 
+ Transport = Callable[[str, str, dict, dict], tuple]  # (method, url, params, headers) -> (status, headers, body_bytes)
+--- a/erm2026/poller.py
++++ b/erm2026/poller.py
+@@ -6,6 +6,7 @@
+     python -m erm2026.poller --distritos Ate Lince --cargos provincial
+     python -m erm2026.poller --provincia 140100 --forzar   # ignora el checkpoint
+     python -m erm2026.poller --departamento cusco          # todas sus provincias en un solo ciclo
++    python -m erm2026.poller --departamento cajamarca --cargos consejero distrital   # cargos de la Fase 4 (opcionales)
+ 
+ Que hace en cada ciclo:
+   1. Consulta la fecha de ultima transmision (1 peticion). Si no cambio, termina el ciclo. La transmision
+--- a/erm2026/analytics.py
++++ b/erm2026/analytics.py
+@@ -168,7 +168,8 @@
+ def main(argv=None) -> int:
+     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+     ap.add_argument("--data-dir", default="data")
+-    ap.add_argument("--cargo", choices=["provincial", "regional"], help="limitar el reporte a un cargo")
++    ap.add_argument("--cargo", choices=["provincial", "regional", "consejero", "distrital"],
++                    help="limitar el reporte a un cargo")
+     ap.add_argument("--top", type=int, default=10)
+     args = ap.parse_args(argv)
+ 
+--- a/erm2026/validar.py
++++ b/erm2026/validar.py
+@@ -3,6 +3,10 @@
+ Para cada GRUPO suma el ULTIMO snapshot de cada distrito y lo compara con lo que ONPE publica para ese nivel:
+   - cargo provincial -> grupo = provincia   (totales/participantes en ubigeo_nivel_02)
+   - cargo regional   -> grupo = departamento (totales/participantes en ubigeo_nivel_01)
++  - cargo consejero  -> grupo = provincia   (ubigeo_nivel_02)  [Fase 4, opcional con --cargos]
++  - cargo distrital  -> grupo = provincia   (ubigeo_nivel_02)  [Fase 4; en Lima ONPE responde 204: SIN_OFICIAL]
++Para consejero y distrital los distritos esperados salen del mapa de calor de SU eleccion: no todos los
++distritos tienen esos cargos (en Lima el mapa de calor distrital lista 42 de 43: falta el cercado 140101).
+ Se comparan los totales de actas y votos (CAMPOS) y los votos por agrupacion (incluye blancos 80 y nulos 81).
+ Solo lee data/snapshots/ (la cuarentena no cuenta). Costo: 2 peticiones por grupo, mas las de ubigeos que
+ falten en la cache data/ubigeos/.
+@@ -21,6 +25,7 @@
+ Uso:
+     python -m erm2026.validar                                  # todos los grupos con snapshots
+     python -m erm2026.validar --departamento cusco             # solo un departamento
++    python -m erm2026.validar --departamento cajamarca --cargos consejero   # cargos de la Fase 4
+     python -m erm2026.validar --excluir-provincias regional:140100 --detalle
+ 
+ Salida: tabla en pantalla y data/validacion/validacion_<fecha>.csv. Codigo de salida: 0 sin ERROR, 1 con ERROR,
+@@ -46,7 +51,10 @@
+ log = logging.getLogger("erm2026.validar")
+ 
+ CAMPOS = ("totalActas", "contabilizadas", "enviadasJee", "pendientesJee", "totalVotosEmitidos", "totalVotosValidos")
+-NIVEL = {"provincial": "ubigeo_nivel_02", "regional": "ubigeo_nivel_01"}
++NIVEL = {"provincial": "ubigeo_nivel_02", "regional": "ubigeo_nivel_01",
++         "consejero": "ubigeo_nivel_02", "distrital": "ubigeo_nivel_02"}
++# Cargos que no cubren todos los distritos de la provincia: los esperados salen del mapa de calor de su eleccion.
++CARGOS_CON_ELECCION_PARCIAL = frozenset({"consejero", "distrital"})
+ MAX_FALLOS_SEGUIDOS = 5
+ COLUMNAS_CSV = (["cargo", "grupo", "nombre", "distritos", "esperados", "faltan", "estado", "fecha_oficial",
+                  "fecha_ultimo_snapshot"] + [f"dif_{c}" for c in CAMPOS]
+@@ -55,7 +63,7 @@
+ 
+ def grupo_de(cargo: str, ubigeo: str) -> str:
+     p = parents(ubigeo)
+-    return p["n2"] if cargo == "provincial" else p["n1"]
++    return p["n1"] if NIVEL[cargo] == "ubigeo_nivel_01" else p["n2"]
+ 
+ 
+ def cargar_ultimos(snapshots_dir: Path, cargo: str) -> dict:
+@@ -77,12 +85,26 @@
+     return grupos
+ 
+ 
++def distritos_con_eleccion(client, cargo: str, provincia: str) -> Optional[set]:
++    """Distritos de la provincia que tienen ese cargo, segun el mapa de calor de su eleccion.
++
++    No todos los distritos tienen todos los cargos (en Lima el mapa de calor distrital lista 42 de 43: falta el
++    cercado 140101). Devuelve None si ONPE no lista ninguno: entonces se esperan todos los de la provincia."""
++    filas = client.mapa_calor(ROUTES[cargo]["idEleccion"], "ubigeo_nivel_02",
++                              n01=parents(provincia)["n1"], n02=provincia) or []
++    return {norm6(r["ubigeoNivel03"]) for r in filas if r.get("ubigeoNivel03")} or None
++
++
+ def distritos_esperados(client, cargo: str, grupo: str, cache_dir: Path, excluir=frozenset()) -> dict:
+     """{ubigeo: nombre} de todos los distritos del grupo segun ONPE, sin las provincias excluidas."""
+-    if cargo == "provincial":
+-        filas = cargar_distritos(client, grupo, cache_dir)
+-    else:
++    if NIVEL[cargo] == "ubigeo_nivel_01":
+         filas = cargar_distritos_departamento(client, grupo, cache_dir)
++    else:
++        filas = cargar_distritos(client, grupo, cache_dir)
++        if cargo in CARGOS_CON_ELECCION_PARCIAL:
++            con_eleccion = distritos_con_eleccion(client, cargo, grupo)
++            if con_eleccion is not None:
++                filas = [f for f in filas if f["ubigeo"] in con_eleccion]
+     return {f["ubigeo"]: f["distrito"] for f in filas if f["n2"] not in excluir}
+ 
+ 
+@@ -90,7 +112,7 @@
+     """(totales, participantes) oficiales del grupo; (None, None) si ONPE responde 204 a los totales."""
+     id_eleccion, nivel = ROUTES[cargo]["idEleccion"], NIVEL[cargo]
+     n1 = parents(grupo)["n1"]
+-    n2 = grupo if cargo == "provincial" else None
++    n2 = grupo if nivel == "ubigeo_nivel_02" else None
+     t = client.totales(id_eleccion, nivel, depto=n1, prov=n2)
+     if t is None:
+         return None, None
+@@ -129,7 +151,8 @@
+ 
+ def _fila_base(cargo: str, grupo: str, snaps: dict) -> dict:
+     primero = next(iter(snaps.values()))["meta"]
+-    nombre = primero.get("provincia") if cargo == "provincial" else ONPE_DEPARTAMENTOS.get(grupo, primero.get("departamento"))
++    nombre = (primero.get("provincia") if NIVEL[cargo] == "ubigeo_nivel_02"
++              else ONPE_DEPARTAMENTOS.get(grupo, primero.get("departamento")))
+     return {"cargo": cargo, "grupo": grupo, "nombre": nombre or "", "distritos": len(snaps), "esperados": None,
+             "faltan": None, "estado": None, "fecha_oficial": "",
+             "fecha_ultimo_snapshot": max((s["meta"]["fecha_actualizacion"] for s in snaps.values()), key=fecha_compacta),
+@@ -238,7 +261,8 @@
+ def main(argv=None) -> int:
+     ap = argparse.ArgumentParser(description="Valida los snapshots contra los totales oficiales agregados de ONPE.")
+     ap.add_argument("--data-dir", default="data", help="carpeta de datos (por defecto data)")
+-    ap.add_argument("--cargos", nargs="+", default=["provincial", "regional"], choices=sorted(NIVEL))
++    ap.add_argument("--cargos", nargs="+", default=["provincial", "regional"], choices=sorted(NIVEL),
++                    help="cargos a validar (por defecto provincial y regional; consejero y distrital son opcionales)")
+     ap.add_argument("--departamento", nargs="+", metavar="DEP", help="solo los grupos de estos departamentos")
+     ap.add_argument("--excluir-provincias", nargs="+", metavar="CARGO:PROVINCIA", default=[],
+                     help="provincias que no participan en ese cargo, p. ej. regional:140100")
+--- a/tests/test_offline.py
++++ b/tests/test_offline.py
+@@ -509,7 +509,7 @@
+ 
+ 
+ def _escribir_snapshot(directorio, cargo, ubigeo, distrito, provincia, departamento, fecha, totales, filas):
+-    meta = {"cargo": cargo, "id_eleccion": 3 if cargo == "provincial" else 1, "ubigeo": ubigeo, "distrito": distrito,
++    meta = {"cargo": cargo, "id_eleccion": oc.ROUTES[cargo]["idEleccion"], "ubigeo": ubigeo, "distrito": distrito,
+             "provincia": provincia, "departamento": departamento, "tipo_filtro": "ubigeo_nivel_03",
+             "fecha_actualizacion": fecha}
+     nombre = f"{cargo}_{ubigeo}_{fecha_compacta(fecha)}.json"
+@@ -771,6 +771,176 @@
+     assert r["guardados"] == 0 and estado.datos["ultima_transmision"] is None
+ 
+ 
++# --- Fase 4: consejero regional (idEleccion 2) y municipal distrital (idEleccion 4) ---------------------------
++# Fixtures f4_*: respuestas REALES de ONPE del 18-oct-2026 (consejero: provincia 060600 y distrito 060601;
++# distrital: distrito 140133). Los distritos de las pruebas de validar son sinteticos y suman el oficial real.
++D_CONSEJERO = {"ubigeo": "060601", "distrito": "CHOTA", "provincia": "CHOTA", "departamento": "CAJAMARCA",
++               "n1": "060000", "n2": "060600"}
++D_DISTRITAL = {"ubigeo": "140133", "distrito": "JESUS MARIA", "provincia": "LIMA", "departamento": "LIMA",
++               "n1": "140000", "n2": "140100"}
++D_CERCADO = {"ubigeo": "140101", "distrito": "LIMA", "provincia": "LIMA", "departamento": "LIMA",
++             "n1": "140000", "n2": "140100"}
++
++
++def test_rutas_consejero_y_distrital():
++    assert oc.ROUTES["consejero"] == {"path": "/eleccion-consejero/participantes-ubicacion-geografica-nombre", "idEleccion": 2}
++    assert oc.ROUTES["distrital"] == {"path": "/eleccion-distrital/participantes-ubicacion-geografica-nombre", "idEleccion": 4}
++    assert validar.NIVEL["consejero"] == validar.NIVEL["distrital"] == "ubigeo_nivel_02"
++    assert validar.grupo_de("consejero", "060601") == "060600" and validar.grupo_de("distrital", "140133") == "140100"
++    assert validar.grupo_de("regional", "060601") == "060000" and validar.grupo_de("provincial", "060601") == "060600"
++
++
++def test_poller_consejero_y_distrital_con_respuestas_reales():
++    d = Path(tempfile.mkdtemp())
++    c = cliente()
++    esperado = {"consejero": (D_CONSEJERO, 2, "MOVIMIENTO POLITICO REGIONAL CAJAMARCA RENACE", 6350, 25624),
++                "distrital": (D_DISTRITAL, 4, "PARTIDO DEMOCRÁTICO SOMOS PERÚ", 25300, 89307)}
++    for cargo, (dist, id_eleccion, lider_esperado, votos_lider, validos) in esperado.items():
++        est = Estado(d / f"estado_{cargo}.json")
++        r = poller.ejecutar_ciclo(c, [dist], [cargo], est, d / "snapshots")
++        assert r == {"guardados": 1, "sin_cambios": 0, "vacios": 0, "con_problemas": 0, "cuarentena": 0,
++                     "omitido": False}, (cargo, r)
++        ruta = next((d / "snapshots").glob(f"{cargo}_{dist['ubigeo']}_*.json"))
++        snap = json.loads(ruta.read_text(encoding="utf-8"))
++        assert snap["meta"]["cargo"] == cargo and snap["meta"]["id_eleccion"] == id_eleccion
++        assert snap["problemas"] == [], "las sumas del distrito cuadran con sus totales"
++        top = poller.lider(snap["participantes"])
++        assert (top["nombreAgrupacionPolitica"], top["totalVotosValidos"]) == (lider_esperado, votos_lider)
++        assert snap["totales"]["totalVotosValidos"] == validos
++        assert {str(f["codigoAgrupacionPolitica"]) for f in snap["participantes"]} >= {"80", "81"}
++
++
++def test_poller_distrital_sin_datos_es_vacio():
++    """Un distrito sin eleccion distrital (el cercado) responde 204: cuenta como vacio, no como error.
++    El 204 se simula (no hay fixture): el de 140101 a nivel distrito aun no esta capturado."""
++    d = Path(tempfile.mkdtemp())
++    est = Estado(d / "estado.json")
++    r = poller.ejecutar_ciclo(cliente(), [D_CERCADO, D_DISTRITAL], ["distrital"], est, d / "snapshots")
++    assert (r["guardados"], r["vacios"], r["con_problemas"], r["cuarentena"]) == (1, 1, 0, 0), r
++    assert [p.name.split("_")[1] for p in (d / "snapshots").glob("*.json")] == ["140133"]
++
++
++def test_main_acepta_los_cargos_de_la_fase_4():
++    c = _ClienteDepto()
++    for ub in ("070101", "070102", "070201"):
++        c.poner(ub, [_totales(1000, T1)], [_votos(600, 300)])
++    d = Path(tempfile.mkdtemp())
++    base = ["--una-vez", "--data-dir", str(d)]
++    assert _main(["--departamento", "cusco", "--cargos", "consejero", "distrital"] + base, c) == 0
++    nombres = sorted(p.name.rsplit("_", 1)[0] for p in (d / "snapshots").glob("*.json"))
++    assert nombres == [f"{cargo}_{ub}" for cargo in ("consejero", "distrital") for ub in ("070101", "070102", "070201")]
++
++
++class _ClienteValidarF4(_ClienteValidar):
++    """_ClienteValidar con las claves de consejero (2) y distrital (4) y mapa de calor propio por eleccion."""
++    def __init__(self, *a, mc_eleccion=None, **k):
++        super().__init__(*a, **k)
++        self.mc_eleccion = mc_eleccion or {}
++
++    def _clave(self, id_eleccion_o_cargo, depto, prov):
++        return super()._clave({2: "consejero", 4: "distrital"}.get(id_eleccion_o_cargo, id_eleccion_o_cargo), depto, prov)
++
++    def mapa_calor(self, id_eleccion, tipo_filtro, n01=None, n02=None, n03=None, ambito=1):
++        if id_eleccion in self.mc_eleccion:
++            return [{"ubigeoNivel03": u} for u in self.mc_eleccion[id_eleccion].get(n02, [])]
++        return super().mapa_calor(id_eleccion, tipo_filtro, n01, n02, n03, ambito)
++
++
++def _armar_validacion_consejero():
++    """Provincia 060600 con 3 distritos sinteticos que suman EXACTAMENTE el oficial real de consejero."""
++    t = FIXTURES["f4_totales_consejero_prov_060600"]["body"]["data"]
++    filas = FIXTURES["f4_participantes_ubic_consejero_prov_060600"]["body"]["data"]
++    d = Path(tempfile.mkdtemp())
++    (d / "snapshots").mkdir()
++    ubs = ["060601", "060602", "060603"]
++    for i, ub in enumerate(ubs):
++        tot = dict(t)
++        for campo in validar.CAMPOS:
++            tot[campo] = _partir(t[campo])[i]
++        part = [dict(r, totalVotosValidos=_partir(r["totalVotosValidos"])[i]) for r in filas]
++        _escribir_snapshot(d / "snapshots", "consejero", ub, f"DIST {ub[-2:]}", "PROV", "DEP",
++                           t["fechaActualizacion"], tot, part)
++    geo_ = {"060600": _geojson_sintetico([(u, f"DIST {u[-2:]}") for u in ubs])}
++    return d, _ClienteValidarF4({("consejero", "060600"): (t, filas)}, {"060000": ["060600"]}, geo_, {"060600": ubs})
++
++
++def test_validar_consejero_por_provincia_con_oficial_real():
++    d, c = _armar_validacion_consejero()
++    filas, interrumpido = validar.validar_grupos(c, d / "snapshots", ["consejero"], d / "ubigeos")
++    assert not interrumpido and len(filas) == 1
++    f = filas[0]
++    assert (f["cargo"], f["grupo"], f["estado"]) == ("consejero", "060600", "OK")
++    assert (f["distritos"], f["esperados"], f["faltan"]) == (3, 3, 0) and f["nombre"] == "PROV", "el grupo es la provincia"
++    assert all(f[f"dif_{x}"] == 0 for x in validar.CAMPOS) and f["agrupaciones_con_dif"] == 0
++    assert sorted(c.pedidos) == [("participantes", "consejero", "060600", "ubigeo_nivel_02"),
++                                 ("totales", "consejero", "060600", "ubigeo_nivel_02")]
++    # si falta un distrito: INCOMPLETO y no se pide el oficial
++    d, c = _armar_validacion_consejero()
++    next((d / "snapshots").glob("consejero_060603_*.json")).unlink()
++    f = validar.validar_grupos(c, d / "snapshots", ["consejero"], d / "ubigeos")[0][0]
++    assert f["estado"] == "INCOMPLETO" and f["faltan"] == 1 and "DIST 03" in f["detalle"] and c.pedidos == []
++
++
++def test_validar_distrital_sin_oficial_y_sin_distrito_cercado():
++    t = FIXTURES["f4_totales_distrital_dist_140133"]["body"]["data"]
++    filas = FIXTURES["f4_participantes_ubic_distrital_dist_140133"]["body"]["data"]
++    ubs = ["140101", "140102", "140103"]           # 140101 hace de cercado: sin eleccion distrital ni snapshot
++
++    def armar(mc_eleccion):
++        d = Path(tempfile.mkdtemp())
++        (d / "snapshots").mkdir()
++        for ub in ubs[1:]:
++            _escribir_snapshot(d / "snapshots", "distrital", ub, f"DIST {ub[-2:]}", "PROV", "DEP",
++                               t["fechaActualizacion"], t, filas)
++        geo_ = {"140100": _geojson_sintetico([(u, f"DIST {u[-2:]}") for u in ubs])}
++        # ONPE responde 204 a los totales distritales a nivel provincia (visto en Lima)
++        return d, _ClienteValidarF4({("distrital", "140100"): (None, None)}, {"140000": ["140100"]}, geo_,
++                                    {"140100": ubs}, mc_eleccion=mc_eleccion)
++    # con el mapa de calor de la eleccion distrital (sin el cercado) el grupo esta completo: SIN_OFICIAL
++    d, c = armar({4: {"140100": ubs[1:]}})
++    f = validar.validar_grupos(c, d / "snapshots", ["distrital"], d / "ubigeos")[0][0]
++    assert f["estado"] == "SIN_OFICIAL" and (f["distritos"], f["esperados"], f["faltan"]) == (2, 2, 0), f
++    assert c.pedidos == [("totales", "distrital", "140100", "ubigeo_nivel_02")]
++    # si el mapa de calor de la eleccion no distingue al cercado, cuenta como faltante (no se oculta)
++    d, c = armar({})
++    f = validar.validar_grupos(c, d / "snapshots", ["distrital"], d / "ubigeos")[0][0]
++    assert f["estado"] == "INCOMPLETO" and f["faltan"] == 1 and "DIST 01" in f["detalle"] and c.pedidos == []
++
++
++def test_validar_main_cargos_fase_4():
++    d, c = _armar_validacion_consejero()
++    codigo, salida = _main_validar(["--data-dir", str(d), "--cargos", "consejero"], c)
++    assert codigo == 0 and "OK" in salida
++    csvs = list((d / "validacion").glob("validacion_*.csv"))
++    filas = list(__import__("csv").DictReader(csvs[0].open(encoding="utf-8")))
++    assert [(f["cargo"], f["grupo"], f["estado"]) for f in filas] == [("consejero", "060600", "OK")]
++    # son opcionales: sin --cargos solo se validan provincial y regional (aqui no hay snapshots de esos cargos)
++    d, c = _armar_validacion_consejero()
++    assert _main_validar(["--data-dir", str(d)], c)[0] == 2
++    # --excluir-provincias acepta los cargos nuevos
++    assert _main_validar(["--data-dir", str(d), "--cargos", "consejero", "--excluir-provincias", "consejero:060600"], c)[0] == 2
++
++
++def test_analytics_cargos_fase_4():
++    d = Path(tempfile.mkdtemp())
++    (d / "snapshots").mkdir()
++    t = FIXTURES["f4_totales_consejero_dist_060601"]["body"]["data"]
++    filas = FIXTURES["f4_participantes_ubic_consejero_dist_060601"]["body"]["data"]
++    _escribir_snapshot(d / "snapshots", "consejero", "060601", "CHOTA", "CHOTA", "CAJAMARCA",
++                       t["fechaActualizacion"], t, filas)
++    with contextlib.redirect_stdout(io.StringIO()):
++        assert analytics.main(["--data-dir", str(d), "--cargo", "consejero"]) == 0
++    df = analytics.cargar_snapshots(d / "snapshots")
++    r = analytics.ranking_ultimo_corte(df, "consejero")
++    assert int(r["votos"].sum()) == t["totalVotosValidos"] and int(r.iloc[0]["votos"]) == 6350
++    try:
++        with contextlib.redirect_stderr(io.StringIO()):
++            analytics.main(["--data-dir", str(d), "--cargo", "alcalde"])
++        assert False, "debia rechazar un cargo desconocido"
++    except SystemExit as e:
++        assert e.code == 2
++
++
+ if __name__ == "__main__":
+     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
+     for f in pruebas:

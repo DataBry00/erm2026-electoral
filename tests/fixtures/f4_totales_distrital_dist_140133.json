@@ -1,0 +1,53 @@
+{
+ "request": {
+  "method": "GET",
+  "path": "/resumen-general/totales",
+  "params": {
+   "idAmbitoGeografico": "1",
+   "idEleccion": "4",
+   "tipoFiltro": "ubigeo_nivel_03",
+   "idUbigeoDepartamento": "140000",
+   "idUbigeoDistrito": "140133",
+   "idUbigeoProvincia": "140100"
+  }
+ },
+ "status": 200,
+ "headers": {
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 18 Oct 2026 18:36:15 GMT",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "server": "CloudFront",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "via": "1.1 ac7fd017999b6d571e9b83857fbce978.cloudfront.net (CloudFront)",
+  "x-amz-cf-id": "k-LnDjEBccsEy_PckmIBMtJIg6zYF10ckA0Qm2wvbqZ9CDtFM-eXuw==",
+  "x-amz-cf-pop": "LIM50-P4",
+  "x-cache": "Miss from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN"
+ },
+ "body": {
+  "data": {
+   "actasContabilizadas": 100.0,
+   "contabilizadas": 427,
+   "totalActas": 427,
+   "participacionCiudadana": 74.347,
+   "actasEnviadasJee": 0.0,
+   "enviadasJee": 0,
+   "actasPendientesJee": 0.0,
+   "pendientesJee": 0,
+   "fechaActualizacion": "2026-10-18T18:30:31.968Z",
+   "idUbigeoDepartamento": 140000,
+   "idUbigeoProvincia": 140100,
+   "idUbigeoDistrito": 140133,
+   "idUbigeoDistritoElectoral": null,
+   "totalVotosEmitidos": 95076,
+   "totalVotosValidos": 89307,
+   "porcentajeVotosEmitidos": 100,
+   "porcentajeVotosValidos": 100
+  },
+  "message": "",
+  "success": true
+ }
+}

@@ -1,0 +1,346 @@
+[
+ {
+  "ubigeo": "140101",
+  "distrito": "LIMA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140102",
+  "distrito": "ANCON",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140103",
+  "distrito": "ATE",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140104",
+  "distrito": "BREÑA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140105",
+  "distrito": "CARABAYLLO",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140106",
+  "distrito": "COMAS",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140107",
+  "distrito": "CHACLACAYO",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140108",
+  "distrito": "CHORRILLOS",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140109",
+  "distrito": "LA VICTORIA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140110",
+  "distrito": "LA MOLINA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140111",
+  "distrito": "LINCE",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140112",
+  "distrito": "LURIGANCHO",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140113",
+  "distrito": "LURIN",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140114",
+  "distrito": "MAGDALENA DEL MAR",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140115",
+  "distrito": "MIRAFLORES",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140116",
+  "distrito": "PACHACAMAC",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140117",
+  "distrito": "PUEBLO LIBRE",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140118",
+  "distrito": "PUCUSANA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140119",
+  "distrito": "PUENTE PIEDRA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140120",
+  "distrito": "PUNTA HERMOSA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140121",
+  "distrito": "PUNTA NEGRA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140122",
+  "distrito": "RIMAC",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140123",
+  "distrito": "SAN BARTOLO",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140124",
+  "distrito": "SAN ISIDRO",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140125",
+  "distrito": "BARRANCO",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140126",
+  "distrito": "SAN MARTIN DE PORRES",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140127",
+  "distrito": "SAN MIGUEL",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140128",
+  "distrito": "SANTA MARIA DEL MAR",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140129",
+  "distrito": "SANTA ROSA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140130",
+  "distrito": "SANTIAGO DE SURCO",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140131",
+  "distrito": "SURQUILLO",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140132",
+  "distrito": "VILLA MARIA DEL TRIUNFO",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140133",
+  "distrito": "JESUS MARIA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140134",
+  "distrito": "INDEPENDENCIA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140135",
+  "distrito": "EL AGUSTINO",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140136",
+  "distrito": "SAN JUAN DE MIRAFLORES",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140137",
+  "distrito": "SAN JUAN DE LURIGANCHO",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140138",
+  "distrito": "SAN LUIS",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140139",
+  "distrito": "CIENEGUILLA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140140",
+  "distrito": "SAN BORJA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140141",
+  "distrito": "VILLA EL SALVADOR",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140142",
+  "distrito": "LOS OLIVOS",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ },
+ {
+  "ubigeo": "140143",
+  "distrito": "SANTA ANITA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140100"
+ }
+]

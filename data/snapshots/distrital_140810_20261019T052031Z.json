@@ -1,0 +1,69 @@
+{
+ "meta": {
+  "cargo": "distrital",
+  "id_eleccion": 4,
+  "ubigeo": "140810",
+  "distrito": "VEINTISIETE DE NOVIEMBRE",
+  "provincia": "HUARAL",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-19T05:20:31.722Z",
+  "capturado_en": "2026-10-19T05:23:50+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 3,
+  "totalActas": 3,
+  "participacionCiudadana": 80.33,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-19T05:20:31.722Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140800,
+  "idUbigeoDistrito": 140810,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 535,
+  "totalVotosValidos": 434,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "152",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "APP - LA CHOLITA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 52.897,
+   "porcentajeVotosValidos": 65.207,
+   "totalVotosValidos": 283
+  },
+  {
+   "codigoAgrupacionPolitica": "153",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA RENOVACIÓN POPULAR Y TORO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 28.224,
+   "porcentajeVotosValidos": 34.793,
+   "totalVotosValidos": 151
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 16.822,
+   "totalVotosValidos": 90
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.056,
+   "totalVotosValidos": 11
+  }
+ ],
+ "problemas": []
+}

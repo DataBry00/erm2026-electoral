@@ -1,0 +1,105 @@
+{
+ "meta": {
+  "cargo": "consejero",
+  "id_eleccion": 2,
+  "ubigeo": "121004",
+  "distrito": "HUASO",
+  "provincia": "JULCAN",
+  "departamento": "LA LIBERTAD",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-19T16:22:00.189Z",
+  "capturado_en": "2026-10-19T16:27:41+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 18,
+  "totalActas": 18,
+  "participacionCiudadana": 75.676,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-19T16:22:00.189Z",
+  "idUbigeoDepartamento": 120000,
+  "idUbigeoProvincia": 121000,
+  "idUbigeoDistrito": 121004,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 3917,
+  "totalVotosValidos": 2922,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 26.04,
+   "porcentajeVotosValidos": 34.908,
+   "totalVotosValidos": 1020
+  },
+  {
+   "codigoAgrupacionPolitica": "112",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO APRISTA PERUANO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 24.126,
+   "porcentajeVotosValidos": 32.341,
+   "totalVotosValidos": 945
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 20.934,
+   "totalVotosValidos": 820
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 15.65,
+   "porcentajeVotosValidos": 20.979,
+   "totalVotosValidos": 613
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.544,
+   "porcentajeVotosValidos": 6.092,
+   "totalVotosValidos": 178
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.468,
+   "totalVotosValidos": 175
+  },
+  {
+   "codigoAgrupacionPolitica": "137",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "RENOVACIÓN POPULAR PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.059,
+   "porcentajeVotosValidos": 5.441,
+   "totalVotosValidos": 159
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.179,
+   "porcentajeVotosValidos": 0.24,
+   "totalVotosValidos": 7
+  }
+ ],
+ "problemas": []
+}

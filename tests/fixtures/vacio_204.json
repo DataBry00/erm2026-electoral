@@ -1,0 +1,15 @@
+{
+ "request": {
+  "path": "/resumen-general/totales",
+  "params": {
+   "idEleccion": "2",
+   "tipoFiltro": "ambito_geografico",
+   "idAmbitoGeografico": "1"
+  }
+ },
+ "status": 204,
+ "headers": {
+  "x-cache": "Hit from cloudfront"
+ },
+ "body": null
+}

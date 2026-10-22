@@ -1,0 +1,168 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "070108",
+  "distrito": "WANCHAQ",
+  "provincia": "CUSCO",
+  "departamento": "CUSCO",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-15T05:10:36.119Z",
+  "capturado_en": "2026-10-15T05:15:58+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 99.061,
+  "contabilizadas": 211,
+  "totalActas": 213,
+  "participacionCiudadana": 75.64,
+  "actasEnviadasJee": 0.939,
+  "enviadasJee": 2,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-15T05:10:36.119Z",
+  "idUbigeoDepartamento": 70000,
+  "idUbigeoProvincia": 70100,
+  "idUbigeoDistrito": 70108,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 47917,
+  "totalVotosValidos": 40794,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 22.71,
+   "porcentajeVotosValidos": 26.675,
+   "totalVotosValidos": 10882
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 15.971,
+   "porcentajeVotosValidos": 18.76,
+   "totalVotosValidos": 7653
+  },
+  {
+   "codigoAgrupacionPolitica": "135",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 11.347,
+   "porcentajeVotosValidos": 13.328,
+   "totalVotosValidos": 5437
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 9.627,
+   "porcentajeVotosValidos": 11.308,
+   "totalVotosValidos": 4613
+  },
+  {
+   "codigoAgrupacionPolitica": "122",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PROGRESEMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 9.546,
+   "porcentajeVotosValidos": 11.212,
+   "totalVotosValidos": 4574
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 8.759,
+   "totalVotosValidos": 4197
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.106,
+   "totalVotosValidos": 2926
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.063,
+   "porcentajeVotosValidos": 5.947,
+   "totalVotosValidos": 2426
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.037,
+   "porcentajeVotosValidos": 3.567,
+   "totalVotosValidos": 1455
+  },
+  {
+   "codigoAgrupacionPolitica": "148",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FRENTE REGIONAL TÚPAC",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.461,
+   "porcentajeVotosValidos": 2.89,
+   "totalVotosValidos": 1179
+  },
+  {
+   "codigoAgrupacionPolitica": "121",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEL BUEN GOBIERNO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.183,
+   "porcentajeVotosValidos": 2.564,
+   "totalVotosValidos": 1046
+  },
+  {
+   "codigoAgrupacionPolitica": "115",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "LIBERTAD POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.156,
+   "porcentajeVotosValidos": 1.358,
+   "totalVotosValidos": 554
+  },
+  {
+   "codigoAgrupacionPolitica": "117",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO CÍVICO OBRAS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.064,
+   "porcentajeVotosValidos": 1.25,
+   "totalVotosValidos": 510
+  },
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.563,
+   "porcentajeVotosValidos": 0.662,
+   "totalVotosValidos": 270
+  },
+  {
+   "codigoAgrupacionPolitica": "104",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO PATRIÓTICO DEL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.407,
+   "porcentajeVotosValidos": 0.478,
+   "totalVotosValidos": 195
+  }
+ ],
+ "problemas": []
+}

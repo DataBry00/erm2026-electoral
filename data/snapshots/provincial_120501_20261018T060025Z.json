@@ -1,0 +1,105 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "120501",
+  "distrito": "SAN PEDRO DE LLOC",
+  "provincia": "PACASMAYO",
+  "departamento": "LA LIBERTAD",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-18T06:00:25.025Z",
+  "capturado_en": "2026-10-18T06:05:59+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 51,
+  "totalActas": 51,
+  "participacionCiudadana": 75.705,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-18T06:00:25.025Z",
+  "idUbigeoDepartamento": 120000,
+  "idUbigeoProvincia": 120500,
+  "idUbigeoDistrito": 120501,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 11539,
+  "totalVotosValidos": 10046,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 25.747,
+   "porcentajeVotosValidos": 29.574,
+   "totalVotosValidos": 2971
+  },
+  {
+   "codigoAgrupacionPolitica": "112",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO APRISTA PERUANO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 24.422,
+   "porcentajeVotosValidos": 28.051,
+   "totalVotosValidos": 2818
+  },
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 19.048,
+   "porcentajeVotosValidos": 21.879,
+   "totalVotosValidos": 2198
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 16.18,
+   "porcentajeVotosValidos": 18.585,
+   "totalVotosValidos": 1867
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.574,
+   "totalVotosValidos": 874
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.364,
+   "totalVotosValidos": 619
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.979,
+   "porcentajeVotosValidos": 1.125,
+   "totalVotosValidos": 113
+  },
+  {
+   "codigoAgrupacionPolitica": "106",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FE EN EL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.685,
+   "porcentajeVotosValidos": 0.786,
+   "totalVotosValidos": 79
+  }
+ ],
+ "problemas": []
+}

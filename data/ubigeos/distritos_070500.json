@@ -1,0 +1,66 @@
+[
+ {
+  "ubigeo": "070501",
+  "distrito": "YANAOCA",
+  "provincia": "CANAS",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070500"
+ },
+ {
+  "ubigeo": "070502",
+  "distrito": "CHECCA",
+  "provincia": "CANAS",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070500"
+ },
+ {
+  "ubigeo": "070503",
+  "distrito": "KUNTURKANKI",
+  "provincia": "CANAS",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070500"
+ },
+ {
+  "ubigeo": "070504",
+  "distrito": "LANGUI",
+  "provincia": "CANAS",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070500"
+ },
+ {
+  "ubigeo": "070505",
+  "distrito": "LAYO",
+  "provincia": "CANAS",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070500"
+ },
+ {
+  "ubigeo": "070506",
+  "distrito": "PAMPAMARCA",
+  "provincia": "CANAS",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070500"
+ },
+ {
+  "ubigeo": "070507",
+  "distrito": "QUEHUE",
+  "provincia": "CANAS",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070500"
+ },
+ {
+  "ubigeo": "070508",
+  "distrito": "TUPAC AMARU",
+  "provincia": "CANAS",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070500"
+ }
+]

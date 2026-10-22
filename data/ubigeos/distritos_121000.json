@@ -1,0 +1,34 @@
+[
+ {
+  "ubigeo": "121001",
+  "distrito": "JULCAN",
+  "provincia": "JULCAN",
+  "departamento": "LA LIBERTAD",
+  "n1": "120000",
+  "n2": "121000"
+ },
+ {
+  "ubigeo": "121002",
+  "distrito": "CARABAMBA",
+  "provincia": "JULCAN",
+  "departamento": "LA LIBERTAD",
+  "n1": "120000",
+  "n2": "121000"
+ },
+ {
+  "ubigeo": "121003",
+  "distrito": "CALAMARCA",
+  "provincia": "JULCAN",
+  "departamento": "LA LIBERTAD",
+  "n1": "120000",
+  "n2": "121000"
+ },
+ {
+  "ubigeo": "121004",
+  "distrito": "HUASO",
+  "provincia": "JULCAN",
+  "departamento": "LA LIBERTAD",
+  "n1": "120000",
+  "n2": "121000"
+ }
+]

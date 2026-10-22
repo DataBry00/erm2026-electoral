@@ -1,0 +1,161 @@
+{
+ "request": {
+  "method": "GET",
+  "path": "/eleccion-distrital/participantes-ubicacion-geografica-nombre",
+  "params": {
+   "idEleccion": "4",
+   "idAmbitoGeografico": "1",
+   "tipoFiltro": "ubigeo_nivel_03",
+   "ubigeoNivel1": "140000",
+   "ubigeoNivel2": "140100",
+   "ubigeoNivel3": "140133"
+  }
+ },
+ "status": 200,
+ "headers": {
+  "age": "80",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 18 Oct 2026 18:34:55 GMT",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "server": "CloudFront",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "via": "1.1 ac7fd017999b6d571e9b83857fbce978.cloudfront.net (CloudFront)",
+  "x-amz-cf-id": "varlG_MI5uxsC-7XerFKH-qJfsJD43NA72ly8AxBQ_3nyM2yrNo0hg==",
+  "x-amz-cf-pop": "LIM50-P4",
+  "x-cache": "Hit from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN"
+ },
+ "body": {
+  "data": [
+   {
+    "codigoAgrupacionPolitica": "94",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 26.61,
+    "porcentajeVotosValidos": 28.329,
+    "totalVotosValidos": 25300
+   },
+   {
+    "codigoAgrupacionPolitica": "98",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 22.928,
+    "porcentajeVotosValidos": 24.409,
+    "totalVotosValidos": 21799
+   },
+   {
+    "codigoAgrupacionPolitica": "137",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "RENOVACIÓN POPULAR PERÚ",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 21.06,
+    "porcentajeVotosValidos": 22.42,
+    "totalVotosValidos": 20023
+   },
+   {
+    "codigoAgrupacionPolitica": "93",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 8.002,
+    "porcentajeVotosValidos": 8.519,
+    "totalVotosValidos": 7608
+   },
+   {
+    "codigoAgrupacionPolitica": "123",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 4.111,
+    "porcentajeVotosValidos": 4.377,
+    "totalVotosValidos": 3909
+   },
+   {
+    "codigoAgrupacionPolitica": "81",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "VOTOS NULOS",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 3.507,
+    "totalVotosValidos": 3334
+   },
+   {
+    "codigoAgrupacionPolitica": "97",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "FUERZA POPULAR",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 3.054,
+    "porcentajeVotosValidos": 3.252,
+    "totalVotosValidos": 2904
+   },
+   {
+    "codigoAgrupacionPolitica": "95",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 2.579,
+    "porcentajeVotosValidos": 2.746,
+    "totalVotosValidos": 2452
+   },
+   {
+    "codigoAgrupacionPolitica": "80",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 2.561,
+    "totalVotosValidos": 2435
+   },
+   {
+    "codigoAgrupacionPolitica": "100",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 2.093,
+    "porcentajeVotosValidos": 2.228,
+    "totalVotosValidos": 1990
+   },
+   {
+    "codigoAgrupacionPolitica": "112",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "PARTIDO APRISTA PERUANO",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 1.085,
+    "porcentajeVotosValidos": 1.156,
+    "totalVotosValidos": 1032
+   },
+   {
+    "codigoAgrupacionPolitica": "117",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "PARTIDO CÍVICO OBRAS",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 0.903,
+    "porcentajeVotosValidos": 0.962,
+    "totalVotosValidos": 859
+   },
+   {
+    "codigoAgrupacionPolitica": "102",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "PARTIDO FRENTE DE LA ESPERANZA 2021",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 0.838,
+    "porcentajeVotosValidos": 0.892,
+    "totalVotosValidos": 797
+   },
+   {
+    "codigoAgrupacionPolitica": "118",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "PARTIDO POPULAR CRISTIANO - PPC",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 0.667,
+    "porcentajeVotosValidos": 0.71,
+    "totalVotosValidos": 634
+   }
+  ],
+  "message": "",
+  "success": true
+ }
+}

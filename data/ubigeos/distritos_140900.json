@@ -1,0 +1,42 @@
+[
+ {
+  "ubigeo": "140901",
+  "distrito": "BARRANCA",
+  "provincia": "BARRANCA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140900"
+ },
+ {
+  "ubigeo": "140902",
+  "distrito": "PARAMONGA",
+  "provincia": "BARRANCA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140900"
+ },
+ {
+  "ubigeo": "140903",
+  "distrito": "PATIVILCA",
+  "provincia": "BARRANCA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140900"
+ },
+ {
+  "ubigeo": "140904",
+  "distrito": "SUPE",
+  "provincia": "BARRANCA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140900"
+ },
+ {
+  "ubigeo": "140905",
+  "distrito": "SUPE PUERTO",
+  "provincia": "BARRANCA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140900"
+ }
+]

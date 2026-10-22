@@ -1,0 +1,96 @@
+{
+ "meta": {
+  "cargo": "distrital",
+  "id_eleccion": 4,
+  "ubigeo": "120411",
+  "distrito": "USQUIL",
+  "provincia": "OTUZCO",
+  "departamento": "LA LIBERTAD",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-21T23:36:00.200Z",
+  "capturado_en": "2026-10-21T23:40:06+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 100.0,
+  "contabilizadas": 70,
+  "totalActas": 70,
+  "participacionCiudadana": 63.552,
+  "actasEnviadasJee": 0.0,
+  "enviadasJee": 0,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-21T23:36:00.200Z",
+  "idUbigeoDepartamento": 120000,
+  "idUbigeoProvincia": 120400,
+  "idUbigeoDistrito": 120411,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 12760,
+  "totalVotosValidos": 11132,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 41.442,
+   "porcentajeVotosValidos": 47.503,
+   "totalVotosValidos": 5288
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 28.033,
+   "porcentajeVotosValidos": 32.133,
+   "totalVotosValidos": 3577
+  },
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 9.639,
+   "porcentajeVotosValidos": 11.049,
+   "totalVotosValidos": 1230
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.445,
+   "totalVotosValidos": 950
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 5.313,
+   "totalVotosValidos": 678
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.804,
+   "porcentajeVotosValidos": 5.507,
+   "totalVotosValidos": 613
+  },
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.323,
+   "porcentajeVotosValidos": 3.809,
+   "totalVotosValidos": 424
+  }
+ ],
+ "problemas": []
+}

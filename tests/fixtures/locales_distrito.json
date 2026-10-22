@@ -1,0 +1,39 @@
+{
+ "request": {
+  "path": "/ubigeos/locales",
+  "params": {
+   "idUbigeo": "140101"
+  }
+ },
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-cache": "Hit from cloudfront"
+ },
+ "body": {
+  "data": [
+   {
+    "codigoLocalVotacion": 54274,
+    "nombreLocalVotacion": "CENTRO DE IDIOMAS VIRGEN DE LAS MERCEDES - CIVIME"
+   },
+   {
+    "codigoLocalVotacion": 2639,
+    "nombreLocalVotacion": "IE 0022 REPUBLICA DE GUATEMALA"
+   },
+   {
+    "codigoLocalVotacion": 2640,
+    "nombreLocalVotacion": "IE 0035 NUESTRA SEÑORA DE LA VISITACION"
+   },
+   {
+    "codigoLocalVotacion": 4947,
+    "nombreLocalVotacion": "IE 0095 MARIA AUXILIADORA"
+   },
+   {
+    "codigoLocalVotacion": 2641,
+    "nombreLocalVotacion": "IE 0099 OSCAR MIRO QUESADA DE LA GUERRA"
+   }
+  ],
+  "message": "",
+  "success": true
+ }
+}

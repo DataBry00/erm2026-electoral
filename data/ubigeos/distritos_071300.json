@@ -1,0 +1,58 @@
+[
+ {
+  "ubigeo": "071301",
+  "distrito": "URUBAMBA",
+  "provincia": "URUBAMBA",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "071300"
+ },
+ {
+  "ubigeo": "071302",
+  "distrito": "CHINCHERO",
+  "provincia": "URUBAMBA",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "071300"
+ },
+ {
+  "ubigeo": "071303",
+  "distrito": "HUAYLLABAMBA",
+  "provincia": "URUBAMBA",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "071300"
+ },
+ {
+  "ubigeo": "071304",
+  "distrito": "MACHUPICCHU",
+  "provincia": "URUBAMBA",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "071300"
+ },
+ {
+  "ubigeo": "071305",
+  "distrito": "MARAS",
+  "provincia": "URUBAMBA",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "071300"
+ },
+ {
+  "ubigeo": "071306",
+  "distrito": "OLLANTAYTAMBO",
+  "provincia": "URUBAMBA",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "071300"
+ },
+ {
+  "ubigeo": "071307",
+  "distrito": "YUCAY",
+  "provincia": "URUBAMBA",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "071300"
+ }
+]

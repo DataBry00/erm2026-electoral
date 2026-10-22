@@ -1,0 +1,156 @@
+--- a/erm2026/poller.py
++++ b/erm2026/poller.py
+@@ -44,9 +44,13 @@
+ 
+ 
+ def lider(filas: list) -> Optional[dict]:
+-    """Agrupacion con mas votos, ignorando blancos y nulos. No se asume ningun orden en la respuesta."""
++    """Agrupacion con mas votos, ignorando blancos y nulos. No se asume ningun orden en la respuesta.
++
++    Devuelve None si no hay agrupaciones o si ninguna tiene votos: sin conteo no hay lider (distritos con 0 votos,
++    como URPAY y LUCMA); asi no se nombra como lider a la primera agrupacion de la lista."""
+     normales, _ = v.split_especiales(filas)
+-    return max(normales, key=lambda r: r["totalVotosValidos"]) if normales else None
++    top = max(normales, key=lambda r: r["totalVotosValidos"]) if normales else None
++    return top if top is not None and top["totalVotosValidos"] > 0 else None
+ 
+ 
+ def revisar_proceso(client: OnpeClient, estado: Estado) -> None:
+@@ -173,10 +177,13 @@
+                 fallos = 0
+                 resumen["guardados"] += 1
+                 top = lider(filas)
+-                log.info("%s %s: %s %.2f%% | actas %.1f%% | %s", cargo, d["distrito"],
+-                         top["nombreAgrupacionPolitica"] if top else "-",
+-                         top.get("porcentajeVotosValidos", 0) if top else 0,
+-                         t["actasContabilizadas"], ruta.name)
++                if top is None:
++                    log.info("%s %s: sin votos contabilizados (0 votos, actas %.1f%%) | %s", cargo, d["distrito"],
++                             t["actasContabilizadas"], ruta.name)
++                else:
++                    log.info("%s %s: %s %.2f%% | actas %.1f%% | %s", cargo, d["distrito"],
++                             top["nombreAgrupacionPolitica"], top.get("porcentajeVotosValidos", 0),
++                             t["actasContabilizadas"], ruta.name)
+                 if problemas:
+                     resumen["con_problemas"] += 1
+                     for p in problemas:
+--- a/erm2026/analytics.py
++++ b/erm2026/analytics.py
+@@ -165,6 +165,21 @@
+     return r.sort_values("votos", ascending=False).reset_index(drop=True)
+ 
+ 
++def distritos_sin_votos(df: pd.DataFrame, cargo: str) -> pd.DataFrame:
++    """Distritos cuyo ultimo corte no tiene ni un voto en las agrupaciones (blancos y nulos aparte).
++
++    No se excluyen ni se corrigen: se muestran tal cual, con 0 votos y las actas contabilizadas que reporta ONPE,
++    sin atribuirles una causa. Siguen contando en la columna `distritos` de `ranking_ultimo_corte`."""
++    columnas = ["ubigeo", "distrito", "votos", "actas_contabilizadas_pct"]
++    d = df[df["cargo"] == cargo]
++    if d.empty:
++        return pd.DataFrame(columns=columnas)
++    ultimo = d.groupby("ubigeo")["fecha_actualizacion"].transform("max")
++    g = solo_agrupaciones(d[d["fecha_actualizacion"] == ultimo]).groupby(["ubigeo", "distrito"], as_index=False).agg(
++        votos=("votos", "sum"), actas_contabilizadas_pct=("actas_contabilizadas_pct", "first"))
++    return g[g["votos"] == 0].reset_index(drop=True)[columnas]
++
++
+ def main(argv=None) -> int:
+     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+     ap.add_argument("--data-dir", default="data")
+@@ -198,6 +213,11 @@
+     for cargo in ([args.cargo] if args.cargo else sorted(df["cargo"].unique())):
+         print(f"\n== Ranking {cargo} (ultimo corte de cada distrito cargado) ==")
+         print(ranking_ultimo_corte(df, cargo, rup).head(args.top).to_string(index=False))
++        sv = distritos_sin_votos(df, cargo)
++        if not sv.empty:
++            print(f"\n== Distritos sin votos contabilizados en {cargo} (ultimo corte; se muestran tal cual, con 0 votos) ==")
++            print(sv.to_string(index=False))
++            print("Siguen contando en la columna 'distritos' del ranking, con 0 votos.")
+         ev = evolucion_por_distrito(df, cargo, rup)
+         if ev.empty:
+             print("(se necesitan al menos 2 cortes del mismo distrito para calcular evolucion)")
+--- a/tests/test_offline.py
++++ b/tests/test_offline.py
+@@ -156,9 +156,9 @@
+ # Distrito 070101: PROGRESEMOS, nulos, blancos y emitidos son los valores REALES de los snapshots de Cusco regional
+ # (cortes 15-oct 05:10 y 16-oct 22:16). Los codigos de agrupacion y la fila "OTRAS" (= emitidos - resto) son
+ # SINTETICOS. Los demas distritos son inventados y sirven de control: lo normal no debe marcarse.
+-def _snap(directorio, ubigeo, distrito, fecha, filas, emitidos, problemas=()):
++def _snap(directorio, ubigeo, distrito, fecha, filas, emitidos, problemas=(), actas=100.0):
+     meta = {"cargo": "regional", "id_eleccion": 1, "ubigeo": ubigeo, "distrito": distrito, "fecha_actualizacion": fecha}
+-    tot = {"actasContabilizadas": 100.0, "totalActas": 10, "totalVotosEmitidos": emitidos}
++    tot = {"actasContabilizadas": actas, "totalActas": 10, "totalVotosEmitidos": emitidos}
+     part = [{"codigoAgrupacionPolitica": c, "nombreAgrupacionPolitica": n, "totalVotosValidos": votos}
+             for c, n, votos in filas]
+     assert sum(votos for _, _, votos in filas) == emitidos, "el fixture debe cuadrar"
+@@ -1002,6 +1002,69 @@
+     assert [x.split(":")[0] for x in snap["problemas"]] == ["[AVISO] emitidos_dentro_de_tolerancia"]
+ 
+ 
++# --- distritos sin votos contabilizados (20-oct-2026): se muestran tal cual, sin nombrar lider -------------------
++def test_lider_sin_votos_es_none():
++    ceros = [{"codigoAgrupacionPolitica": "10", "nombreAgrupacionPolitica": "AAA", "totalVotosValidos": 0},
++             {"codigoAgrupacionPolitica": "11", "nombreAgrupacionPolitica": "BBB", "totalVotosValidos": 0},
++             {"codigoAgrupacionPolitica": "80", "nombreAgrupacionPolitica": "VOTOS EN BLANCO", "totalVotosValidos": 0}]
++    assert poller.lider(ceros) is None, "con 0 votos no hay lider"
++    assert poller.lider([]) is None
++    ceros[1]["totalVotosValidos"] = 1
++    assert poller.lider(ceros)["nombreAgrupacionPolitica"] == "BBB"
++
++
++def test_poller_distrito_sin_votos_se_muestra_tal_cual_sin_lider():
++    t = _totales(0, T1, validos=0)
++    t.update(contabilizadas=0, pendientesJee=10, actasContabilizadas=0.0)      # como URPAY: 0% de actas
++    c = _ClienteFalso()
++    c.poner("990101", [t], [_votos(0, 0, blanco=0, nulo=0, pct=False)])
++    mensajes = []
++
++    class _Cap(logging.Handler):
++        def emit(self, record):
++            mensajes.append(record.getMessage())
++
++    cap, lg = _Cap(), logging.getLogger("erm2026.poller")
++    nivel_previo = lg.level
++    lg.addHandler(cap)
++    lg.setLevel(logging.INFO)          # sin basicConfig el nivel efectivo es WARNING y no llegarian los INFO
++    try:
++        d = Path(tempfile.mkdtemp())
++        r = poller.ejecutar_ciclo(c, [D1], ["regional"], Estado(d / "estado.json"), d / "snapshots")
++    finally:
++        lg.removeHandler(cap)
++        lg.setLevel(nivel_previo)
++    assert (r["guardados"], r["cuarentena"]) == (1, 0), r
++    linea = next(m for m in mensajes if m.startswith("regional DIST UNO:"))
++    assert "sin votos contabilizados (0 votos, actas 0.0%)" in linea and "AAA" not in linea, linea
++
++
++def test_analytics_distritos_sin_votos_se_listan_tal_cual():
++    d = Path(tempfile.mkdtemp())
++    snaps = d / "snapshots"
++    snaps.mkdir()
++    c1, c2 = "2026-10-17T17:00:00.000Z", "2026-10-17T17:05:00.000Z"
++    ceros = [("10", "AAA", 0), ("11", "BBB", 0), ("80", "VOTOS EN BLANCO", 0), ("81", "VOTOS NULOS", 0)]
++    normal = [("10", "AAA", 600), ("11", "BBB", 300), ("80", "VOTOS EN BLANCO", 60), ("81", "VOTOS NULOS", 40)]
++    _snap(snaps, "120612", "SIN VOTOS", c1, ceros, 0, actas=0.0)
++    _snap(snaps, "120601", "NORMAL", c1, normal, 1000)
++    # un distrito con votos en un corte anterior y 0 en el ultimo tambien se muestra (es lo que dice el ultimo corte)
++    _snap(snaps, "120602", "SE VACIO", c1, normal, 1000)
++    _snap(snaps, "120602", "SE VACIO", c2, ceros, 0, actas=0.0)
++    df = analytics.cargar_snapshots(snaps)
++    sv = analytics.distritos_sin_votos(df, "regional")
++    assert sorted(sv["ubigeo"]) == ["120602", "120612"], sv
++    assert (sv["votos"] == 0).all() and (sv["actas_contabilizadas_pct"] == 0.0).all()
++    assert analytics.distritos_sin_votos(df, "provincial").empty
++    rk = analytics.ranking_ultimo_corte(df, "regional")
++    assert rk["distritos"].max() == 3, "siguen contando en el ranking, con 0 votos"
++    buf = io.StringIO()
++    with contextlib.redirect_stdout(buf):
++        assert analytics.main(["--data-dir", str(d)]) == 0
++    salida = buf.getvalue()
++    assert "Distritos sin votos contabilizados en regional" in salida and "SIN VOTOS" in salida, salida[:600]
++
++
+ if __name__ == "__main__":
+     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
+     for f in pruebas:

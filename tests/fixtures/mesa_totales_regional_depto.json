@@ -1,0 +1,27 @@
+{
+ "request": {
+  "path": "/mesa/totales",
+  "params": {
+   "tipoFiltro": "ubigeo_nivel_01",
+   "ubigeoNivel1": "040000",
+   "listRegiones": "PERÚ",
+   "listDepartamento": "[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]",
+   "listProvincia": "[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]",
+   "ambitoGeografico": "1"
+  }
+ },
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-cache": "Hit from cloudfront"
+ },
+ "body": {
+  "data": {
+   "mesasInstaladas": 4194,
+   "mesasNoInstaladas": 0,
+   "mesasPendientes": 0
+  },
+  "message": "",
+  "success": true
+ }
+}

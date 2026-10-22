@@ -1,0 +1,132 @@
+{
+ "request": {
+  "method": "GET",
+  "path": "/eleccion-consejero/participantes-ubicacion-geografica-nombre",
+  "params": {
+   "idEleccion": "2",
+   "idAmbitoGeografico": "1",
+   "tipoFiltro": "ubigeo_nivel_02",
+   "ubigeoNivel1": "060000",
+   "ubigeoNivel2": "060600"
+  }
+ },
+ "status": 200,
+ "headers": {
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 18 Oct 2026 18:35:29 GMT",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "server": "CloudFront",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "via": "1.1 ac7fd017999b6d571e9b83857fbce978.cloudfront.net (CloudFront)",
+  "x-amz-cf-id": "PEUt7yHGMo4_T26_kuSuPaM6WpUqpqauAFdhMB6x3aNC58F2UGaoDw==",
+  "x-amz-cf-pop": "LIM50-P4",
+  "x-cache": "Miss from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN"
+ },
+ "body": {
+  "data": [
+   {
+    "codigoAgrupacionPolitica": "94",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 21.811,
+    "porcentajeVotosValidos": 25.592,
+    "totalVotosValidos": 21079
+   },
+   {
+    "codigoAgrupacionPolitica": "95",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 21.364,
+    "porcentajeVotosValidos": 25.067,
+    "totalVotosValidos": 20647
+   },
+   {
+    "codigoAgrupacionPolitica": "146",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "MOVIMIENTO POLITICO REGIONAL CAJAMARCA RENACE",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 21.302,
+    "porcentajeVotosValidos": 24.994,
+    "totalVotosValidos": 20587
+   },
+   {
+    "codigoAgrupacionPolitica": "110",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 10.92,
+    "porcentajeVotosValidos": 12.812,
+    "totalVotosValidos": 10553
+   },
+   {
+    "codigoAgrupacionPolitica": "80",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 9.971,
+    "totalVotosValidos": 9636
+   },
+   {
+    "codigoAgrupacionPolitica": "81",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "VOTOS NULOS",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 4.8,
+    "totalVotosValidos": 4639
+   },
+   {
+    "codigoAgrupacionPolitica": "98",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 3.743,
+    "porcentajeVotosValidos": 4.391,
+    "totalVotosValidos": 3617
+   },
+   {
+    "codigoAgrupacionPolitica": "131",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "PARTIDO POLÍTICO TODO CON EL PUEBLO",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 2.401,
+    "porcentajeVotosValidos": 2.817,
+    "totalVotosValidos": 2320
+   },
+   {
+    "codigoAgrupacionPolitica": "96",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "JUNTOS POR EL PERÚ",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 2.037,
+    "porcentajeVotosValidos": 2.391,
+    "totalVotosValidos": 1969
+   },
+   {
+    "codigoAgrupacionPolitica": "135",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 1.024,
+    "porcentajeVotosValidos": 1.202,
+    "totalVotosValidos": 990
+   },
+   {
+    "codigoAgrupacionPolitica": "93",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 0.626,
+    "porcentajeVotosValidos": 0.735,
+    "totalVotosValidos": 605
+   }
+  ],
+  "message": "",
+  "success": true
+ }
+}

@@ -1,0 +1,133 @@
+{
+ "request": {
+  "method": "GET",
+  "path": "/eleccion-consejero/participantes-ubicacion-geografica-nombre",
+  "params": {
+   "idEleccion": "2",
+   "idAmbitoGeografico": "1",
+   "tipoFiltro": "ubigeo_nivel_03",
+   "ubigeoNivel1": "060000",
+   "ubigeoNivel2": "060600",
+   "ubigeoNivel3": "060601"
+  }
+ },
+ "status": 200,
+ "headers": {
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 18 Oct 2026 18:35:33 GMT",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "server": "CloudFront",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "via": "1.1 ac7fd017999b6d571e9b83857fbce978.cloudfront.net (CloudFront)",
+  "x-amz-cf-id": "RCaCKfce14c9Mu2oX-xc_JOeXYnFnc2iOBox9OrdQK4sidv6GyX7Ew==",
+  "x-amz-cf-pop": "LIM50-P4",
+  "x-cache": "Miss from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN"
+ },
+ "body": {
+  "data": [
+   {
+    "codigoAgrupacionPolitica": "146",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "MOVIMIENTO POLITICO REGIONAL CAJAMARCA RENACE",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 20.705,
+    "porcentajeVotosValidos": 24.781,
+    "totalVotosValidos": 6350
+   },
+   {
+    "codigoAgrupacionPolitica": "95",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 19.798,
+    "porcentajeVotosValidos": 23.697,
+    "totalVotosValidos": 6072
+   },
+   {
+    "codigoAgrupacionPolitica": "94",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 16.469,
+    "porcentajeVotosValidos": 19.712,
+    "totalVotosValidos": 5051
+   },
+   {
+    "codigoAgrupacionPolitica": "110",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 10.284,
+    "porcentajeVotosValidos": 12.309,
+    "totalVotosValidos": 3154
+   },
+   {
+    "codigoAgrupacionPolitica": "80",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 8.885,
+    "totalVotosValidos": 2725
+   },
+   {
+    "codigoAgrupacionPolitica": "81",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "VOTOS NULOS",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 7.565,
+    "totalVotosValidos": 2320
+   },
+   {
+    "codigoAgrupacionPolitica": "131",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "PARTIDO POLÍTICO TODO CON EL PUEBLO",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 5.106,
+    "porcentajeVotosValidos": 6.111,
+    "totalVotosValidos": 1566
+   },
+   {
+    "codigoAgrupacionPolitica": "98",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 4.412,
+    "porcentajeVotosValidos": 5.28,
+    "totalVotosValidos": 1353
+   },
+   {
+    "codigoAgrupacionPolitica": "96",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "JUNTOS POR EL PERÚ",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 3.045,
+    "porcentajeVotosValidos": 3.645,
+    "totalVotosValidos": 934
+   },
+   {
+    "codigoAgrupacionPolitica": "135",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 2.318,
+    "porcentajeVotosValidos": 2.775,
+    "totalVotosValidos": 711
+   },
+   {
+    "codigoAgrupacionPolitica": "93",
+    "dniCandidato": "",
+    "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+    "nombreCandidato": "",
+    "porcentajeVotosEmitidos": 1.412,
+    "porcentajeVotosValidos": 1.69,
+    "totalVotosValidos": 433
+   }
+  ],
+  "message": "",
+  "success": true
+ }
+}

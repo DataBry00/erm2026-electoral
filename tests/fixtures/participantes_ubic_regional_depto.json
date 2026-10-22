@@ -1,0 +1,173 @@
+{
+ "request": {
+  "path": "/eleccion-gobernador-vicegobernador/participantes-ubicacion-geografica-nombre",
+  "params": {
+   "idEleccion": "1",
+   "idAmbitoGeografico": "1",
+   "tipoFiltro": "ubigeo_nivel_01",
+   "ubigeoNivel1": "040000"
+  }
+ },
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-cache": "Hit from cloudfront"
+ },
+ "body": {
+  "data": [
+   {
+    "codigoAgrupacionPolitica": "143",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "FUERZA AREQUIPEÑA",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 21.905,
+    "porcentajeVotosValidos": 25.222,
+    "totalVotosValidos": 211808
+   },
+   {
+    "codigoAgrupacionPolitica": "123",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 12.557,
+    "porcentajeVotosValidos": 14.459,
+    "totalVotosValidos": 121425
+   },
+   {
+    "codigoAgrupacionPolitica": "95",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 11.066,
+    "porcentajeVotosValidos": 12.742,
+    "totalVotosValidos": 107005
+   },
+   {
+    "codigoAgrupacionPolitica": "144",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "MOVIMIENTO REGIONAL AREQUIPA AVANCEMOS",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 10.851,
+    "porcentajeVotosValidos": 12.494,
+    "totalVotosValidos": 104924
+   },
+   {
+    "codigoAgrupacionPolitica": "81",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "VOTOS NULOS",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 6.723,
+    "totalVotosValidos": 65004
+   },
+   {
+    "codigoAgrupacionPolitica": "80",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 6.43,
+    "totalVotosValidos": 62172
+   },
+   {
+    "codigoAgrupacionPolitica": "145",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "YO AREQUIPA",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 6.031,
+    "porcentajeVotosValidos": 6.945,
+    "totalVotosValidos": 58319
+   },
+   {
+    "codigoAgrupacionPolitica": "137",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "RENOVACIÓN POPULAR PERÚ",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 4.795,
+    "porcentajeVotosValidos": 5.521,
+    "totalVotosValidos": 46364
+   },
+   {
+    "codigoAgrupacionPolitica": "94",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 4.178,
+    "porcentajeVotosValidos": 4.811,
+    "totalVotosValidos": 40398
+   },
+   {
+    "codigoAgrupacionPolitica": "142",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "AREQUIPA, TRADICIÓN Y FUTURO",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 4.164,
+    "porcentajeVotosValidos": 4.794,
+    "totalVotosValidos": 40260
+   },
+   {
+    "codigoAgrupacionPolitica": "93",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 3.44,
+    "porcentajeVotosValidos": 3.961,
+    "totalVotosValidos": 33260
+   },
+   {
+    "codigoAgrupacionPolitica": "135",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 2.758,
+    "porcentajeVotosValidos": 3.175,
+    "totalVotosValidos": 26665
+   },
+   {
+    "codigoAgrupacionPolitica": "112",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "PARTIDO APRISTA PERUANO",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 1.835,
+    "porcentajeVotosValidos": 2.113,
+    "totalVotosValidos": 17747
+   },
+   {
+    "codigoAgrupacionPolitica": "107",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 1.514,
+    "porcentajeVotosValidos": 1.744,
+    "totalVotosValidos": 14643
+   },
+   {
+    "codigoAgrupacionPolitica": "111",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "SALVEMOS AL PERÚ",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 0.648,
+    "porcentajeVotosValidos": 0.747,
+    "totalVotosValidos": 6269
+   },
+   {
+    "codigoAgrupacionPolitica": "117",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "PARTIDO CÍVICO OBRAS",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 0.556,
+    "porcentajeVotosValidos": 0.641,
+    "totalVotosValidos": 5381
+   },
+   {
+    "codigoAgrupacionPolitica": "124",
+    "dniCandidato": \"00000000\",
+    "nombreAgrupacionPolitica": "COALICIÓN TRANSFORMADORA TIERRA VERDE",
+    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
+    "porcentajeVotosEmitidos": 0.549,
+    "porcentajeVotosValidos": 0.632,
+    "totalVotosValidos": 5309
+   }
+  ],
+  "message": "",
+  "success": true
+ }
+}

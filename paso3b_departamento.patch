@@ -1,0 +1,412 @@
+diff -u a/erm2026/geo.py b/erm2026/geo.py
+--- a/erm2026/geo.py	2026-10-17 17:27:50.134592269 +0000
++++ b/erm2026/geo.py	2026-10-17 17:27:50.135694929 +0000
+@@ -6,12 +6,13 @@
+ from __future__ import annotations
+ 
+ import json
++import re
+ from pathlib import Path
+ from typing import Iterable, Optional
+ import logging
+ 
+ from .onpe_client import OnpeClient, OnpeError
+-from .ubigeos import name_key, norm6
++from .ubigeos import ONPE_DEPARTAMENTOS, name_key, norm6
+ 
+ log = logging.getLogger(__name__)
+ 
+@@ -64,6 +65,51 @@
+     return filas
+ 
+ 
++def resolver_departamento(texto) -> str:
++    """'Cusco', 'La Libertad' / 'la_libertad', '07' o '070000' -> codigo ONPE de 6 digitos ('070000').
++
++    Los codigos son los de ONPE (Cusco 070000, Lima 140000), no los de INEI. Un codigo que no sea de
++    departamento (p. ej. una provincia, 070100) o un nombre desconocido falla: no se adivina."""
++    t = str(texto).strip()
++    if re.fullmatch(r"\d+(\.0)?", t):
++        digitos = t.split(".")[0]
++        try:
++            cod = digitos.zfill(2) + "0000" if len(digitos) <= 2 else norm6(digitos)
++        except ValueError:  # mas de 6 digitos: no es un codigo de ubigeo
++            cod = None
++        if cod in ONPE_DEPARTAMENTOS:
++            return cod
++    else:
++        por_nombre = {name_key(n): c for c, n in ONPE_DEPARTAMENTOS.items()}
++        cod = por_nombre.get(name_key(t.replace("_", " ")))
++        if cod:
++            return cod
++    raise OnpeError(f"{texto!r} no es un departamento de ONPE. Validos: "
++                    + ", ".join(f"{n} ({c})" for c, n in sorted(ONPE_DEPARTAMENTOS.items(), key=lambda x: x[1])))
++
++
++def cargar_distritos_departamento(client: OnpeClient, departamento: str,
++                                  cache_dir: Path = Path("data/ubigeos"), refrescar: bool = False) -> list[dict]:
++    """Distritos de TODAS las provincias de un departamento (las provincias salen de ubigeos-total).
++
++    Cada provincia usa `cargar_distritos` (con su cache en `cache_dir`), asi que los nombres dudosos del
++    GeoJSON se marcan igual que alli. Costo: 1 peticion + 2 por provincia que no este en cache."""
++    dep = resolver_departamento(departamento)
++    filas = client.participacion_ubigeos_total("ubigeo_nivel_01", n01=dep) or []
++    todas = {norm6(r["ubigeoNivel02"]) for r in filas if r.get("ubigeoNivel02")}
++    provincias = sorted(p for p in todas if p[:2] == dep[:2])
++    if todas - set(provincias):
++        log.warning("Departamento %s: ONPE devolvio provincias de otro departamento, se ignoran: %s",
++                    dep, sorted(todas - set(provincias)))
++    if not provincias:
++        raise OnpeError(f"ONPE no devolvio provincias para el departamento {dep} ({ONPE_DEPARTAMENTOS[dep]})")
++    log.info("Departamento %s (%s): %d provincias", dep, ONPE_DEPARTAMENTOS[dep], len(provincias))
++    distritos: list[dict] = []
++    for prov in provincias:
++        distritos.extend(cargar_distritos(client, prov, cache_dir, refrescar))
++    return distritos
++
++
+ def filtrar_por_nombre(filas: Iterable[dict], nombres: Optional[Iterable[str]]) -> list[dict]:
+     """Filtra por nombre de distrito (sin tildes ni mayusculas). Falla si algun nombre no existe."""
+     filas = list(filas)
+diff -u a/erm2026/poller.py b/erm2026/poller.py
+--- a/erm2026/poller.py	2026-10-17 17:27:50.136776931 +0000
++++ b/erm2026/poller.py	2026-10-17 17:27:50.137935800 +0000
+@@ -5,9 +5,12 @@
+     python -m erm2026.poller                               # cada 300 s hasta Ctrl+C
+     python -m erm2026.poller --distritos Ate Lince --cargos provincial
+     python -m erm2026.poller --provincia 140100 --forzar   # ignora el checkpoint
++    python -m erm2026.poller --departamento cusco          # todas sus provincias en un solo ciclo
+ 
+ Que hace en cada ciclo:
+-  1. Consulta la fecha de ultima transmision (1 peticion). Si no cambio, termina el ciclo.
++  1. Consulta la fecha de ultima transmision (1 peticion). Si no cambio, termina el ciclo. La transmision
++     vista se recuerda por ALCANCE (el conjunto exacto de cargos x distritos de la corrida): correr una
++     provincia, un cargo o unos distritos no hace que se omitan las demas corridas.
+   2. Revisa si cambio el proceso activo o el menu de elecciones (p. ej. una segunda eleccion regional).
+   3. Por cada cargo x distrito pide los totales; si su fechaActualizacion es nueva, pide los votos,
+      valida las sumas y guarda un snapshot con metadatos. Si no hay corte nuevo, no vuelve a pedir ni a guardar.
+@@ -22,14 +25,15 @@
+ from __future__ import annotations
+ 
+ import argparse
++import hashlib
+ import logging
+ import time
+ from pathlib import Path
+ from typing import Optional
+ 
+ from . import validators as v
+-from .geo import cargar_distritos, filtrar_por_nombre
+-from .onpe_client import ROUTES, ApiError, ChallengeDetected, OnpeClient
++from .geo import cargar_distritos, cargar_distritos_departamento, filtrar_por_nombre
++from .onpe_client import ROUTES, ApiError, ChallengeDetected, OnpeClient, OnpeError
+ from .snapshots import Estado, guardar_snapshot
+ 
+ log = logging.getLogger("erm2026.poller")
+@@ -63,6 +67,15 @@
+     estado.datos["menu"] = [list(x) for x in actual]
+ 
+ 
++def alcance_de(cargos: list, distritos: list) -> str:
++    """Identifica el conjunto exacto de unidades (cargo x distrito) de una corrida, sin importar el orden.
++
++    Sirve para recordar la transmision vista POR ALCANCE: dos corridas con las mismas unidades comparten marca;
++    corridas con unidades distintas (otra provincia, otro cargo, un subconjunto de distritos) no."""
++    unidades = sorted(f"{c}:{d['ubigeo']}" for c in cargos for d in distritos)
++    return f"{len(unidades)}u-" + hashlib.sha1(",".join(unidades).encode("utf-8")).hexdigest()[:12]
++
++
+ def lectura_partida(problemas: list) -> bool:
+     """True si las sumas no cuadran de la forma que delata una lectura partida. Los AVISO nunca cuentan."""
+     return any(p.level == "ERROR" and p.code in CODIGOS_LECTURA_PARTIDA for p in problemas)
+@@ -92,20 +105,26 @@
+ 
+ 
+ def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Estado,
+-                   directorio: Path, forzar: bool = False, cuarentena: Optional[Path] = None) -> dict:
++                   directorio: Path, forzar: bool = False, cuarentena: Optional[Path] = None,
++                   alcance: Optional[str] = None) -> dict:
+     """Un ciclo. `cuarentena` (por defecto la carpeta hermana `cuarentena` de `directorio`) recibe las lecturas
+-    que siguen partidas tras los reintentos; no cuentan como corte visto y quedan pendientes en `estado`."""
++    que siguen partidas tras los reintentos; no cuentan como corte visto y quedan pendientes en `estado`.
++
++    `alcance` (ver `alcance_de`) separa la marca de transmision vista por conjunto de unidades; sin alcance se
++    usa la marca global de siempre."""
+     cuarentena = Path(cuarentena) if cuarentena else Path(directorio).parent / "cuarentena"
+     resumen = {"guardados": 0, "sin_cambios": 0, "vacios": 0, "con_problemas": 0, "cuarentena": 0, "omitido": False}
+     fecha = (client.last_update() or {}).get("fechaProceso")
+-    ya_vista = bool(fecha and fecha == estado.datos["ultima_transmision"] and not forzar)
+-    if ya_vista and not estado.datos["pendientes"]:
++    ya_vista = bool(fecha and fecha == estado.transmision(alcance) and not forzar)
++    unidades = {f"{c}:{d['ubigeo']}" for c in cargos for d in distritos}
++    propias = [k for k in estado.datos["pendientes"] if k in unidades]
++    if ya_vista and not propias:
+         log.info("Sin transmision nueva (%s). Ciclo omitido.", fecha)
+         resumen["omitido"] = True
+         return resumen
+     if ya_vista:
+         log.info("Sin transmision nueva (%s): se reintentan %d unidad(es) pendientes.",
+-                 fecha, len(estado.datos["pendientes"]))
++                 fecha, len(propias))
+     else:
+         revisar_proceso(client, estado)
+     fallos = 0
+@@ -171,14 +190,17 @@
+                     log.error("%d fallos seguidos: ciclo detenido para no cargar al servidor.", fallos)
+                     return resumen
+     # La transmision solo se marca como vista si el ciclo termino completo
+-    estado.datos["ultima_transmision"] = fecha
++    estado.marcar_transmision(alcance, fecha)
+     estado.guardar()
+     return resumen
+ 
+ 
+ def main(argv=None) -> int:
+     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+-    ap.add_argument("--provincia", default="140100", help="ubigeo ONPE de la provincia (por defecto Lima: 140100)")
++    ap.add_argument("--provincia", default=None, help="ubigeo ONPE de la provincia (por defecto Lima: 140100)")
++    ap.add_argument("--departamento", nargs="+", metavar="DEP",
++                    help="uno o varios departamentos (nombre o codigo ONPE, p. ej. cusco o 070000): recorre todas "
++                         "sus provincias en un solo ciclo; no se combina con --provincia ni --distritos")
+     ap.add_argument("--distritos", nargs="*", help="nombres de distritos; por defecto todos los de la provincia")
+     ap.add_argument("--cargos", nargs="+", default=["provincial", "regional"], choices=sorted(ROUTES))
+     ap.add_argument("--intervalo", type=int, default=300, help="segundos entre ciclos (por defecto 300)")
+@@ -188,6 +210,8 @@
+     ap.add_argument("--refrescar-ubigeos", action="store_true",
+                     help="ignora la cache data/ubigeos y vuelve a leer nombres y codigos de distrito desde ONPE")
+     args = ap.parse_args(argv)
++    if args.departamento and (args.provincia or args.distritos):
++        ap.error("--departamento no se combina con --provincia ni --distritos")
+ 
+     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
+     data = Path(args.data_dir)
+@@ -195,15 +219,29 @@
+     logging.getLogger().addHandler(logging.FileHandler(data / "logs" / "poller.log", encoding="utf-8"))
+ 
+     client = OnpeClient(log=log.info)
+-    distritos = filtrar_por_nombre(
+-        cargar_distritos(client, args.provincia, data / "ubigeos", refrescar=args.refrescar_ubigeos),
+-        args.distritos)
+-    log.info("Provincia %s: %d distritos, cargos %s", args.provincia, len(distritos), args.cargos)
++    try:
++        if args.departamento:
++            distritos = []
++            for dep in args.departamento:
++                distritos += cargar_distritos_departamento(client, dep, data / "ubigeos",
++                                                           refrescar=args.refrescar_ubigeos)
++            ambito = f"Departamento(s) {', '.join(args.departamento)}"
++        else:
++            provincia = args.provincia or "140100"
++            distritos = filtrar_por_nombre(
++                cargar_distritos(client, provincia, data / "ubigeos", refrescar=args.refrescar_ubigeos),
++                args.distritos)
++            ambito = f"Provincia {provincia}"
++    except OnpeError as exc:
++        log.error("%s", exc)
++        return 2
++    log.info("%s: %d distritos, cargos %s", ambito, len(distritos), args.cargos)
++    alcance = alcance_de(args.cargos, distritos)
+     estado = Estado(data / "estado.json")
+     try:
+         while True:
+             r = ejecutar_ciclo(client, distritos, args.cargos, estado, data / "snapshots", args.forzar,
+-                               cuarentena=data / "cuarentena")
++                               cuarentena=data / "cuarentena", alcance=alcance)
+             log.info("Ciclo: %s", r)
+             if args.una_vez:
+                 return 0
+diff -u a/erm2026/snapshots.py b/erm2026/snapshots.py
+--- a/erm2026/snapshots.py	2026-10-17 17:27:50.139404352 +0000
++++ b/erm2026/snapshots.py	2026-10-17 17:27:50.140992458 +0000
+@@ -28,7 +28,8 @@
+ 
+     def __init__(self, ruta: Path):
+         self.ruta = Path(ruta)
+-        self.datos: dict[str, Any] = {"ultima_transmision": None, "proceso_id": None, "menu": [], "unidades": {}, "pendientes": []}
++        self.datos: dict[str, Any] = {"ultima_transmision": None, "proceso_id": None, "menu": [], "unidades": {}, "pendientes": [],
++                                     "transmisiones": {}}
+         if self.ruta.exists():
+             self.datos.update(json.loads(self.ruta.read_text(encoding="utf-8")))
+ 
+@@ -41,6 +42,17 @@
+     def marcar(self, clave: str, fecha: str) -> None:
+         self.datos["unidades"][clave] = fecha
+ 
++    def transmision(self, alcance: Optional[str] = None) -> Optional[str]:
++        """Ultima transmision vista. Con `alcance` (conjunto de unidades de una corrida) es la de ESE alcance;
++        sin alcance, la global de siempre."""
++        return self.datos["ultima_transmision"] if alcance is None else self.datos["transmisiones"].get(alcance)
++
++    def marcar_transmision(self, alcance: Optional[str], fecha: str) -> None:
++        if alcance is None:
++            self.datos["ultima_transmision"] = fecha
++        else:
++            self.datos["transmisiones"][alcance] = fecha
++
+     def es_pendiente(self, clave: str) -> bool:
+         return clave in self.datos["pendientes"]
+ 
+diff -u a/tests/test_offline.py b/tests/test_offline.py
+--- a/tests/test_offline.py	2026-10-17 17:27:50.142476374 +0000
++++ b/tests/test_offline.py	2026-10-17 17:27:50.143762920 +0000
+@@ -74,13 +74,19 @@
+         for i, d in features]}
+ 
+ 
+-def _transporte_geo(geojson_por_provincia, mapa_calor_por_provincia):
++def _transporte_geo(geojson_por_provincia, mapa_calor_por_provincia, provincias_por_depto=None):
+     """Transporte minimo: sirve el GeoJSON de una provincia y su mapa-calor; todo lo demas es 204."""
+     def transport(method, url, params, headers):
+         if "/assets/lib/amcharts5/geodata/json/provincias/" in url:
+             cod = url.rsplit("/", 1)[-1].removesuffix(".json")
+             gj = geojson_por_provincia.get(cod)
+             return (200, {}, json.dumps(gj).encode()) if gj else (204, {}, b"")
++        if url.endswith("/participacion-ciudadana/ubigeos-total") and provincias_por_depto is not None:
++            provs = provincias_por_depto.get(params.get("ubigeoNivel01"))
++            if provs is None:
++                return 204, {}, b""
++            cuerpo = {"success": True, "data": [{"ubigeoNivel02": x, "ubigeoNivel03": None} for x in provs]}
++            return 200, {}, json.dumps(cuerpo).encode()
+         if url.endswith("/resumen-general/mapa-calor"):
+             cods = mapa_calor_por_provincia.get(params["ubigeoNivel02"])
+             if cods is None:
+@@ -354,6 +360,139 @@
+     assert df.groupby("distrito")["con_error"].any().to_dict() == {"CON ERROR": True, "SOLO AVISO": False, "LIMPIO": False}
+ 
+ 
++# --- Recorrido por departamento y transmision vista por alcance (paso 3b) -----------------------------------
++def test_resolver_departamento():
++    assert geo.resolver_departamento("Cusco") == "070000" and geo.resolver_departamento("CUSCO") == "070000"
++    assert geo.resolver_departamento("La Libertad") == "120000" and geo.resolver_departamento("la_libertad") == "120000"
++    assert geo.resolver_departamento("07") == "070000" and geo.resolver_departamento("7") == "070000"
++    assert geo.resolver_departamento("070000") == "070000" and geo.resolver_departamento(70000) == "070000"
++    assert geo.resolver_departamento("40000") == "040000", "ONPE a veces entrega el codigo sin el cero inicial"
++    assert geo.resolver_departamento("Callao") == "240000", "codigos de ONPE, no de INEI"
++    for malo in ("070100", "990000", "Atlantis", "", "1234567"):
++        try:
++            geo.resolver_departamento(malo)
++            assert False, f"{malo!r} debia fallar"
++        except oc.OnpeError:
++            pass
++
++
++def _geo_depto():
++    gj = {"070100": _geojson_sintetico([("070101", "UNO"), ("070102", "DOS")]),
++          "070200": _geojson_sintetico([("070201", "TRES")])}
++    mc = {"070100": ["070101", "070102"], "070200": ["070201"]}
++    return gj, mc
++
++
++def test_departamento_junta_todas_sus_provincias():
++    gj, mc = _geo_depto()
++    c = oc.OnpeClient(transport=_transporte_geo(gj, mc, {"070000": ["070200", "070100"]}), min_interval=0, log=lambda m: None)
++    cache = Path(tempfile.mkdtemp())
++    filas = geo.cargar_distritos_departamento(c, "cusco", cache)
++    assert [f["ubigeo"] for f in filas] == ["070101", "070102", "070201"], "orden por provincia y distrito"
++    assert {(f["ubigeo"], f["n1"], f["n2"]) for f in filas} == {
++        ("070101", "070000", "070100"), ("070102", "070000", "070100"), ("070201", "070000", "070200")}
++    assert (cache / "distritos_070100.json").exists() and (cache / "distritos_070200.json").exists()
++    # ONPE sin provincias para ese departamento -> error claro, no una lista vacia
++    c2 = oc.OnpeClient(transport=_transporte_geo(gj, mc, {}), min_interval=0, log=lambda m: None)
++    try:
++        geo.cargar_distritos_departamento(c2, "cusco", Path(tempfile.mkdtemp()))
++        assert False, "debia fallar"
++    except oc.OnpeError as e:
++        assert "070000" in str(e) and "CUSCO" in str(e)
++    # una provincia de otro departamento en la respuesta se ignora (no se mezclan departamentos)
++    gj["140100"] = _geojson_sintetico([("140101", "OTRO")])
++    mc["140100"] = ["140101"]
++    c3 = oc.OnpeClient(transport=_transporte_geo(gj, mc, {"070000": ["070100", "140100"]}), min_interval=0, log=lambda m: None)
++    assert [f["ubigeo"] for f in geo.cargar_distritos_departamento(c3, "070000", Path(tempfile.mkdtemp()))] == ["070101", "070102"]
++
++
++def test_transmision_vista_por_alcance():
++    c = _ClienteFalso()
++    for ub in ("990101", "990102"):
++        c.poner(ub, [_totales(1000, T1)], [_votos(600, 300)])
++    d = Path(tempfile.mkdtemp())
++    estado = Estado(d / "estado.json")
++    a, b, ambos = (poller.alcance_de(["regional"], x) for x in ([D1], [D2], [D1, D2]))
++    assert len({a, b, ambos}) == 3 and ambos == poller.alcance_de(["regional"], [D2, D1]), "distinto por unidades; sin orden"
++    assert poller.alcance_de(["regional"], [D1]) != poller.alcance_de(["provincial"], [D1]), "el cargo tambien cuenta"
++    snaps = d / "snapshots"
++    r1 = poller.ejecutar_ciclo(c, [D1], ["regional"], estado, snaps, alcance=a)
++    assert r1["guardados"] == 1, r1
++    # MISMA transmision, OTRO alcance: antes se omitia sola (marca global); ahora se ejecuta
++    r2 = poller.ejecutar_ciclo(c, [D2], ["regional"], estado, snaps, alcance=b)
++    assert not r2["omitido"] and r2["guardados"] == 1, r2
++    assert poller.ejecutar_ciclo(c, [D1], ["regional"], estado, snaps, alcance=a)["omitido"], "mismo alcance: se omite"
++    r4 = poller.ejecutar_ciclo(c, [D1, D2], ["regional"], estado, snaps, alcance=ambos)
++    assert not r4["omitido"] and r4["sin_cambios"] == 2, "el alcance completo no se da por visto por haber corrido partes"
++    assert estado.datos["ultima_transmision"] is None, "la marca global (sin alcance) no se toca"
++    assert Estado(d / "estado.json").transmision(a) == c.TX and Estado(d / "estado.json").transmision(ambos) == c.TX
++    # una pendiente de OTRO alcance no impide omitir este
++    c.poner("990101", [_totales(1000, T1)], [_votos(610, 300)])           # D1 partida para siempre
++    estado.datos["unidades"].pop("regional:990101")
++    c.tx = "2026-10-17T17:10:00.000Z"
++    assert poller.ejecutar_ciclo(c, [D1], ["regional"], estado, snaps, alcance=a)["cuarentena"] == 1
++    assert poller.ejecutar_ciclo(c, [D2], ["regional"], estado, snaps, alcance=b)["guardados"] == 0
++    assert poller.ejecutar_ciclo(c, [D2], ["regional"], estado, snaps, alcance=b)["omitido"], "pendiente ajena: se omite"
++
++
++class _ClienteDepto(_ClienteFalso):
++    """Agrega lo que main() usa para descubrir provincias y distritos de un departamento."""
++    def __init__(self):
++        super().__init__()
++        gj, mc = _geo_depto()
++        self.geo, self.mc, self.provs = gj, mc, {"070000": ["070100", "070200"]}
++
++    def participacion_ubigeos_total(self, tipo_filtro="ambito_geografico", ambito=1, n01=None, n02=None):
++        return [{"ubigeoNivel02": p} for p in self.provs.get(n01, [])]
++
++    def geodata(self, kind, code):
++        return self.geo.get(code)
++
++    def mapa_calor(self, id_eleccion, tipo_filtro, n01=None, n02=None, n03=None, ambito=1):
++        return [{"ubigeoNivel03": u} for u in self.mc.get(n02, [])]
++
++
++def _main(argv, cliente):
++    """poller.main con el cliente falso y sin dejar manejadores de log colgados en el logger raiz."""
++    raiz, antes, original = logging.getLogger(), list(logging.getLogger().handlers), poller.OnpeClient
++    poller.OnpeClient = lambda log=None: cliente
++    try:
++        with contextlib.redirect_stderr(io.StringIO()):
++            return poller.main(argv)
++    finally:
++        poller.OnpeClient = original
++        for h in raiz.handlers[:]:
++            if h not in antes:
++                raiz.removeHandler(h)
++                h.close()
++
++
++def test_main_departamento_de_punta_a_punta():
++    c = _ClienteDepto()
++    for ub in ("070101", "070102", "070201"):
++        c.poner(ub, [_totales(1000, T1)], [_votos(600, 300)])
++    d = Path(tempfile.mkdtemp())
++    base = ["--una-vez", "--data-dir", str(d)]
++    assert _main(["--departamento", "cusco", "--cargos", "regional"] + base, c) == 0
++    nombres = sorted(p.name.split("_")[1] for p in (d / "snapshots").glob("*.json"))
++    assert nombres == ["070101", "070102", "070201"], "las dos provincias en un solo ciclo"
++    assert len(json.loads((d / "estado.json").read_text(encoding="utf-8"))["transmisiones"]) == 1
++    # misma transmision y mismo alcance: se omite (no se vuelve a pedir nada)
++    antes = dict(c.n_t)
++    assert _main(["--departamento", "Cusco", "--cargos", "regional"] + base, c) == 0 and c.n_t == antes
++    # otro alcance (se suma el cargo provincial): NO se omite aunque la transmision sea la misma
++    assert _main(["--departamento", "070000", "--cargos", "regional", "provincial"] + base, c) == 0
++    assert len(list((d / "snapshots").glob("provincial_*.json"))) == 3
++    # argumentos incompatibles y departamento invalido: error claro, sin tocar la red
++    for malos in (["--departamento", "cusco", "--provincia", "070100"], ["--departamento", "cusco", "--distritos", "UNO"]):
++        try:
++            _main(malos + base, c)
++            assert False, "debia rechazarse"
++        except SystemExit as e:
++            assert e.code == 2
++    assert _main(["--departamento", "Atlantis"] + base, c) == 2
++
++
+ def test_ciclo_checkpoint_y_validacion():
+     d = Path(tempfile.mkdtemp())
+     estado = Estado(d / "estado.json")

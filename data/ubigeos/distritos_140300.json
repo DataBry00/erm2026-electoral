@@ -1,0 +1,58 @@
+[
+ {
+  "ubigeo": "140301",
+  "distrito": "CANTA",
+  "provincia": "CANTA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140300"
+ },
+ {
+  "ubigeo": "140302",
+  "distrito": "ARAHUAY",
+  "provincia": "CANTA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140300"
+ },
+ {
+  "ubigeo": "140303",
+  "distrito": "HUAMANTANGA",
+  "provincia": "CANTA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140300"
+ },
+ {
+  "ubigeo": "140304",
+  "distrito": "HUAROS",
+  "provincia": "CANTA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140300"
+ },
+ {
+  "ubigeo": "140305",
+  "distrito": "LACHAQUI",
+  "provincia": "CANTA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140300"
+ },
+ {
+  "ubigeo": "140306",
+  "distrito": "SAN BUENAVENTURA",
+  "provincia": "CANTA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140300"
+ },
+ {
+  "ubigeo": "140307",
+  "distrito": "SANTA ROSA DE QUIVES",
+  "provincia": "CANTA",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140300"
+ }
+]

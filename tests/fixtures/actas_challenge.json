@@ -1,0 +1,19 @@
+{
+ "request": {
+  "path": "/actas",
+  "params": {
+   "pagina": "0",
+   "tamanio": "18",
+   "idAmbitoGeografico": "1",
+   "idUbigeo": "140101"
+  }
+ },
+ "status": 202,
+ "headers": {
+  "cache-control": "no-store, max-age=0",
+  "content-type": "text/html; charset=UTF-8",
+  "x-amzn-waf-action": "challenge",
+  "x-cache": "Error from cloudfront"
+ },
+ "body": null
+}

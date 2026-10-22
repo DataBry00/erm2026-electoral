@@ -1,0 +1,90 @@
+{
+ "meta": {
+  "cargo": "distrital",
+  "id_eleccion": 4,
+  "ubigeo": "070107",
+  "distrito": "SAYLLA",
+  "provincia": "CUSCO",
+  "departamento": "CUSCO",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-19T23:52:00.219Z",
+  "capturado_en": "2026-10-19T23:59:27+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 94.737,
+  "contabilizadas": 18,
+  "totalActas": 19,
+  "participacionCiudadana": 79.623,
+  "actasEnviadasJee": 5.263,
+  "enviadasJee": 1,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-19T23:52:00.219Z",
+  "idUbigeoDepartamento": 70000,
+  "idUbigeoProvincia": 70100,
+  "idUbigeoDistrito": 70107,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 4306,
+  "totalVotosValidos": 3479,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "135",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 24.329,
+   "porcentajeVotosValidos": 30.03,
+   "totalVotosValidos": 1106
+  },
+  {
+   "codigoAgrupacionPolitica": "108",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PRIN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 22.877,
+   "porcentajeVotosValidos": 28.238,
+   "totalVotosValidos": 1040
+  },
+  {
+   "codigoAgrupacionPolitica": "110",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 22.217,
+   "porcentajeVotosValidos": 27.423,
+   "totalVotosValidos": 1010
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 14.98,
+   "totalVotosValidos": 681
+  },
+  {
+   "codigoAgrupacionPolitica": "117",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO CÍVICO OBRAS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 11.593,
+   "porcentajeVotosValidos": 14.309,
+   "totalVotosValidos": 527
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.004,
+   "totalVotosValidos": 182
+  }
+ ],
+ "problemas": [
+  "[ERROR] suma_emitidos: suma de todas las filas=4546 != totalVotosEmitidos=4306",
+  "[ERROR] suma_validos: suma sin blancos/nulos=3683 != totalVotosValidos=3479"
+ ]
+}

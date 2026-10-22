@@ -1,0 +1,42 @@
+[
+ {
+  "ubigeo": "140201",
+  "distrito": "CAJATAMBO",
+  "provincia": "CAJATAMBO",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140200"
+ },
+ {
+  "ubigeo": "140205",
+  "distrito": "COPA",
+  "provincia": "CAJATAMBO",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140200"
+ },
+ {
+  "ubigeo": "140206",
+  "distrito": "GORGOR",
+  "provincia": "CAJATAMBO",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140200"
+ },
+ {
+  "ubigeo": "140207",
+  "distrito": "HUANCAPON",
+  "provincia": "CAJATAMBO",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140200"
+ },
+ {
+  "ubigeo": "140208",
+  "distrito": "MANAS",
+  "provincia": "CAJATAMBO",
+  "departamento": "LIMA",
+  "n1": "140000",
+  "n2": "140200"
+ }
+]

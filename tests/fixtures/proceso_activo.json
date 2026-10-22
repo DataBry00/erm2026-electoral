@@ -1,0 +1,24 @@
+{
+ "request": {
+  "path": "/proceso/proceso-electoral-activo",
+  "params": {}
+ },
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-cache": "Hit from cloudfront"
+ },
+ "body": {
+  "data": {
+   "id": 4,
+   "nombre": "ELECCIONES REGIONALES Y MUNICIPALES 2026",
+   "acronimo": "ERM2026",
+   "fechaProceso": "2026-10-04T05:00:00Z",
+   "idEleccionPrincipal": 3,
+   "tipoProcesoElectoral": "elecciones-regionales-municipales",
+   "activoFechaProceso": true
+  },
+  "message": "",
+  "success": true
+ }
+}

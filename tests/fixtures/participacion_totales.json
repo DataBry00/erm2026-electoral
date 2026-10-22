@@ -1,0 +1,29 @@
+{
+ "request": {
+  "path": "/participacion-ciudadana/totales",
+  "params": {
+   "tipoFiltro": "ambito_geografico",
+   "idAmbitoGeografico": "1"
+  }
+ },
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-cache": "Miss from cloudfront"
+ },
+ "body": {
+  "data": {
+   "totalElectoresHabiles": 26314724,
+   "totalAsistentes": 19065178,
+   "totalAusentes": 6273439,
+   "porcentajeAsistentes": 72.451,
+   "porcentajeAusentes": 23.84,
+   "ubigeoNivel01": null,
+   "ubigeoNivel02": null,
+   "ubigeoNivel03": null,
+   "idLocalVotacion": null
+  },
+  "message": "Se ejecutó correctamente la operación",
+  "success": true
+ }
+}

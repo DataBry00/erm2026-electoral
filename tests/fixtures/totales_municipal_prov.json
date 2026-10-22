@@ -1,0 +1,40 @@
+{
+ "request": {
+  "path": "/resumen-general/totales",
+  "params": {
+   "idAmbitoGeografico": "1",
+   "idEleccion": "3",
+   "tipoFiltro": "ubigeo_nivel_02",
+   "idUbigeoDepartamento": "140000",
+   "idUbigeoProvincia": "140100"
+  }
+ },
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-cache": "Hit from cloudfront"
+ },
+ "body": {
+  "data": {
+   "actasContabilizadas": 92.919,
+   "contabilizadas": 24485,
+   "totalActas": 26351,
+   "participacionCiudadana": 71.72,
+   "actasEnviadasJee": 7.081,
+   "enviadasJee": 1866,
+   "actasPendientesJee": 0.0,
+   "pendientesJee": 0,
+   "fechaActualizacion": "2026-10-12T21:00:31.822Z",
+   "idUbigeoDepartamento": 140000,
+   "idUbigeoProvincia": 140100,
+   "idUbigeoDistrito": null,
+   "idUbigeoDistritoElectoral": null,
+   "totalVotosEmitidos": 5648347,
+   "totalVotosValidos": 5224703,
+   "porcentajeVotosEmitidos": 100,
+   "porcentajeVotosValidos": 100
+  },
+  "message": "",
+  "success": true
+ }
+}

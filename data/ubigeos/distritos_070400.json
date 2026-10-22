@@ -1,0 +1,66 @@
+[
+ {
+  "ubigeo": "070401",
+  "distrito": "CALCA",
+  "provincia": "CALCA",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070400"
+ },
+ {
+  "ubigeo": "070402",
+  "distrito": "COYA",
+  "provincia": "CALCA",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070400"
+ },
+ {
+  "ubigeo": "070403",
+  "distrito": "LAMAY",
+  "provincia": "CALCA",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070400"
+ },
+ {
+  "ubigeo": "070404",
+  "distrito": "LARES",
+  "provincia": "CALCA",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070400"
+ },
+ {
+  "ubigeo": "070405",
+  "distrito": "PISAC",
+  "provincia": "CALCA",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070400"
+ },
+ {
+  "ubigeo": "070406",
+  "distrito": "SAN SALVADOR",
+  "provincia": "CALCA",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070400"
+ },
+ {
+  "ubigeo": "070407",
+  "distrito": "TARAY",
+  "provincia": "CALCA",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070400"
+ },
+ {
+  "ubigeo": "070408",
+  "distrito": "YANATILE",
+  "provincia": "CALCA",
+  "departamento": "CUSCO",
+  "n1": "070000",
+  "n2": "070400"
+ }
+]

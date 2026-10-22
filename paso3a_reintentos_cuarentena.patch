@@ -1,0 +1,363 @@
+diff -u a/erm2026/analytics.py b/erm2026/analytics.py
+--- a/erm2026/analytics.py	2026-10-17 17:15:01.279152259 +0000
++++ b/erm2026/analytics.py	2026-10-17 17:15:01.280768673 +0000
+@@ -46,6 +46,7 @@
+                 "total_actas": tot["totalActas"],
+                 "votos_emitidos_distrito": tot["totalVotosEmitidos"],
+                 "con_problemas": bool(snap["problemas"]),
++                "con_error": any("[ERROR]" in str(x) for x in snap["problemas"]),
+                 "archivo": ruta.name,
+             })
+     df = pd.DataFrame(registros)
+@@ -179,8 +180,10 @@
+     print(f"Registros: {len(df)} | cortes: {df['fecha_actualizacion'].nunique()} | "
+           f"distritos: {df['ubigeo'].nunique()} | cargos: {sorted(df['cargo'].unique())}")
+     if df["con_problemas"].any():
+-        n = df.loc[df["con_problemas"], "archivo"].nunique()
+-        print(f"AVISO: {n} snapshot(s) con problemas de validacion (revisa el campo 'problemas').")
++        n_err = df.loc[df["con_error"], "archivo"].nunique()
++        n_avi = df.loc[df["con_problemas"] & ~df["con_error"], "archivo"].nunique()
++        print(f"AVISO: {n_err} snapshot(s) con ERROR de validacion y {n_avi} solo con AVISO "
++              f"(revisa el campo 'problemas').")
+     rup = detectar_rupturas(df)
+     df = marcar_rupturas(df, rup)
+     vista = rup if not args.cargo else rup[rup["cargo"] == args.cargo]
+diff -u a/erm2026/poller.py b/erm2026/poller.py
+--- a/erm2026/poller.py	2026-10-17 17:15:01.282265039 +0000
++++ b/erm2026/poller.py	2026-10-17 17:15:01.283674779 +0000
+@@ -11,6 +11,11 @@
+   2. Revisa si cambio el proceso activo o el menu de elecciones (p. ej. una segunda eleccion regional).
+   3. Por cada cargo x distrito pide los totales; si su fechaActualizacion es nueva, pide los votos,
+      valida las sumas y guarda un snapshot con metadatos. Si no hay corte nuevo, no vuelve a pedir ni a guardar.
++  3b. Si las sumas no cuadran (ERROR suma_emitidos / suma_validos) es probable una lectura partida: ONPE publico
++     un corte nuevo entre la peticion de totales y la de votos. Se vuelven a pedir totales y votos hasta
++     MAX_REINTENTOS_PARTIDA veces (y se adopta el corte nuevo). Los AVISO nunca provocan reintentos.
++     Si sigue partida, va a data/cuarentena/ (no a snapshots/, que es lo que lee analytics), no se da por vista y
++     queda como pendiente: aunque la transmision no cambie, el siguiente ciclo la vuelve a pedir.
+   4. Guarda el checkpoint despues de cada unidad para poder reanudar.
+ Un desafio anti-bots (ChallengeDetected) detiene el ciclo: no se reintenta ni se evade.
+ """
+@@ -29,6 +34,8 @@
+ 
+ log = logging.getLogger("erm2026.poller")
+ MAX_FALLOS_SEGUIDOS = 5
++MAX_REINTENTOS_PARTIDA = 2
++CODIGOS_LECTURA_PARTIDA = {"suma_emitidos", "suma_validos"}
+ 
+ 
+ def lider(filas: list) -> Optional[dict]:
+@@ -56,20 +63,58 @@
+     estado.datos["menu"] = [list(x) for x in actual]
+ 
+ 
++def lectura_partida(problemas: list) -> bool:
++    """True si las sumas no cuadran de la forma que delata una lectura partida. Los AVISO nunca cuentan."""
++    return any(p.level == "ERROR" and p.code in CODIGOS_LECTURA_PARTIDA for p in problemas)
++
++
++def leer_unidad(client: OnpeClient, cargo: str, id_eleccion: int, d: dict, t: dict,
++                reintentos: int = MAX_REINTENTOS_PARTIDA) -> tuple:
++    """Pide los votos de una unidad y los valida contra `t`. Devuelve (t, filas, problemas).
++
++    Si las sumas no cuadran, vuelve a pedir totales y votos (hasta `reintentos` veces) y adopta el corte nuevo
++    si cambio. Si tras los reintentos sigue sin cuadrar, devuelve los problemas para que el ciclo decida."""
++    intento = 0
++    while True:
++        filas = client.participantes_ubicacion(cargo, "ubigeo_nivel_03", n1=d["n1"], n2=d["n2"], n3=d["ubigeo"])
++        if not filas:
++            return t, filas, []
++        problemas = v.check_totales(t) + v.check_participantes_ubicacion(filas, t)
++        if not lectura_partida(problemas) or intento >= reintentos:
++            return t, filas, problemas
++        intento += 1
++        log.info("%s %s: las sumas no cuadran (posible lectura partida); reintento %d/%d",
++                 cargo, d["distrito"], intento, reintentos)
++        nuevo = client.totales(id_eleccion, "ubigeo_nivel_03", depto=d["n1"], prov=d["n2"], dist=d["ubigeo"])
++        if nuevo is None:
++            return t, filas, problemas
++        t = nuevo
++
++
+ def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Estado,
+-                   directorio: Path, forzar: bool = False) -> dict:
+-    resumen = {"guardados": 0, "sin_cambios": 0, "vacios": 0, "con_problemas": 0, "omitido": False}
++                   directorio: Path, forzar: bool = False, cuarentena: Optional[Path] = None) -> dict:
++    """Un ciclo. `cuarentena` (por defecto la carpeta hermana `cuarentena` de `directorio`) recibe las lecturas
++    que siguen partidas tras los reintentos; no cuentan como corte visto y quedan pendientes en `estado`."""
++    cuarentena = Path(cuarentena) if cuarentena else Path(directorio).parent / "cuarentena"
++    resumen = {"guardados": 0, "sin_cambios": 0, "vacios": 0, "con_problemas": 0, "cuarentena": 0, "omitido": False}
+     fecha = (client.last_update() or {}).get("fechaProceso")
+-    if fecha and fecha == estado.datos["ultima_transmision"] and not forzar:
++    ya_vista = bool(fecha and fecha == estado.datos["ultima_transmision"] and not forzar)
++    if ya_vista and not estado.datos["pendientes"]:
+         log.info("Sin transmision nueva (%s). Ciclo omitido.", fecha)
+         resumen["omitido"] = True
+         return resumen
+-    revisar_proceso(client, estado)
++    if ya_vista:
++        log.info("Sin transmision nueva (%s): se reintentan %d unidad(es) pendientes.",
++                 fecha, len(estado.datos["pendientes"]))
++    else:
++        revisar_proceso(client, estado)
+     fallos = 0
+     for cargo in cargos:
+         id_eleccion = ROUTES[cargo]["idEleccion"]
+         for d in distritos:
+             clave = f"{cargo}:{d['ubigeo']}"
++            if ya_vista and not estado.es_pendiente(clave):
++                continue  # transmision ya vista: solo se reintentan las pendientes
+             try:
+                 t = client.totales(id_eleccion, "ubigeo_nivel_03", depto=d["n1"], prov=d["n2"], dist=d["ubigeo"])
+                 if t is None:
+@@ -79,18 +124,31 @@
+                 if estado.ultimo_corte(clave) == t["fechaActualizacion"] and not forzar:
+                     resumen["sin_cambios"] += 1
+                     continue
+-                filas = client.participantes_ubicacion(cargo, "ubigeo_nivel_03", n1=d["n1"], n2=d["n2"], n3=d["ubigeo"])
++                t, filas, problemas = leer_unidad(client, cargo, id_eleccion, d, t)
+                 if not filas:
+                     log.info("%s %s: totales sin votos publicados", cargo, d["distrito"])
+                     resumen["vacios"] += 1
++                    estado.quitar_pendiente(clave)
+                     continue
+-                problemas = v.check_totales(t) + v.check_participantes_ubicacion(filas, t)
+                 meta = {"cargo": cargo, "id_eleccion": id_eleccion, "ubigeo": d["ubigeo"],
+                         "distrito": d["distrito"], "provincia": d["provincia"],
+                         "departamento": d["departamento"], "tipo_filtro": "ubigeo_nivel_03",
+                         "fecha_actualizacion": t["fechaActualizacion"]}
++                if lectura_partida(problemas):
++                    ruta = guardar_snapshot(cuarentena, meta, t, filas, problemas)
++                    estado.marcar_pendiente(clave)
++                    estado.guardar()
++                    fallos = 0
++                    resumen["cuarentena"] += 1
++                    log.warning("%s %s: lectura partida tras %d reintentos; en cuarentena (%s), "
++                                "se vuelve a pedir en el siguiente ciclo", cargo, d["distrito"],
++                                MAX_REINTENTOS_PARTIDA, ruta.name)
++                    for p in problemas:
++                        log.warning("   %s %s -> %s", cargo, d["distrito"], p)
++                    continue
+                 ruta = guardar_snapshot(directorio, meta, t, filas, problemas)
+                 estado.marcar(clave, t["fechaActualizacion"])
++                estado.quitar_pendiente(clave)
+                 estado.guardar()
+                 fallos = 0
+                 resumen["guardados"] += 1
+@@ -144,7 +202,8 @@
+     estado = Estado(data / "estado.json")
+     try:
+         while True:
+-            r = ejecutar_ciclo(client, distritos, args.cargos, estado, data / "snapshots", args.forzar)
++            r = ejecutar_ciclo(client, distritos, args.cargos, estado, data / "snapshots", args.forzar,
++                               cuarentena=data / "cuarentena")
+             log.info("Ciclo: %s", r)
+             if args.una_vez:
+                 return 0
+diff -u a/erm2026/snapshots.py b/erm2026/snapshots.py
+--- a/erm2026/snapshots.py	2026-10-17 17:15:01.284741610 +0000
++++ b/erm2026/snapshots.py	2026-10-17 17:15:01.286186677 +0000
+@@ -23,11 +23,12 @@
+ 
+ 
+ class Estado:
+-    """Checkpoint en disco: ultima transmision vista y ultimo corte guardado por unidad."""
++    """Checkpoint en disco: ultima transmision vista, ultimo corte guardado por unidad y unidades pendientes
++    (lecturas partidas en cuarentena que hay que volver a pedir aunque la transmision ya se haya visto)."""
+ 
+     def __init__(self, ruta: Path):
+         self.ruta = Path(ruta)
+-        self.datos: dict[str, Any] = {"ultima_transmision": None, "proceso_id": None, "menu": [], "unidades": {}}
++        self.datos: dict[str, Any] = {"ultima_transmision": None, "proceso_id": None, "menu": [], "unidades": {}, "pendientes": []}
+         if self.ruta.exists():
+             self.datos.update(json.loads(self.ruta.read_text(encoding="utf-8")))
+ 
+@@ -40,6 +41,17 @@
+     def marcar(self, clave: str, fecha: str) -> None:
+         self.datos["unidades"][clave] = fecha
+ 
++    def es_pendiente(self, clave: str) -> bool:
++        return clave in self.datos["pendientes"]
++
++    def marcar_pendiente(self, clave: str) -> None:
++        if clave not in self.datos["pendientes"]:
++            self.datos["pendientes"].append(clave)
++
++    def quitar_pendiente(self, clave: str) -> None:
++        if clave in self.datos["pendientes"]:
++            self.datos["pendientes"].remove(clave)
++
+ 
+ def guardar_snapshot(directorio: Path, meta: dict, totales: dict, filas: list, problemas: list) -> Path:
+     """Guarda {meta, totales, participantes, problemas}. El nombre usa fechaActualizacion del servidor."""
+diff -u a/tests/test_offline.py b/tests/test_offline.py
+--- a/tests/test_offline.py	2026-10-17 17:15:01.287418038 +0000
++++ b/tests/test_offline.py	2026-10-17 17:15:01.288477826 +0000
+@@ -4,6 +4,8 @@
+ """
+ from __future__ import annotations
+ 
++import contextlib
++import io
+ import json
+ import logging
+ import sys
+@@ -147,7 +149,7 @@
+ # Distrito 070101: PROGRESEMOS, nulos, blancos y emitidos son los valores REALES de los snapshots de Cusco regional
+ # (cortes 15-oct 05:10 y 16-oct 22:16). Los codigos de agrupacion y la fila "OTRAS" (= emitidos - resto) son
+ # SINTETICOS. Los demas distritos son inventados y sirven de control: lo normal no debe marcarse.
+-def _snap(directorio, ubigeo, distrito, fecha, filas, emitidos):
++def _snap(directorio, ubigeo, distrito, fecha, filas, emitidos, problemas=()):
+     meta = {"cargo": "regional", "id_eleccion": 1, "ubigeo": ubigeo, "distrito": distrito, "fecha_actualizacion": fecha}
+     tot = {"actasContabilizadas": 100.0, "totalActas": 10, "totalVotosEmitidos": emitidos}
+     part = [{"codigoAgrupacionPolitica": c, "nombreAgrupacionPolitica": n, "totalVotosValidos": votos}
+@@ -155,7 +157,8 @@
+     assert sum(votos for _, _, votos in filas) == emitidos, "el fixture debe cuadrar"
+     nombre = f"regional_{ubigeo}_{fecha.replace('-', '').replace(':', '').replace('.', '')}.json"
+     (Path(directorio) / nombre).write_text(
+-        json.dumps({"meta": meta, "totales": tot, "participantes": part, "problemas": []}), encoding="utf-8")
++        json.dumps({"meta": meta, "totales": tot, "participantes": part, "problemas": list(problemas)}),
++        encoding="utf-8")
+ 
+ 
+ def _snapshots_con_ruptura():
+@@ -217,6 +220,140 @@
+     assert "ruptura_serie" in (d / "consolidado_votos.csv").read_text(encoding="utf-8").splitlines()[0]
+ 
+ 
++# --- Lectura partida, reintentos y cuarentena (paso 3) -------------------------------------------------------
++# Cliente falso (sin HTTP): sirve guiones de respuestas por distrito; la ultima respuesta se repite. Datos sinteticos.
++def _totales(emitidos, fecha, validos=None):
++    return {"contabilizadas": 10, "enviadasJee": 0, "pendientesJee": 0, "totalActas": 10, "actasContabilizadas": 100.0,
++            "totalVotosEmitidos": emitidos, "totalVotosValidos": emitidos - 100 if validos is None else validos,
++            "fechaActualizacion": fecha}
++
++
++def _votos(a, b, blanco=60, nulo=40, pct=True):
++    """Filas como las de ONPE: dos agrupaciones + blancos (80) + nulos (81). Con pct=False el % valido sale en 0."""
++    va = a + b
++    return [{"codigoAgrupacionPolitica": "10", "nombreAgrupacionPolitica": "AAA", "totalVotosValidos": a,
++             "porcentajeVotosValidos": a / va * 100 if pct else 0},
++            {"codigoAgrupacionPolitica": "11", "nombreAgrupacionPolitica": "BBB", "totalVotosValidos": b,
++             "porcentajeVotosValidos": b / va * 100 if pct else 0},
++            {"codigoAgrupacionPolitica": "80", "nombreAgrupacionPolitica": "VOTOS EN BLANCO", "totalVotosValidos": blanco},
++            {"codigoAgrupacionPolitica": "81", "nombreAgrupacionPolitica": "VOTOS NULOS", "totalVotosValidos": nulo}]
++
++
++class _ClienteFalso:
++    TX = "2026-10-17T17:00:00.000Z"
++
++    def __init__(self):
++        self.tx = self.TX
++        self.t, self.v, self.n_t, self.n_v = {}, {}, {}, {}
++
++    def poner(self, ubigeo, totales, votos):
++        self.t[ubigeo], self.v[ubigeo] = totales, votos
++        self.n_t[ubigeo] = self.n_v[ubigeo] = 0
++
++    @staticmethod
++    def _sig(lista, contadores, k):
++        i = min(contadores[k], len(lista) - 1)
++        contadores[k] += 1
++        return lista[i]
++
++    def last_update(self):
++        return {"fechaProceso": self.tx}
++
++    def active_process(self):
++        return {"id": 1, "acronimo": "ERM2026"}
++
++    def elections_menu(self, process_id):
++        return [{"idEleccion": 1, "nombre": "REGIONAL"}]
++
++    def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
++        return self._sig(self.t[dist], self.n_t, dist)
++
++    def participantes_ubicacion(self, cargo, tipo_filtro, n1=None, n2=None, n3=None, ambito=1):
++        return self._sig(self.v[n3], self.n_v, n3)
++
++
++def _dist(ubigeo, nombre):
++    return {"ubigeo": ubigeo, "distrito": nombre, "provincia": "PROV", "departamento": "DEP", "n1": "990000", "n2": "990100"}
++
++
++T1, T2 = "2026-10-17T16:50:00.000Z", "2026-10-17T17:00:00.000Z"
++D1, D2 = _dist("990101", "DIST UNO"), _dist("990102", "DIST DOS")
++
++
++def test_poller_lectura_partida_reintenta_y_adopta_el_corte_nuevo():
++    # ONPE publica un corte nuevo entre la peticion de totales (T1) y la de votos: filas > total emitido.
++    c = _ClienteFalso()
++    c.poner("990101", [_totales(1000, T1), _totales(1010, T2)], [_votos(610, 300), _votos(610, 300)])
++    d = Path(tempfile.mkdtemp())
++    estado = Estado(d / "estado.json")
++    r = poller.ejecutar_ciclo(c, [D1], ["regional"], estado, d / "snapshots")
++    assert r["guardados"] == 1 and r["cuarentena"] == 0 and r["con_problemas"] == 0, r
++    assert c.n_v["990101"] == 2 and c.n_t["990101"] == 2, "1 lectura + 1 reintento (totales y votos)"
++    snaps = list((d / "snapshots").glob("*.json"))
++    assert len(snaps) == 1 and "20261017T170000Z" in snaps[0].name, "se guarda el corte NUEVO, no el viejo"
++    assert not (d / "cuarentena").exists()
++    assert estado.ultimo_corte("regional:990101") == T2 and not estado.es_pendiente("regional:990101")
++
++
++def test_poller_lectura_partida_persistente_va_a_cuarentena_y_se_reintenta():
++    c = _ClienteFalso()
++    c.poner("990101", [_totales(1000, T1)], [_votos(610, 300)])      # siempre partida
++    c.poner("990102", [_totales(1000, T1)], [_votos(600, 300)])      # normal
++    d = Path(tempfile.mkdtemp())
++    estado = Estado(d / "estado.json")
++    r1 = poller.ejecutar_ciclo(c, [D1, D2], ["regional"], estado, d / "snapshots")
++    assert (r1["guardados"], r1["cuarentena"]) == (1, 1), r1
++    assert c.n_v["990101"] == 3 and c.n_t["990101"] == 3, "1 lectura + 2 reintentos"
++    assert [p.name.split("_")[1] for p in (d / "snapshots").glob("*.json")] == ["990102"], "la partida NO entra a snapshots/"
++    cuar = list((d / "cuarentena").glob("*.json"))
++    assert len(cuar) == 1 and "990101" in cuar[0].name
++    assert any("[ERROR]" in x for x in json.loads(cuar[0].read_text(encoding="utf-8"))["problemas"])
++    assert estado.ultimo_corte("regional:990101") is None, "no se da por vista"
++    assert Estado(d / "estado.json").es_pendiente("regional:990101"), "el pendiente sobrevive en el checkpoint"
++    assert estado.datos["ultima_transmision"] == c.TX
++    # misma transmision: NO se omite el ciclo y solo se reintenta la pendiente (990102 no se vuelve a pedir)
++    r2 = poller.ejecutar_ciclo(c, [D1, D2], ["regional"], estado, d / "snapshots")
++    assert not r2["omitido"] and (r2["guardados"], r2["cuarentena"]) == (0, 1), r2
++    assert c.n_t["990102"] == 1, "las unidades ya guardadas no se tocan"
++    # ONPE ya sirve una lectura coherente: se guarda, deja de ser pendiente y el ciclo vuelve a omitirse
++    c.v["990101"], c.n_v["990101"] = [_votos(600, 300)], 0
++    r3 = poller.ejecutar_ciclo(c, [D1, D2], ["regional"], estado, d / "snapshots")
++    assert (r3["guardados"], r3["cuarentena"]) == (1, 0), r3
++    assert sorted(p.name.split("_")[1] for p in (d / "snapshots").glob("*.json")) == ["990101", "990102"]
++    assert not estado.es_pendiente("regional:990101") and c.n_t["990102"] == 1
++    assert poller.ejecutar_ciclo(c, [D1, D2], ["regional"], estado, d / "snapshots")["omitido"]
++
++
++def test_poller_aviso_no_provoca_reintentos():
++    # % validos en 0 (distritos como 120612): sumas correctas, solo AVISO. Un reintento no lo arreglaria.
++    c = _ClienteFalso()
++    c.poner("990101", [_totales(1000, T1)], [_votos(600, 300, pct=False)])
++    d = Path(tempfile.mkdtemp())
++    estado = Estado(d / "estado.json")
++    r = poller.ejecutar_ciclo(c, [D1], ["regional"], estado, d / "snapshots")
++    assert (r["guardados"], r["con_problemas"], r["cuarentena"]) == (1, 1, 0), r
++    assert c.n_v["990101"] == 1 and c.n_t["990101"] == 1, "sin reintentos"
++    assert not (d / "cuarentena").exists() and not estado.datos["pendientes"]
++
++
++def test_analytics_separa_error_de_aviso():
++    d = Path(tempfile.mkdtemp())
++    snaps = d / "snapshots"
++    snaps.mkdir()
++    f = [("10", "AAA", 600), ("11", "BBB", 300), ("80", "VOTOS EN BLANCO", 60), ("81", "VOTOS NULOS", 40)]
++    _snap(snaps, "070201", "CON ERROR", "2026-10-17T17:00:00.000Z", f, 1000,
++          problemas=["[ERROR] suma_emitidos: suma de todas las filas=1010 != totalVotosEmitidos=1000"])
++    _snap(snaps, "070202", "SOLO AVISO", "2026-10-17T17:00:00.000Z", f, 1000,
++          problemas=["[AVISO] suma_pct_validos: suma % validos=0.000"])
++    _snap(snaps, "070203", "LIMPIO", "2026-10-17T17:00:00.000Z", f, 1000)
++    buf = io.StringIO()
++    with contextlib.redirect_stdout(buf):
++        assert analytics.main(["--data-dir", str(d)]) == 0
++    assert "1 snapshot(s) con ERROR de validacion y 1 solo con AVISO" in buf.getvalue(), buf.getvalue()[:400]
++    df = analytics.cargar_snapshots(snaps)
++    assert df.groupby("distrito")["con_error"].any().to_dict() == {"CON ERROR": True, "SOLO AVISO": False, "LIMPIO": False}
++
++
+ def test_ciclo_checkpoint_y_validacion():
+     d = Path(tempfile.mkdtemp())
+     estado = Estado(d / "estado.json")

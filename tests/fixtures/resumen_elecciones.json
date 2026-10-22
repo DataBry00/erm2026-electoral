@@ -1,0 +1,42 @@
+{
+ "request": {
+  "path": "/resumen-general/elecciones",
+  "params": {
+   "activo": "1",
+   "idProceso": "4",
+   "ubigeoNivel01": "140000",
+   "ubigeoNivel02": "140100",
+   "tipoFiltro": "ubigeo_nivel_02",
+   "idAmbitoGeografico": "1"
+  }
+ },
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-cache": "Hit from cloudfront"
+ },
+ "body": {
+  "data": [
+   {
+    "id": 3,
+    "nombre": "PROVINCIAL",
+    "totalElectoresHabiles": null,
+    "participacionCiudadana": null,
+    "porcentajeParticipacionCiudadana": null,
+    "totalActas": null,
+    "actasContabilizadas": 24485,
+    "porcentajeActasContabilizadas": 92.919,
+    "actasObservadasEnviadas": 1866,
+    "porcentajeActasObservadasEnviadas": 7.081,
+    "actasPendientes": 0,
+    "porcentajeActasPendientes": 0.0,
+    "ubigeoNivel01": null,
+    "ubigeoNivel02": null,
+    "ubigeoNivel03": null,
+    "ubigeoDesc": null
+   }
+  ],
+  "message": "Se ejecutó correctamente la operación",
+  "success": true
+ }
+}

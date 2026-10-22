@@ -1,0 +1,21 @@
+{
+ "request": {
+  "path": "/fecha/listarFecha",
+  "params": {}
+ },
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-cache": "Hit from cloudfront"
+ },
+ "body": {
+  "data": {
+   "id": 1,
+   "fechaProceso": "2026-10-12T18:30:23.246Z",
+   "servicioFirma": true,
+   "cDescripcion": "Ultima Fecha Transmision"
+  },
+  "message": "",
+  "success": true
+ }
+}

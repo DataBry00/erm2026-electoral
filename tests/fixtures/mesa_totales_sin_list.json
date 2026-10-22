@@ -1,0 +1,25 @@
+{
+ "request": {
+  "path": "/mesa/totales",
+  "params": {
+   "ambitoGeografico": "1",
+   "tipoFiltro": "ubigeo_nivel_02",
+   "ubigeoNivel1": "140000",
+   "ubigeoNivel2": "140100"
+  }
+ },
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-cache": "Hit from cloudfront"
+ },
+ "body": {
+  "data": {
+   "mesasInstaladas": 26351,
+   "mesasNoInstaladas": 0,
+   "mesasPendientes": 0
+  },
+  "message": "",
+  "success": true
+ }
+}

@@ -1,0 +1,197 @@
+--- a/erm2026/validators.py
++++ b/erm2026/validators.py
+@@ -14,6 +14,10 @@
+ CODIGO_BLANCO = "80"
+ CODIGO_NULO = "81"
+ CODIGOS_ESPECIALES = {CODIGO_BLANCO, CODIGO_NULO}
++# Diferencia maxima (en votos) entre la suma de todas las filas y totalVotosEmitidos que se tolera como AVISO,
++# y solo si los votos validos cuadran exactamente. Caso real: MIRAFLORES 140115 distrital, 95,429 filas contra
++# 95,430 emitidos, estable en dos cortes (20-oct-2026). Una lectura partida entre cortes difiere en actas enteras.
++TOLERANCIA_EMITIDOS = 2
+ 
+ 
+ @dataclass
+@@ -83,16 +87,23 @@
+     Aqui `totalVotosValidos` es en realidad el conteo de votos de cada fila, e incluye
+     las filas de blancos (80) y nulos (81), que no traen porcentajeVotosValidos.
+     [VERIFICADO] suma(todas las filas) == totales.totalVotosEmitidos
++                 (excepcion: si los validos cuadran y la diferencia es de TOLERANCIA_EMITIDOS votos o menos, AVISO
++                 `emitidos_dentro_de_tolerancia` en lugar de ERROR; no se corrige ni se oculta)
+     [VERIFICADO] suma(sin 80/81) == totales.totalVotosValidos
+     [VERIFICADO] suma(porcentajeVotosValidos sin 80/81) ~= 100
+     """
+     issues = []
+     normales, especiales = split_especiales(rows)
+     total_filas = sum(r["totalVotosValidos"] for r in rows)
+-    if total_filas != totales["totalVotosEmitidos"]:
++    validos = sum(r["totalVotosValidos"] for r in normales)
++    dif_emitidos = total_filas - totales["totalVotosEmitidos"]
++    if dif_emitidos and validos == totales["totalVotosValidos"] and abs(dif_emitidos) <= TOLERANCIA_EMITIDOS:
++        issues.append(Issue("AVISO", "emitidos_dentro_de_tolerancia",
++                            f"suma de todas las filas={total_filas} difiere en {dif_emitidos:+d} de "
++                            f"totalVotosEmitidos={totales['totalVotosEmitidos']}; los validos cuadran"))
++    elif dif_emitidos:
+         issues.append(Issue("ERROR", "suma_emitidos",
+                             f"suma de todas las filas={total_filas} != totalVotosEmitidos={totales['totalVotosEmitidos']}"))
+-    validos = sum(r["totalVotosValidos"] for r in normales)
+     if validos != totales["totalVotosValidos"]:
+         issues.append(Issue("ERROR", "suma_validos",
+                             f"suma sin blancos/nulos={validos} != totalVotosValidos={totales['totalVotosValidos']}"))
+--- a/erm2026/validar.py
++++ b/erm2026/validar.py
+@@ -13,10 +13,12 @@
+ 
+ Estados de cada grupo:
+   OK           todo cuadra (una coincidencia exacta es concluyente, sin importar las fechas).
+-  DESFASE      no cuadra, pero el oficial es de un corte MAS NUEVO que el ultimo snapshot: recapturar con el
+-               poller; no es un error de los datos.
+-  ERROR        no cuadra y el oficial NO es mas nuevo que los snapshots: inconsistencia real que investigar.
+-  AVISO        no cuadra y el oficial es ANTERIOR a algun snapshot: no es comparable ahora; repetir mas tarde.
++  DESFASE      no cuadra, pero algun snapshot del grupo es de un corte MAS VIEJO que el oficial (se compara con
++               el snapshot mas viejo, no con el mas nuevo): recapturar con el poller; no es un error de los datos.
++               La columna `rezagados` nombra los distritos con snapshot anterior al oficial.
++  ERROR        no cuadra y todos los snapshots son del mismo corte que el oficial: inconsistencia real.
++  AVISO        no cuadra y el oficial es ANTERIOR a algun snapshot y ninguno es mas viejo que el: no es
++               comparable ahora; repetir mas tarde.
+   INCOMPLETO   faltan distritos del grupo: no se compara (ni se pide el oficial). Si una provincia entera no
+                participa en ese cargo, usar --excluir-provincias CARGO:PROVINCIA.
+   SIN_OFICIAL  ONPE no publica ese nivel para el grupo (204).
+@@ -58,7 +60,7 @@
+ MAX_FALLOS_SEGUIDOS = 5
+ COLUMNAS_CSV = (["cargo", "grupo", "nombre", "distritos", "esperados", "faltan", "estado", "fecha_oficial",
+                  "fecha_ultimo_snapshot"] + [f"dif_{c}" for c in CAMPOS]
+-                + ["agrupaciones_con_dif", "max_abs_dif_votos", "detalle"])
++                + ["agrupaciones_con_dif", "max_abs_dif_votos", "detalle", "rezagados"])
+ 
+ 
+ def grupo_de(cargo: str, ubigeo: str) -> str:
+@@ -142,11 +144,17 @@
+     return {"dif_tot": dif_tot, "dif_votos": dif_votos, "nombres": nombres}
+ 
+ 
+-def clasificar(comp: dict, fecha_oficial: str, fecha_ultimo: str) -> str:
++def clasificar(comp: dict, fecha_oficial: str, fecha_ultimo: str, fecha_primero: Optional[str] = None) -> str:
++    """OK / DESFASE / ERROR / AVISO. `fecha_primero` es el corte del snapshot MAS VIEJO del grupo (por defecto,
++    el mismo `fecha_ultimo`: grupo de un solo corte). Si algun snapshot es mas viejo que el oficial, la
++    diferencia puede ser un snapshot rezagado: DESFASE (recapturar), aunque otros snapshots ya esten al dia."""
+     if not any(comp["dif_tot"].values()) and not comp["dif_votos"]:
+         return "OK"
+-    f_of, f_snap = fecha_compacta(fecha_oficial), fecha_compacta(fecha_ultimo)
+-    return "DESFASE" if f_of > f_snap else "ERROR" if f_of == f_snap else "AVISO"
++    f_of, f_ult = fecha_compacta(fecha_oficial), fecha_compacta(fecha_ultimo)
++    f_pri = fecha_compacta(fecha_primero) if fecha_primero else f_ult
++    if f_pri < f_of:
++        return "DESFASE"
++    return "ERROR" if f_of == f_ult else "AVISO"
+ 
+ 
+ def _fila_base(cargo: str, grupo: str, snaps: dict) -> dict:
+@@ -157,7 +165,7 @@
+             "faltan": None, "estado": None, "fecha_oficial": "",
+             "fecha_ultimo_snapshot": max((s["meta"]["fecha_actualizacion"] for s in snaps.values()), key=fecha_compacta),
+             **{f"dif_{c}": None for c in CAMPOS}, "agrupaciones_con_dif": None, "max_abs_dif_votos": None,
+-            "detalle": ""}
++            "detalle": "", "rezagados": ""}
+ 
+ 
+ def validar_grupo(client, cargo: str, grupo: str, snaps: dict, cache_dir: Path, excluir=frozenset()) -> dict:
+@@ -183,7 +191,12 @@
+         return fila
+     comp = comparar(snaps, t, filas_of)
+     fila["fecha_oficial"] = t["fechaActualizacion"]
+-    fila["estado"] = clasificar(comp, t["fechaActualizacion"], fila["fecha_ultimo_snapshot"])
++    fecha_primero = min((s["meta"]["fecha_actualizacion"] for s in snaps.values()), key=fecha_compacta)
++    fila["estado"] = clasificar(comp, t["fechaActualizacion"], fila["fecha_ultimo_snapshot"], fecha_primero)
++    if fila["estado"] == "DESFASE":
++        f_of = fecha_compacta(t["fechaActualizacion"])
++        fila["rezagados"] = ", ".join(f"{s['meta']['distrito']} ({u})" for u, s in sorted(snaps.items())
++                                      if fecha_compacta(s["meta"]["fecha_actualizacion"]) < f_of)
+     for c in CAMPOS:
+         fila[f"dif_{c}"] = comp["dif_tot"][c]
+     if comp["dif_votos"] is None:
+@@ -291,12 +304,14 @@
+     for f in filas:
+         if f["estado"] != "OK":
+             print(_linea(f))
++            if f.get("rezagados"):
++                print(f"      snapshots anteriores al oficial: {f['rezagados']}")
+             if f["detalle"] and (args.detalle or f["estado"] in ("INCOMPLETO", "SIN_OFICIAL", "FALLO")):
+                 print(f"      {f['detalle']}")
+             elif f["detalle"]:
+                 print(f"      mayores diferencias: {'; '.join(f['detalle'].split('; ')[:3])}")
+     if conteo["DESFASE"]:
+-        print(f"\n{conteo['DESFASE']} grupo(s) desfasados: ONPE publico un corte mas nuevo. Recaptura con el poller "
++        print(f"\n{conteo['DESFASE']} grupo(s) desfasados: ONPE publico un corte mas nuevo o hay snapshots rezagados. Recaptura con el poller "
+               "(p. ej. --departamento <dep>) y vuelve a validar.")
+     print(f"Detalle: {ruta}")
+     if interrumpido:
+--- a/tests/test_offline.py
++++ b/tests/test_offline.py
+@@ -941,6 +941,67 @@
+         assert e.code == 2
+ 
+ 
++# --- parche del 20-oct-2026: clasificar con el corte mas viejo y tolerancia de emitidos ------------------------
++def test_clasificar_con_el_corte_mas_viejo_del_grupo():
++    comp = {"dif_tot": {"totalVotosEmitidos": -5}, "dif_votos": {}}
++    viejo, of, nuevo = "2026-10-19T11:28:00.000Z", "2026-10-19T23:46:00.000Z", "2026-10-20T00:36:00.000Z"
++    # sin fecha_primero se comporta como antes: grupo de un solo corte
++    assert validar.clasificar(comp, of, viejo) == "DESFASE"
++    assert validar.clasificar(comp, of, of) == "ERROR"
++    assert validar.clasificar(comp, of, nuevo) == "AVISO"
++    # caso CUSCO 070101: el mas nuevo ya es el oficial, pero hay un snapshot rezagado -> DESFASE, no ERROR
++    assert validar.clasificar(comp, of, of, fecha_primero=viejo) == "DESFASE"
++    # todos mas nuevos que el oficial, o el oficial coincide con el mas viejo y hay otros mas nuevos -> AVISO
++    assert validar.clasificar(comp, viejo, nuevo, fecha_primero=of) == "AVISO"
++    assert validar.clasificar(comp, of, nuevo, fecha_primero=of) == "AVISO"
++    # una coincidencia exacta sigue siendo OK sin importar las fechas
++    assert validar.clasificar({"dif_tot": {"totalVotosEmitidos": 0}, "dif_votos": {}}, of, nuevo, viejo) == "OK"
++
++
++def test_validar_snapshot_rezagado_es_desfase_y_se_nombra():
++    fecha_of = _oficial_real()[("provincial", "140100")][0]["fechaActualizacion"]
++    viejo = "2026-10-12T20:00:00.000Z"
++    d, c = _armar_validacion(restar=5)           # todos en el corte oficial y no cuadra
++    f0 = _validar(d, c)[("provincial", "140100")]
++    assert f0["estado"] == "ERROR" and f0["rezagados"] == ""
++    ruta = next((d / "snapshots").glob("provincial_140101_*.json"))
++    snap = json.loads(ruta.read_text(encoding="utf-8"))
++    snap["meta"]["fecha_actualizacion"] = snap["totales"]["fechaActualizacion"] = viejo
++    ruta.unlink()
++    (d / "snapshots" / f"provincial_140101_{fecha_compacta(viejo)}.json").write_text(json.dumps(snap), encoding="utf-8")
++    f1 = _validar(d, c)[("provincial", "140100")]
++    assert f1["estado"] == "DESFASE" and f1["rezagados"] == "DIST 01 (140101)", f1
++    assert fecha_of != viejo
++
++
++def test_emitidos_fuera_por_poco_es_aviso_solo_si_los_validos_cuadran():
++    t = _totales(1000, T1)                                   # validos 900
++    r = v.check_participantes_ubicacion(_votos(600, 300, nulo=39), t)   # filas 999: -1, validos cuadran
++    assert [(i.level, i.code) for i in r] == [("AVISO", "emitidos_dentro_de_tolerancia")], r
++    assert "[ERROR]" not in str(r[0]) and not poller.lectura_partida(r)
++    r = v.check_participantes_ubicacion(_votos(600, 300, nulo=38), t)   # -2: aun dentro de la tolerancia
++    assert [i.level for i in r] == ["AVISO"]
++    r = v.check_participantes_ubicacion(_votos(600, 300, nulo=37), t)   # -3: fuera de la tolerancia
++    assert ("ERROR", "suma_emitidos") in [(i.level, i.code) for i in r]
++    r = v.check_participantes_ubicacion(_votos(601, 300, nulo=38), t)   # filas 999 pero validos NO cuadran: nunca se tolera
++    assert {("ERROR", "suma_emitidos"), ("ERROR", "suma_validos")} <= {(i.level, i.code) for i in r}
++    assert v.check_participantes_ubicacion(_votos(600, 300), t) == []   # cuadra exacto: sin problemas
++
++
++def test_poller_emitidos_fuera_por_poco_se_guarda_con_aviso_y_sin_reintentos():
++    # MIRAFLORES (140115) distrital: 1 voto de diferencia estable; no es lectura partida
++    c = _ClienteFalso()
++    c.poner("990101", [_totales(1000, T1)], [_votos(600, 300, nulo=39)])
++    d = Path(tempfile.mkdtemp())
++    estado = Estado(d / "estado.json")
++    r = poller.ejecutar_ciclo(c, [D1], ["regional"], estado, d / "snapshots")
++    assert (r["guardados"], r["con_problemas"], r["cuarentena"]) == (1, 1, 0), r
++    assert c.n_v["990101"] == 1 and c.n_t["990101"] == 1, "sin reintentos"
++    assert not (d / "cuarentena").exists() and not estado.datos["pendientes"]
++    snap = json.loads(next((d / "snapshots").glob("*.json")).read_text(encoding="utf-8"))
++    assert [x.split(":")[0] for x in snap["problemas"]] == ["[AVISO] emitidos_dentro_de_tolerancia"]
++
++
+ if __name__ == "__main__":
+     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
+     for f in pruebas:

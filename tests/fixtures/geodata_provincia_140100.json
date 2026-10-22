@@ -1,0 +1,358 @@
+{
+ "request": {
+  "path": "/assets/lib/amcharts5/geodata/json/provincias/140100.json",
+  "params": {}
+ },
+ "status": 200,
+ "headers": {
+  "content-type": "application/json"
+ },
+ "body": {
+  "features": [
+   {
+    "properties": {
+     "ID": "140113",
+     "DISTRITO": "LURIN",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140102",
+     "DISTRITO": "ANCON",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140124",
+     "DISTRITO": "SAN ISIDRO",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140114",
+     "DISTRITO": "MAGDALENA DEL MAR",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140140",
+     "DISTRITO": "SAN BORJA",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140111",
+     "DISTRITO": "LINCE",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140130",
+     "DISTRITO": "SANTIAGO DE SURCO",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140117",
+     "DISTRITO": "PUEBLO LIBRE",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140129",
+     "DISTRITO": "SANTA ROSA",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140105",
+     "DISTRITO": "CARABAYLLO",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140133",
+     "DISTRITO": "JESUS MARIA",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140118",
+     "DISTRITO": "PUCUSANA",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140128",
+     "DISTRITO": "SANTA MARIA DEL MAR",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140108",
+     "DISTRITO": "CHORRILLOS",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140125",
+     "DISTRITO": "BARRANCO",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140132",
+     "DISTRITO": "VILLA MARIA DEL TRIUNFO",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140136",
+     "DISTRITO": "SAN JUAN DE MIRAFLORES",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140115",
+     "DISTRITO": "MIRAFLORES",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140131",
+     "DISTRITO": "SURQUILLO",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140121",
+     "DISTRITO": "PUNTA NEGRA",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140138",
+     "DISTRITO": "SAN LUIS",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140127",
+     "DISTRITO": "SAN MIGUEL",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140141",
+     "DISTRITO": "VILLA EL SALVADOR",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140120",
+     "DISTRITO": "PUNTA HERMOSA",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140123",
+     "DISTRITO": "SAN BARTOLO",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140116",
+     "DISTRITO": "PACHACAMAC",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140109",
+     "DISTRITO": "LA VICTORIA",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140110",
+     "DISTRITO": "LA MOLINA",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140104",
+     "DISTRITO": "BREÑA",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140143",
+     "DISTRITO": "SANTA ANITA",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140139",
+     "DISTRITO": "CIENEGUILLA",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140101",
+     "DISTRITO": "LIMA",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140135",
+     "DISTRITO": "EL AGUSTINO",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140122",
+     "DISTRITO": "RIMAC",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140103",
+     "DISTRITO": "ATE",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140107",
+     "DISTRITO": "CHACLACAYO",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140134",
+     "DISTRITO": "INDEPENDENCIA",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140126",
+     "DISTRITO": "SAN MARTIN DE PORRES",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140142",
+     "DISTRITO": "LOS OLIVOS",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140106",
+     "DISTRITO": "COMAS",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140112",
+     "DISTRITO": "LURIGANCHO",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140137",
+     "DISTRITO": "SAN JUAN DE LURIGANCHO",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   },
+   {
+    "properties": {
+     "ID": "140119",
+     "DISTRITO": "PUENTE PIEDRA",
+     "PROVINCIA": "LIMA",
+     "DEPARTAMEN": "LIMA"
+    }
+   }
+  ]
+ }
+}

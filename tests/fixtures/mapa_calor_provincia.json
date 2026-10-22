@@ -1,0 +1,410 @@
+{
+ "request": {
+  "path": "/resumen-general/mapa-calor",
+  "params": {
+   "idAmbitoGeografico": "1",
+   "idEleccion": "3",
+   "tipoFiltro": "ubigeo_nivel_02",
+   "ubigeoNivel01": "140000",
+   "ubigeoNivel02": "140100"
+  }
+ },
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-cache": "Hit from cloudfront"
+ },
+ "body": {
+  "data": [
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140101,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 95.074,
+    "actasContabilizadas": 965
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140102,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 87.805,
+    "actasContabilizadas": 144
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140103,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 92.579,
+    "actasContabilizadas": 1547
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140104,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 92.55,
+    "actasContabilizadas": 323
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140105,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 92.102,
+    "actasContabilizadas": 793
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140106,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 94.196,
+    "actasContabilizadas": 1412
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140107,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 89.855,
+    "actasContabilizadas": 124
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140108,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 92.547,
+    "actasContabilizadas": 832
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140109,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 94.531,
+    "actasContabilizadas": 605
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140110,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 93.728,
+    "actasContabilizadas": 538
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140111,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 93.103,
+    "actasContabilizadas": 270
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140112,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 94.182,
+    "actasContabilizadas": 518
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140113,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 92.339,
+    "actasContabilizadas": 229
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140114,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 95.313,
+    "actasContabilizadas": 244
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140115,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 90.167,
+    "actasContabilizadas": 431
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140116,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 94.984,
+    "actasContabilizadas": 303
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140117,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 97.033,
+    "actasContabilizadas": 327
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140118,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 84.091,
+    "actasContabilizadas": 37
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140119,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 93.827,
+    "actasContabilizadas": 836
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140120,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 90.909,
+    "actasContabilizadas": 30
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140121,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 96.0,
+    "actasContabilizadas": 24
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140122,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 91.964,
+    "actasContabilizadas": 515
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140123,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 87.5,
+    "actasContabilizadas": 21
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140124,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 96.454,
+    "actasContabilizadas": 272
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140125,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 95.302,
+    "actasContabilizadas": 142
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140126,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 92.833,
+    "actasContabilizadas": 1658
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140127,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 93.097,
+    "actasContabilizadas": 472
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140128,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 100.0,
+    "actasContabilizadas": 6
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140129,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 97.059,
+    "actasContabilizadas": 66
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140130,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 90.331,
+    "actasContabilizadas": 1065
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140131,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 91.124,
+    "actasContabilizadas": 308
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140132,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 90.113,
+    "actasContabilizadas": 1112
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140133,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 95.785,
+    "actasContabilizadas": 409
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140134,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 93.445,
+    "actasContabilizadas": 556
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140135,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 88.516,
+    "actasContabilizadas": 501
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140136,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 90.314,
+    "actasContabilizadas": 1007
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140137,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 93.592,
+    "actasContabilizadas": 2556
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140138,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 96.842,
+    "actasContabilizadas": 184
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140139,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 87.619,
+    "actasContabilizadas": 92
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140140,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 97.63,
+    "actasContabilizadas": 412
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140141,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 92.058,
+    "actasContabilizadas": 1078
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140142,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 95.122,
+    "actasContabilizadas": 936
+   },
+   {
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": 140143,
+    "distritoElectoral": null,
+    "porcentajeActasContabilizadas": 92.71,
+    "actasContabilizadas": 585
+   }
+  ],
+  "message": "Se ejecutó correctamente la operación",
+  "success": true
+ }
+}

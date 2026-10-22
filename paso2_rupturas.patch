@@ -1,0 +1,240 @@
+diff -u a/erm2026/analytics.py b/erm2026/analytics.py
+--- a/erm2026/analytics.py	2026-10-17 17:00:50.634894397 +0000
++++ b/erm2026/analytics.py	2026-10-17 17:00:50.636386735 +0000
+@@ -6,6 +6,11 @@
+ 
+ Cada fila del consolidado es: un corte (fecha_actualizacion del servidor) x cargo x distrito x agrupacion.
+ Las filas de votos en blanco y nulos se marcan (es_blanco / es_nulo) y se excluyen de los rankings.
++
++Rupturas de serie: si los votos de una agrupacion BAJAN entre dos cortes consecutivos del mismo distrito y cargo
++(los votos acumulados normalmente solo suben), se registra en data/rupturas.csv y la columna `ruptura_serie` del
++consolidado marca esa serie. Se informa tambien cuanto subieron los nulos en el mismo intervalo como evidencia.
++La causa no se asume: queda "por confirmar".
+ """
+ from __future__ import annotations
+ 
+@@ -56,8 +61,69 @@
+     return df[~(df["es_blanco"] | df["es_nulo"])]
+ 
+ 
+-def evolucion_por_distrito(df: pd.DataFrame, cargo: str) -> pd.DataFrame:
+-    """Para cada distrito compara su primer y ultimo corte (del MISMO distrito y cargo)."""
++NOTA_RUPTURA = "caida de votos entre cortes consecutivos (causa por confirmar)"
++COLUMNAS_RUPTURA = ["cargo", "ubigeo", "distrito", "codigo_agrupacion", "agrupacion", "corte_previo", "corte_actual",
++                    "votos_previo", "votos_actual", "dif_votos", "nulos_dif", "coincide_con_nulos", "emitidos_dif",
++                    "ausente_en_corte_actual", "nota"]
++
++
++def _ent(x) -> int:
++    """Entero seguro: los votos son Int64 anulable y un NA cuenta como 0."""
++    return 0 if pd.isna(x) else int(x)
++
++
++def detectar_rupturas(df: pd.DataFrame) -> pd.DataFrame:
++    """Series (cargo, distrito, agrupacion) cuyos votos BAJAN entre dos cortes consecutivos.
++
++    Los votos acumulados normalmente solo suben, asi que una baja es una ruptura de la serie: comparar el antes y
++    el despues de esa baja no mide un cambio real de votos. No se asume la causa; se reporta cuanto subieron los
++    nulos del distrito en el mismo intervalo (`nulos_dif`) y si coincide exactamente con la baja
++    (`coincide_con_nulos`). Si la fila de la agrupacion desaparece en el corte actual, `ausente_en_corte_actual`.
++    Solo se revisan agrupaciones (sin blancos ni nulos) presentes en el corte previo.
++    """
++    if df.empty:
++        return pd.DataFrame(columns=COLUMNAS_RUPTURA)
++    d = df.drop_duplicates(["cargo", "ubigeo", "fecha_actualizacion", "codigo_agrupacion"], keep="last")
++    filas = []
++    for (cargo, ubigeo), g in d.groupby(["cargo", "ubigeo"]):
++        cortes = sorted(g["fecha_actualizacion"].unique())
++        for previo, actual in zip(cortes, cortes[1:]):
++            a, b = g[g["fecha_actualizacion"] == previo], g[g["fecha_actualizacion"] == actual]
++            va, vb = solo_agrupaciones(a).set_index("codigo_agrupacion"), solo_agrupaciones(b).set_index("codigo_agrupacion")
++            nulos_dif = _ent(b.loc[b["es_nulo"], "votos"].sum()) - _ent(a.loc[a["es_nulo"], "votos"].sum())
++            emitidos_dif = _ent(b["votos_emitidos_distrito"].iloc[0]) - _ent(a["votos_emitidos_distrito"].iloc[0])
++            for cod in va.index:
++                v0 = _ent(va.loc[cod, "votos"])
++                v1 = _ent(vb.loc[cod, "votos"]) if cod in vb.index else 0
++                if v1 >= v0:
++                    continue
++                filas.append({
++                    "cargo": cargo, "ubigeo": ubigeo, "distrito": g["distrito"].iloc[0], "codigo_agrupacion": cod,
++                    "agrupacion": va.loc[cod, "agrupacion"], "corte_previo": previo, "corte_actual": actual,
++                    "votos_previo": v0, "votos_actual": v1, "dif_votos": v1 - v0, "nulos_dif": nulos_dif,
++                    "coincide_con_nulos": nulos_dif == v0 - v1, "emitidos_dif": emitidos_dif,
++                    "ausente_en_corte_actual": cod not in vb.index, "nota": NOTA_RUPTURA})
++    out = pd.DataFrame(filas, columns=COLUMNAS_RUPTURA)
++    return out.sort_values(["cargo", "ubigeo", "corte_actual"]).reset_index(drop=True) if not out.empty else out
++
++
++def marcar_rupturas(df: pd.DataFrame, rupturas: pd.DataFrame | None = None) -> pd.DataFrame:
++    """Copia de `df` con `ruptura_serie` = True en TODAS las filas de una serie (cargo, distrito, agrupacion) rota."""
++    rup = detectar_rupturas(df) if rupturas is None else rupturas
++    claves = set(zip(rup["cargo"], rup["ubigeo"], rup["codigo_agrupacion"]))
++    out = df.copy()
++    out["ruptura_serie"] = [k in claves for k in zip(out["cargo"], out["ubigeo"], out["codigo_agrupacion"])]
++    return out
++
++
++def evolucion_por_distrito(df: pd.DataFrame, cargo: str, rupturas: pd.DataFrame | None = None) -> pd.DataFrame:
++    """Para cada distrito compara su primer y ultimo corte (del MISMO distrito y cargo).
++
++    `cruza_ruptura` = True si esa serie tiene una ruptura entre ambos cortes: la diferencia no es un cambio real.
++    """
++    rup = detectar_rupturas(df) if rupturas is None else rupturas
++    rup = rup[rup["cargo"] == cargo]
++    rotas = set(zip(rup["ubigeo"], rup["agrupacion"]))
+     d = solo_agrupaciones(df[df["cargo"] == cargo])
+     filas = []
+     for (ubigeo, distrito), g in d.groupby(["ubigeo", "distrito"]):
+@@ -72,20 +138,28 @@
+                           "corte_inicial": cortes[0], "corte_final": cortes[-1],
+                           "votos_inicial": int(ini.loc[ag, "votos"]), "votos_final": int(fin.loc[ag, "votos"]),
+                           "dif_votos": int(fin.loc[ag, "votos"]) - int(ini.loc[ag, "votos"]),
+-                          "pct_inicial": ini.loc[ag, "pct_validos"], "pct_final": fin.loc[ag, "pct_validos"]})
++                          "pct_inicial": ini.loc[ag, "pct_validos"], "pct_final": fin.loc[ag, "pct_validos"],
++                          "cruza_ruptura": (ubigeo, ag) in rotas})
+     out = pd.DataFrame(filas)
+     return out.sort_values("dif_votos", ascending=False).reset_index(drop=True) if not out.empty else out
+ 
+ 
+-def ranking_ultimo_corte(df: pd.DataFrame, cargo: str) -> pd.DataFrame:
+-    """Suma, por agrupacion, el ULTIMO corte de cada distrito (los distritos disponibles en los snapshots)."""
++def ranking_ultimo_corte(df: pd.DataFrame, cargo: str, rupturas: pd.DataFrame | None = None) -> pd.DataFrame:
++    """Suma, por agrupacion, el ULTIMO corte de cada distrito (los distritos disponibles en los snapshots).
++
++    `distritos_con_ruptura` cuenta los distritos de la suma cuya serie de esa agrupacion tiene una ruptura detectada;
++    los demas distritos pueden no tenerla porque nunca se rompio o porque solo hay un corte para compararlos.
++    """
+     d = solo_agrupaciones(df[df["cargo"] == cargo])
+     if d.empty:
+         return d
++    rup = detectar_rupturas(df) if rupturas is None else rupturas
++    claves = set(zip(rup["cargo"], rup["ubigeo"], rup["codigo_agrupacion"]))
+     ultimo = d.groupby("ubigeo")["fecha_actualizacion"].transform("max")
+-    d = d[d["fecha_actualizacion"] == ultimo]
++    d = d[d["fecha_actualizacion"] == ultimo].copy()
++    d["_ruptura"] = [(cargo, u, c) in claves for u, c in zip(d["ubigeo"], d["codigo_agrupacion"])]
+     r = d.groupby(["codigo_agrupacion", "agrupacion"], as_index=False).agg(
+-        votos=("votos", "sum"), distritos=("ubigeo", "nunique"))
++        votos=("votos", "sum"), distritos=("ubigeo", "nunique"), distritos_con_ruptura=("_ruptura", "sum"))
+     r["pct_sobre_validos_cubiertos"] = (r["votos"] / r["votos"].sum() * 100).round(3)
+     return r.sort_values("votos", ascending=False).reset_index(drop=True)
+ 
+@@ -107,18 +181,30 @@
+     if df["con_problemas"].any():
+         n = df.loc[df["con_problemas"], "archivo"].nunique()
+         print(f"AVISO: {n} snapshot(s) con problemas de validacion (revisa el campo 'problemas').")
++    rup = detectar_rupturas(df)
++    df = marcar_rupturas(df, rup)
++    vista = rup if not args.cargo else rup[rup["cargo"] == args.cargo]
++    if not vista.empty:
++        res = vista.groupby(["cargo", "agrupacion"]).agg(
++            distritos=("ubigeo", "nunique"), votos_caidos=("dif_votos", lambda x: -int(x.sum())),
++            coinciden_con_nulos=("coincide_con_nulos", "sum")).reset_index()
++        print(f"\nAVISO: {len(vista)} serie(s) distrito-agrupacion con ruptura: {NOTA_RUPTURA}.")
++        print("Las diferencias que cruzan una ruptura no son cambios reales de votos. Detalle: rupturas.csv")
++        print(res.to_string(index=False))
+     for cargo in ([args.cargo] if args.cargo else sorted(df["cargo"].unique())):
+         print(f"\n== Ranking {cargo} (ultimo corte de cada distrito cargado) ==")
+-        print(ranking_ultimo_corte(df, cargo).head(args.top).to_string(index=False))
+-        ev = evolucion_por_distrito(df, cargo)
++        print(ranking_ultimo_corte(df, cargo, rup).head(args.top).to_string(index=False))
++        ev = evolucion_por_distrito(df, cargo, rup)
+         if ev.empty:
+             print("(se necesitan al menos 2 cortes del mismo distrito para calcular evolucion)")
+         else:
+             print(f"\n== Mayores cambios {cargo} (primer vs ultimo corte, por distrito) ==")
+-            print(ev.head(args.top)[["distrito", "agrupacion", "dif_votos", "pct_inicial", "pct_final"]].to_string(index=False))
++            print(ev.head(args.top)[["distrito", "agrupacion", "dif_votos", "pct_inicial", "pct_final", "cruza_ruptura"]]
++                  .to_string(index=False))
+     salida = data / "consolidado_votos.csv"
+     df.to_csv(salida, index=False, encoding="utf-8")
+-    print(f"\nDataset consolidado: {salida}")
++    rup.to_csv(data / "rupturas.csv", index=False, encoding="utf-8")
++    print(f"\nDataset consolidado: {salida} | rupturas: {data / 'rupturas.csv'}")
+     return 0
+ 
+ 
+diff -u a/tests/test_offline.py b/tests/test_offline.py
+--- a/tests/test_offline.py	2026-10-17 17:00:50.637817461 +0000
++++ b/tests/test_offline.py	2026-10-17 17:00:50.638915286 +0000
+@@ -143,6 +143,80 @@
+         "la cache quedo actualizada"
+ 
+ 
++# --- Rupturas de serie (paso 2): caida de votos entre cortes ----------------------------------------------
++# Distrito 070101: PROGRESEMOS, nulos, blancos y emitidos son los valores REALES de los snapshots de Cusco regional
++# (cortes 15-oct 05:10 y 16-oct 22:16). Los codigos de agrupacion y la fila "OTRAS" (= emitidos - resto) son
++# SINTETICOS. Los demas distritos son inventados y sirven de control: lo normal no debe marcarse.
++def _snap(directorio, ubigeo, distrito, fecha, filas, emitidos):
++    meta = {"cargo": "regional", "id_eleccion": 1, "ubigeo": ubigeo, "distrito": distrito, "fecha_actualizacion": fecha}
++    tot = {"actasContabilizadas": 100.0, "totalActas": 10, "totalVotosEmitidos": emitidos}
++    part = [{"codigoAgrupacionPolitica": c, "nombreAgrupacionPolitica": n, "totalVotosValidos": votos}
++            for c, n, votos in filas]
++    assert sum(votos for _, _, votos in filas) == emitidos, "el fixture debe cuadrar"
++    nombre = f"regional_{ubigeo}_{fecha.replace('-', '').replace(':', '').replace('.', '')}.json"
++    (Path(directorio) / nombre).write_text(
++        json.dumps({"meta": meta, "totales": tot, "participantes": part, "problemas": []}), encoding="utf-8")
++
++
++def _snapshots_con_ruptura():
++    d = Path(tempfile.mkdtemp())
++    snaps = d / "snapshots"
++    snaps.mkdir()
++    c1, c2 = "2026-10-15T05:10:36.119Z", "2026-10-16T22:16:00.685Z"
++    prog, otras, blanco, nulo = ("10", "PROGRESEMOS"), ("11", "OTRAS (sintetico)"), ("80", "VOTOS EN BLANCO"), ("81", "VOTOS NULOS")
++    # 070101: ruptura real (la fila de PROGRESEMOS sigue con 0 votos)
++    _snap(snaps, "070101", "DISTRITO REAL 1", c1, [(*prog, 8782), (*otras, 55451), (*blanco, 2375), (*nulo, 8081)], 74689)
++    _snap(snaps, "070101", "DISTRITO REAL 1", c2, [(*prog, 0), (*otras, 55451), (*blanco, 2375), (*nulo, 16863)], 74689)
++    # 070104: ruptura con la fila de PROGRESEMOS AUSENTE en el corte final
++    _snap(snaps, "070104", "DISTRITO SINT 4", c1, [(*prog, 500), (*otras, 1000), (*blanco, 10), (*nulo, 5)], 1515)
++    _snap(snaps, "070104", "DISTRITO SINT 4", c2, [(*otras, 1000), (*blanco, 10), (*nulo, 505)], 1515)
++    # 070102: control normal (los votos solo suben): NO es ruptura
++    _snap(snaps, "070102", "DISTRITO SINT 2", c1, [(*prog, 100), (*otras, 900), (*blanco, 10), (*nulo, 5)], 1015)
++    _snap(snaps, "070102", "DISTRITO SINT 2", c2, [(*prog, 150), (*otras, 1350), (*blanco, 15), (*nulo, 7)], 1522)
++    # 070103: un solo corte: no hay con que comparar, no debe fallar ni marcarse
++    _snap(snaps, "070103", "DISTRITO SINT 3", c1, [(*prog, 70), (*otras, 630), (*blanco, 5), (*nulo, 3)], 708)
++    return d, snaps
++
++
++def test_rupturas_deteccion_y_marcas():
++    _, snaps = _snapshots_con_ruptura()
++    df = analytics.cargar_snapshots(snaps)
++    rup = analytics.detectar_rupturas(df)
++    assert list(rup["ubigeo"]) == ["070101", "070104"], list(rup["ubigeo"])  # ni el normal ni el de un corte
++    r1, r4 = rup.iloc[0], rup.iloc[1]
++    assert (r1["codigo_agrupacion"], r1["votos_previo"], r1["votos_actual"], r1["dif_votos"]) == ("10", 8782, 0, -8782)
++    assert r1["nulos_dif"] == 8782 and bool(r1["coincide_con_nulos"]) and r1["emitidos_dif"] == 0
++    assert not bool(r1["ausente_en_corte_actual"])
++    assert r4["dif_votos"] == -500 and r4["nulos_dif"] == 500 and bool(r4["ausente_en_corte_actual"])
++    assert "causa por confirmar" in r1["nota"], "no se afirma la causa"
++    # marca de serie: TODAS las filas de la serie rota (070101: 2 cortes; 070104: solo el corte donde existia la fila)
++    m = analytics.marcar_rupturas(df, rup)
++    marcadas = m[m["ruptura_serie"]]
++    assert sorted(zip(marcadas["ubigeo"], marcadas["codigo_agrupacion"])) == [("070101", "10"), ("070101", "10"), ("070104", "10")]
++    assert not m.loc[m["ubigeo"].isin(["070102", "070103"]), "ruptura_serie"].any()
++    # sin datos: DataFrame vacio con las columnas esperadas
++    vacio = analytics.detectar_rupturas(analytics.pd.DataFrame())
++    assert vacio.empty and list(vacio.columns) == analytics.COLUMNAS_RUPTURA
++
++
++def test_rupturas_en_evolucion_ranking_y_main():
++    d, snaps = _snapshots_con_ruptura()
++    df = analytics.cargar_snapshots(snaps)
++    ev = analytics.evolucion_por_distrito(df, "regional")  # sin pasar rupturas: las calcula solo
++    f1 = ev[(ev["ubigeo"] == "070101") & (ev["agrupacion"] == "PROGRESEMOS")]
++    f2 = ev[(ev["ubigeo"] == "070102") & (ev["agrupacion"] == "PROGRESEMOS")]
++    assert len(f1) == 1 and bool(f1["cruza_ruptura"].iloc[0]) and int(f1["dif_votos"].iloc[0]) == -8782
++    assert len(f2) == 1 and not bool(f2["cruza_ruptura"].iloc[0]) and int(f2["dif_votos"].iloc[0]) == 50
++    rk = analytics.ranking_ultimo_corte(df, "regional")
++    pr = rk[rk["codigo_agrupacion"] == "10"].iloc[0]
++    # ultimo corte: 070101 -> 0, 070102 -> 150, 070103 -> 70 (070104 ya no tiene fila de PROGRESEMOS)
++    assert int(pr["votos"]) == 220 and int(pr["distritos"]) == 3 and int(pr["distritos_con_ruptura"]) == 1
++    assert analytics.main(["--data-dir", str(d)]) == 0
++    out = (d / "rupturas.csv").read_text(encoding="utf-8").splitlines()
++    assert len(out) == 3 and out[0].startswith("cargo,ubigeo,distrito"), out  # encabezado + 2 rupturas
++    assert "ruptura_serie" in (d / "consolidado_votos.csv").read_text(encoding="utf-8").splitlines()[0]
++
++
+ def test_ciclo_checkpoint_y_validacion():
+     d = Path(tempfile.mkdtemp())
+     estado = Estado(d / "estado.json")

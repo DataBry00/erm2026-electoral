@@ -1,0 +1,22 @@
+# Entorno Virtual
+venv/
+env/
+.venv/
+
+# Caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Archivos de Sistema Operativo
+.DS_Store
+Thumbs.db
+
+# Datos descargados temporales / logs pesados (opcional si deseas subir solo muestras)
+data/logs/
+*.log
+
+# Archivos de configuración de IDEs
+.vscode/
+.idea/

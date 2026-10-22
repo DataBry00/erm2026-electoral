@@ -1,0 +1,111 @@
+{
+ "request": {
+  "path": "/participacion-ciudadana/ubigeos-total",
+  "params": {
+   "idAmbitoGeografico": "1",
+   "tipoFiltro": "ubigeo_nivel_01",
+   "ubigeoNivel01": "140000"
+  }
+ },
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-cache": "Miss from cloudfront"
+ },
+ "body": {
+  "data": [
+   {
+    "porcentajeAsistentes": 76.733,
+    "porcentajeAusentes": 18.939,
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140300,
+    "ubigeoNivel03": null,
+    "idLocalVotacion": null
+   },
+   {
+    "porcentajeAsistentes": 68.163,
+    "porcentajeAusentes": 31.837,
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140200,
+    "ubigeoNivel03": null,
+    "idLocalVotacion": null
+   },
+   {
+    "porcentajeAsistentes": 75.659,
+    "porcentajeAusentes": 22.974,
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140500,
+    "ubigeoNivel03": null,
+    "idLocalVotacion": null
+   },
+   {
+    "porcentajeAsistentes": 71.72,
+    "porcentajeAusentes": 21.2,
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140100,
+    "ubigeoNivel03": null,
+    "idLocalVotacion": null
+   },
+   {
+    "porcentajeAsistentes": 73.912,
+    "porcentajeAusentes": 24.187,
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140900,
+    "ubigeoNivel03": null,
+    "idLocalVotacion": null
+   },
+   {
+    "porcentajeAsistentes": 72.507,
+    "porcentajeAusentes": 24.026,
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140600,
+    "ubigeoNivel03": null,
+    "idLocalVotacion": null
+   },
+   {
+    "porcentajeAsistentes": 75.945,
+    "porcentajeAusentes": 21.373,
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140800,
+    "ubigeoNivel03": null,
+    "idLocalVotacion": null
+   },
+   {
+    "porcentajeAsistentes": 80.041,
+    "porcentajeAusentes": 17.569,
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140400,
+    "ubigeoNivel03": null,
+    "idLocalVotacion": null
+   },
+   {
+    "porcentajeAsistentes": 69.532,
+    "porcentajeAusentes": 28.22,
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 141000,
+    "ubigeoNivel03": null,
+    "idLocalVotacion": null
+   },
+   {
+    "porcentajeAsistentes": 76.939,
+    "porcentajeAusentes": 23.061,
+    "ambitoGeografico": 1,
+    "ubigeoNivel01": 140000,
+    "ubigeoNivel02": 140700,
+    "ubigeoNivel03": null,
+    "idLocalVotacion": null
+   }
+  ],
+  "message": "Se ejecutó correctamente la operación",
+  "success": true
+ }
+}
