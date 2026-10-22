@@ -1,22 +1,21 @@
-# Entorno Virtual
+# Entorno virtual
 venv/
 env/
 .venv/
 
-# Caché de Python
+# Caché y sistema
 __pycache__/
 *.py[cod]
-*$py.class
 .pytest_cache/
-
-# Archivos de Sistema Operativo
 .DS_Store
 Thumbs.db
 
-# Datos descargados temporales / logs pesados (opcional si deseas subir solo muestras)
+# Datos masivos, estados y logs de ejecución
+data/snapshots/
+data/cuarentena/
+data/estado.json
+data/estado.json.bak
 data/logs/
-*.log
-
-# Archivos de configuración de IDEs
-.vscode/
-.idea/
+logs/
+data/consolidado_votos.csv
+data/rupturas.csv
