@@ -20,11 +20,17 @@ from pathlib import Path
 
 import pandas as pd
 
+from .geo import tabla_nombres
+from .ubigeos import norm6
 from .validators import CODIGO_BLANCO, CODIGO_NULO
 
 
-def cargar_snapshots(directorio: Path) -> pd.DataFrame:
-    """Aplana todos los snapshots en un DataFrame tidy. Vacio si no hay archivos."""
+def cargar_snapshots(directorio: Path, nombres: dict | None = None) -> pd.DataFrame:
+    """Aplana todos los snapshots en un DataFrame tidy. Vacio si no hay archivos.
+
+    `nombres` ({ubigeo: distrito}, ver `geo.tabla_nombres`) rotula cada distrito por su ubigeo y no por el nombre
+    guardado en el snapshot, que puede ser anterior al parche de nombres."""
+    nombres = nombres or {}
     registros = []
     archivos = sorted(Path(directorio).glob("*.json"))
     for ruta in archivos:
@@ -35,7 +41,7 @@ def cargar_snapshots(directorio: Path) -> pd.DataFrame:
             registros.append({
                 "fecha_actualizacion": meta["fecha_actualizacion"],
                 "cargo": meta["cargo"], "id_eleccion": meta["id_eleccion"],
-                "ubigeo": meta["ubigeo"], "distrito": meta["distrito"],
+                "ubigeo": meta["ubigeo"], "distrito": nombres.get(norm6(meta["ubigeo"]), meta["distrito"]),
                 "codigo_agrupacion": codigo,
                 "agrupacion": fila["nombreAgrupacionPolitica"],
                 "votos": fila["totalVotosValidos"],        # en esta API es el conteo de la fila
@@ -189,7 +195,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     data = Path(args.data_dir)
-    df = cargar_snapshots(data / "snapshots")
+    df = cargar_snapshots(data / "snapshots", tabla_nombres(data / "ubigeos"))
     if df.empty:
         print("No hay snapshots en", data / "snapshots", "- ejecuta primero: python -m erm2026.poller --una-vez")
         return 1

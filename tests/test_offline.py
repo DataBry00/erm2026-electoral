@@ -127,8 +127,9 @@ def test_geo_distrito_sin_nombre_y_id_repetido():
     assert b["070916"]["distrito"] == "SIN NOMBRE 070916"
     assert b["070918"]["distrito"] == "CUATRO | CINCO (AMBIGUO)", b["070918"]["distrito"]
     assert a["120101"]["distrito"] == "UNO" and b["070901"]["distrito"] == "TRES", "los normales no cambian"
-    assert len(cap.mensajes) == 3, cap.mensajes  # un aviso por cada caso problematico
-    # los ubigeos problematicos quedan marcados y no se pueden pedir por un nombre inventado
+    avisos = [m for m in cap.mensajes if not m.startswith("Catalogo de ubigeos no encontrado")]
+    assert len(avisos) == 3, cap.mensajes  # un aviso por cada caso problematico
+    assert any(m.startswith("Catalogo de ubigeos no encontrado") for m in cap.mensajes), cap.mensajes
     try:
         geo.filtrar_por_nombre(list(b.values()), ["Paruro"])
         assert False, "debia fallar: ese nombre no existe en la tabla"
@@ -1105,6 +1106,78 @@ def test_poller_contenido_igual_no_guarda_otro_snapshot_aunque_cambie_el_corte()
     r4 = poller.ejecutar_ciclo(c, [D1], ["regional"], estado, snaps, forzar=True)
     assert (r4["guardados"], r4["iguales"]) == (1, 0), r4
     assert len(list(snaps.glob("*.json"))) == 2
+
+
+def test_geo_catalogo_resuelve_sin_nombre_y_id_repetido():
+    # El GeoJSON no trae 070916 y repite 070918 (MANITEA / KUMPIRUSHIATO): el catalogo estatico los resuelve.
+    gj = {"070900": _geojson_sintetico([("070901", "TRES"), ("070918", "MANITEA"), ("070918", "KUMPIRUSHIATO")])}
+    mc = {"070900": ["070901", "070916", "070918"]}
+    c = oc.OnpeClient(transport=_transporte_geo(gj, mc), min_interval=0, log=lambda m: None)
+    d = Path(tempfile.mkdtemp())
+    (d / "v1.json").write_text(json.dumps([
+        {"c_ubigeo": "070916", "c_nombre": "Kumpirushiato"},
+        {"c_ubigeo": "070918", "c_nombre": "MANITEA"},
+        {"c_ubigeo": None, "c_nombre": "ROTO"},          # un elemento invalido no rompe la lectura
+    ]), encoding="utf-8")
+    b = {f["ubigeo"]: f for f in geo.cargar_distritos(c, "070900", d)}
+    assert b["070916"]["distrito"] == "KUMPIRUSHIATO" and b["070916"]["fuente_nombre"] == "catalogo", b["070916"]
+    assert b["070918"]["distrito"] == "MANITEA" and b["070918"]["fuente_nombre"] == "catalogo", b["070918"]
+    assert b["070901"]["distrito"] == "TRES" and b["070901"]["fuente_nombre"] == "geojson", "los normales no cambian"
+
+
+def test_geo_sin_catalogo_conserva_los_rotulos_y_avisa():
+    gj = {"070900": _geojson_sintetico([("070901", "TRES"), ("070918", "CUATRO"), ("070918", "CINCO")])}
+    mc = {"070900": ["070901", "070916", "070918"]}
+    c = oc.OnpeClient(transport=_transporte_geo(gj, mc), min_interval=0, log=lambda m: None)
+    cap = _Captura()
+    logger = logging.getLogger("erm2026.geo")
+    logger.addHandler(cap)
+    try:
+        b = {f["ubigeo"]: f for f in geo.cargar_distritos(c, "070900", Path(tempfile.mkdtemp()))}
+    finally:
+        logger.removeHandler(cap)
+    assert b["070916"]["distrito"] == "SIN NOMBRE 070916" and b["070916"]["fuente_nombre"] == "geojson", b["070916"]
+    assert b["070918"]["distrito"] == "CUATRO | CINCO (AMBIGUO)", b["070918"]["distrito"]
+    avisos = [m for m in cap.mensajes if m.startswith("Catalogo de ubigeos no encontrado")]
+    assert len(avisos) == 1, cap.mensajes  # se avisa una vez por provincia, no una por distrito
+
+
+def test_geo_catalogo_solo_elige_entre_los_candidatos_del_geojson():
+    gj = {"070900": _geojson_sintetico([("070918", "CUATRO"), ("070918", "CINCO")])}
+    mc = {"070900": ["070918"]}
+    c = oc.OnpeClient(transport=_transporte_geo(gj, mc), min_interval=0, log=lambda m: None)
+    # un nombre del catalogo que no esta entre los del GeoJSON no se acepta: sigue AMBIGUO
+    ajeno = Path(tempfile.mkdtemp())
+    (ajeno / "v1.json").write_text(json.dumps([{"c_ubigeo": "070918", "c_nombre": "OTRO NOMBRE"}]), encoding="utf-8")
+    b = {f["ubigeo"]: f for f in geo.cargar_distritos(c, "070900", ajeno)}
+    assert b["070918"]["distrito"] == "CUATRO | CINCO (AMBIGUO)", b["070918"]
+    assert b["070918"]["fuente_nombre"] == "geojson", b["070918"]
+    # si coincide (sin tildes ni mayusculas) se elige el nombre tal como viene en el GeoJSON
+    propio = Path(tempfile.mkdtemp())
+    (propio / "v1.json").write_text(json.dumps([{"c_ubigeo": "070918", "c_nombre": "cínco"}]), encoding="utf-8")
+    b = {f["ubigeo"]: f for f in geo.cargar_distritos(c, "070900", propio)}
+    assert b["070918"]["distrito"] == "CINCO" and b["070918"]["fuente_nombre"] == "catalogo", b["070918"]
+
+
+def test_geo_tabla_nombres_lee_solo_las_caches_de_distritos():
+    d = Path(tempfile.mkdtemp())
+    (d / "distritos_070900.json").write_text(json.dumps([
+        {"ubigeo": "070916", "distrito": "KUMPIRUSHIATO"}, {"ubigeo": 70918, "distrito": "MANITEA"}]), encoding="utf-8")
+    (d / "distritos_120100.json").write_text("{roto", encoding="utf-8")          # cache ilegible: se salta con aviso
+    (d / "v1.json").write_text(json.dumps([{"c_ubigeo": "999999", "c_nombre": "NO"}]), encoding="utf-8")  # no es cache
+    cap = _Captura()
+    logger = logging.getLogger("erm2026.geo")
+    logger.addHandler(cap)
+    try:
+        t = geo.tabla_nombres(d)
+    finally:
+        logger.removeHandler(cap)
+    assert t == {"070916": "KUMPIRUSHIATO", "070918": "MANITEA"}, t
+    assert len(cap.mensajes) == 1 and "distritos_120100.json" in cap.mensajes[0], cap.mensajes
+    # el mismo ubigeo con nombres distintos en dos caches queda fuera: no se adivina
+    (d / "distritos_120100.json").unlink()
+    (d / "distritos_999999.json").write_text(json.dumps([{"ubigeo": "070916", "distrito": "OTRO"}]), encoding="utf-8")
+    assert geo.tabla_nombres(d) == {"070918": "MANITEA"}
 
 
 if __name__ == "__main__":

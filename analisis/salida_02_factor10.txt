@@ -1,0 +1,80 @@
+Cargos: ['provincial', 'regional', 'distrital'] | factor 1.0 | cortes entre 10-15 04:06 y 10-22 04:40 UTC (resultados parciales)
+
+== Resumen por cargo ==
+            unidades  margen_pp_mediana  margen_pp_minimo  con_actas_en_jee  orden_no_garantizado  sin_votos_contabilizados
+cargo                                                                                                                      
+distrital        450              8.115              0.10                50                    15                         2
+provincial        48              4.700              0.03                16                     4                         0
+regional           4              3.440              0.27                 4                     1                         0
+
+== Menor margen - distrital (primer y segundo lugar al ultimo corte) ==
+    cargo                             unidad               primer_lugar  pct_1              segundo_lugar  pct_2  margen_votos  margen_pp
+distrital LA LIBERTAD / PATAZ / ONGON (1206~               PODEMOS PERÚ  42.72 PARTIDO POLÍTICO PERÚ PRI~  42.62             1       0.10
+distrital LIMA / LIMA / VILLA MARIA DEL TRI~    RENOVACIÓN POPULAR PERÚ  22.79 PARTIDO DEMOCRÁTICO SOMOS~  22.61           427       0.18
+distrital LIMA / HUAROCHIRI / SURCO (140629)           APP - LA CHOLITA  33.47          AHORA NACIÓN - AN  33.22             3       0.25
+distrital CUSCO / LA CONVENCION / SIN NOMBR~         JUNTOS POR EL PERÚ  34.31          AHORA NACIÓN - AN  33.98            11       0.33
+distrital   LIMA / HUAURA / HUALMAY (140506)          AHORA NACIÓN - AN  20.22      PARTIDO POLÍTICO PRIN  19.86            54       0.36
+distrital CUSCO / QUISPICANCHI / CUSIPATA (~ PARTIDO POLÍTICO PERÚ PRI~  32.70      PARTIDO POLÍTICO PRIN  32.25            13       0.44
+distrital   LIMA / HUARAL / LAMPIAN (140807)             FUERZA POPULAR  29.15          AHORA NACIÓN - AN  28.70             2       0.45
+distrital LIMA / LIMA / SAN JUAN DE MIRAFLO~ PARTIDO FRENTE DE LA ESPE~  20.72   ALIANZA PARA EL PROGRESO  20.25          1038       0.47
+distrital CUSCO / URUBAMBA / MACHUPICCHU (0~   ALIANZA PARA EL PROGRESO  30.98 PARTIDO POLÍTICO PERÚ PRI~  30.50            26       0.48
+distrital CUSCO / QUISPICANCHI / CAMANTI (0~   ALIANZA PARA EL PROGRESO  21.94 PARTIDO FRENTE DE LA ESPE~  21.44             8       0.50
+
+== Menor margen - provincial (primer y segundo lugar al ultimo corte) ==
+     cargo                   unidad               primer_lugar  pct_1              segundo_lugar  pct_2  margen_votos  margen_pp
+provincial             LIMA / CANTA          AHORA NACIÓN - AN  22.76 ALIANZA RENOVACIÓN POPULA~  22.72             3       0.03
+provincial LA LIBERTAD / GRAN CHIMU AVANZA PAÍS - PARTIDO DE ~  32.95               PODEMOS PERÚ  32.88             8       0.07
+provincial          LIMA / BARRANCA PARTIDO POLÍTICO PERÚ PRI~  22.68           APP - LA CHOLITA  22.59            78       0.10
+provincial   CAJAMARCA / SAN MIGUEL PARTIDO POLÍTICO PERÚ PRI~  32.30 MOVIMIENTO POLITICO REGIO~  32.02            79       0.28
+provincial   CAJAMARCA / SANTA CRUZ MOVIMIENTO POLITICO REGIO~  26.17   ALIANZA PARA EL PROGRESO  25.73           105       0.44
+provincial            CUSCO / CALCA      PARTIDO POLÍTICO PRIN  29.09         JUNTOS POR EL PERÚ  28.56           205       0.52
+provincial            LIMA / CAÑETE PARTIDO DEMOCRÁTICO SOMOS~  17.85 ALIANZA RENOVACIÓN POPULA~  17.20           915       0.65
+provincial            LIMA / YAUYOS           APP - LA CHOLITA  28.62 PARTIDO DEMOCRÁTICO SOMOS~  27.73           154       0.88
+provincial              LIMA / LIMA    RENOVACIÓN POPULAR PERÚ  27.76 AVANZA PAÍS - PARTIDO DE ~  26.78         53216       0.98
+provincial    CAJAMARCA / CAJABAMBA PARTIDO DEMOCRÁTICO SOMOS~  31.49 PARTIDO POLÍTICO PERÚ PRI~  30.39           373       1.10
+
+== Menor margen - regional (primer y segundo lugar al ultimo corte) ==
+   cargo      unidad               primer_lugar  pct_1              segundo_lugar  pct_2  margen_votos  margen_pp
+regional        LIMA PARTIDO DEMOCRÁTICO SOMOS~  16.32 ALIANZA RENOVACIÓN POPULA~  16.05          1544       0.27
+regional LA LIBERTAD PARTIDO DEMOCRÁTICO SOMOS~  24.84               PODEMOS PERÚ  24.50          3070       0.34
+regional   CAJAMARCA PARTIDO DEMOCRÁTICO SOMOS~  29.71   ALIANZA PARA EL PROGRESO  23.16         48828       6.54
+regional       CUSCO ALIANZA ELECTORAL VENCERE~  33.24          AHORA NACIÓN - AN  19.08         90776      14.16
+
+== Orden NO garantizado bajo el supuesto extremo (20 unidades; supuesto, no prediccion) ==
+     cargo                                   unidad  margen_votos  margen_pp  actas_en_jee  votos_por_acta  potencial_jee  ventaja_necesaria_pp
+provincial                 LA LIBERTAD / GRAN CHIMU             8       0.07            13           162.3         2109.5                   0.4
+ distrital LIMA / LIMA / VILLA MARIA DEL TRIUNFO (~           427       0.18           105           213.1        22374.1                   1.9
+ distrital            LIMA / OYON / CAUJUL (141003)             6       1.72             1           174.5          174.5                   3.4
+ distrital LIMA / LIMA / SAN JUAN DE MIRAFLORES (1~          1038       0.47            82           211.8        17369.1                   6.0
+ distrital       CUSCO / ESPINAR / OCORURO (070804)            23       2.29             1           201.0          201.0                  11.4
+ distrital    LA LIBERTAD / PATAZ / PARCOY (120608)            37       0.66             2           144.5          289.0                  12.8
+ distrital LA LIBERTAD / PATAZ / HUANCASPATA (1206~            20       0.86             1           144.9          144.9                  13.8
+ distrital      LIMA / HUAROCHIRI / CHICLA (140607)           112      18.67             3           200.0          600.0                  18.7
+ distrital          LIMA / LIMA / PUCUSANA (140118)            50       0.53             1           218.6          218.6                  22.9
+ distrital LA LIBERTAD / SANCHEZ CARRION / CURGOS ~            58       1.18             1           205.2          205.2                  28.3
+provincial                              LIMA / LIMA         53216       0.98           789           213.2       168219.3                  31.6
+ distrital LA LIBERTAD / OTUZCO / SINSICAP (120410)           566      17.34             8           181.3         1450.7                  39.0
+provincial                          LIMA / BARRANCA            78       0.10             1           194.4          194.4                  40.1
+ distrital   LIMA / BARRANCA / SUPE PUERTO (140905)            83       1.26             1           194.3          194.3                  42.7
+  regional                              LA LIBERTAD          3070       0.34            36           172.2         6199.7                  49.5
+provincial                     LA LIBERTAD / OTUZCO           788       1.70             8           185.0         1480.3                  53.2
+ distrital             LIMA / LIMA / COMAS (140106)         11536       3.96            95           207.4        19699.2                  58.6
+ distrital       CAJAMARCA / CHOTA / LAJAS (060609)           114       1.62             1           185.7          185.7                  61.4
+ distrital             LIMA / LIMA / LINCE (140111)          2423       4.30            13           203.5         2645.4                  91.6
+ distrital LA LIBERTAD / TRUJILLO / POROTO (120109)           189       7.54             1           192.8          192.8                  98.0
+
+== Estabilidad del primer lugar entre cortes (resultado reconstruido en cada corte) ==
+            unidades  con_cambio_de_primer_lugar  cortes_promedio
+cargo                                                            
+distrital        450                           1              3.0
+provincial        48                           1              4.9
+regional           4                           0              8.2
+
+Unidades en las que el primer lugar cambio entre cortes:
+     cargo                             unidad       desde       hasta       primer_lugar_inicial primer_lugar_final  cambios_de_primer_lugar  margen_votos_inicial  margen_votos_final
+ distrital LA LIBERTAD / OTUZCO / LA CUESTA ~ 10-19 16:26 10-21 23:36               PODEMOS PERÚ     ACCIÓN POPULAR                        1                    21                   4
+provincial                       LIMA / CANTA 10-15 05:20 10-18 06:06 ALIANZA RENOVACIÓN POPULA~  AHORA NACIÓN - AN                        1                     9                   3
+Grafico: analisis/salidas/03_histograma_margenes.png
+Grafico: analisis/salidas/03_margen_vs_potencial_jee_factor1.0.png
+
+Archivos en analisis/salidas

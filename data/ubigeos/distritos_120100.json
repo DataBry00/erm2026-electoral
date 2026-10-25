@@ -5,7 +5,8 @@
   "provincia": "TRUJILLO",
   "departamento": "LA LIBERTAD",
   "n1": "120000",
-  "n2": "120100"
+  "n2": "120100",
+  "fuente_nombre": "geojson"
  },
  {
   "ubigeo": "120102",
@@ -13,7 +14,8 @@
   "provincia": "TRUJILLO",
   "departamento": "LA LIBERTAD",
   "n1": "120000",
-  "n2": "120100"
+  "n2": "120100",
+  "fuente_nombre": "geojson"
  },
  {
   "ubigeo": "120103",
@@ -21,7 +23,8 @@
   "provincia": "TRUJILLO",
   "departamento": "LA LIBERTAD",
   "n1": "120000",
-  "n2": "120100"
+  "n2": "120100",
+  "fuente_nombre": "geojson"
  },
  {
   "ubigeo": "120104",
@@ -29,7 +32,8 @@
   "provincia": "TRUJILLO",
   "departamento": "LA LIBERTAD",
   "n1": "120000",
-  "n2": "120100"
+  "n2": "120100",
+  "fuente_nombre": "geojson"
  },
  {
   "ubigeo": "120105",
@@ -37,7 +41,8 @@
   "provincia": "TRUJILLO",
   "departamento": "LA LIBERTAD",
   "n1": "120000",
-  "n2": "120100"
+  "n2": "120100",
+  "fuente_nombre": "geojson"
  },
  {
   "ubigeo": "120106",
@@ -45,7 +50,8 @@
   "provincia": "TRUJILLO",
   "departamento": "LA LIBERTAD",
   "n1": "120000",
-  "n2": "120100"
+  "n2": "120100",
+  "fuente_nombre": "geojson"
  },
  {
   "ubigeo": "120107",
@@ -53,7 +59,8 @@
   "provincia": "TRUJILLO",
   "departamento": "LA LIBERTAD",
   "n1": "120000",
-  "n2": "120100"
+  "n2": "120100",
+  "fuente_nombre": "geojson"
  },
  {
   "ubigeo": "120109",
@@ -61,7 +68,8 @@
   "provincia": "TRUJILLO",
   "departamento": "LA LIBERTAD",
   "n1": "120000",
-  "n2": "120100"
+  "n2": "120100",
+  "fuente_nombre": "geojson"
  },
  {
   "ubigeo": "120110",
@@ -69,7 +77,8 @@
   "provincia": "TRUJILLO",
   "departamento": "LA LIBERTAD",
   "n1": "120000",
-  "n2": "120100"
+  "n2": "120100",
+  "fuente_nombre": "geojson"
  },
  {
   "ubigeo": "120111",
@@ -77,7 +86,8 @@
   "provincia": "TRUJILLO",
   "departamento": "LA LIBERTAD",
   "n1": "120000",
-  "n2": "120100"
+  "n2": "120100",
+  "fuente_nombre": "geojson"
  },
  {
   "ubigeo": "120112",
@@ -85,14 +95,16 @@
   "provincia": "TRUJILLO",
   "departamento": "LA LIBERTAD",
   "n1": "120000",
-  "n2": "120100"
+  "n2": "120100",
+  "fuente_nombre": "geojson"
  },
  {
   "ubigeo": "120113",
-  "distrito": "SIN NOMBRE 120113",
+  "distrito": "ALTO TRUJILLO",
   "provincia": "TRUJILLO",
   "departamento": "LA LIBERTAD",
   "n1": "120000",
-  "n2": "120100"
+  "n2": "120100",
+  "fuente_nombre": "catalogo"
  }
 ]

@@ -1,0 +1,79 @@
+diff --git a/erm2026/geo.py b/erm2026/geo.py
+index eef78e4..750b87f 100644
+--- a/erm2026/geo.py
++++ b/erm2026/geo.py
+@@ -57,6 +57,10 @@ def cargar_distritos(client: OnpeClient, provincia: str = "140100",
+             log.warning("Provincia %s: el ID %s aparece con varios nombres en el GeoJSON: %s", provincia, ub, nombres)
+         else:
+             nombre = nombres[0]
++
++        # >> Aplicacion eficiente bajo demanda
++        nombre = _resolver_nombre_con_catalogo_si_necesario(ub, nombre, cache_dir)
++        
+         ref = props[0] if props else base
+         filas.append({"ubigeo": ub, "distrito": nombre, "provincia": ref["PROVINCIA"],
+                       "departamento": ref["DEPARTAMEN"], "n1": n1, "n2": n2})
+@@ -124,3 +128,31 @@ def filtrar_por_nombre(filas: Iterable[dict], nombres: Optional[Iterable[str]])
+         raise OnpeError(f"Distritos no encontrados en la provincia: {faltan}. "
+                         f"Disponibles: {sorted(indice)}")
+     return elegidos
++
++
++# parche para distritos SIN NOMBRE
++def _resolver_nombre_con_catalogo_si_necesario(ubigeo: str, nombre_actual: str, cache_dir: Path) -> str:
++    """Consulta el catálogo maestro de ONPE solo si el nombre actual es defectuoso (SIN NOMBRE o AMBIGUO).
++    Evita lecturas innecesarias y optimiza los recursos computacionales."""
++    
++    # Fast-path: si el nombre es correcto, se retorna inmediatamente sin gastar recursos
++    if "SIN NOMBRE" not in nombre_actual and "AMBIGUO" not in nombre_actual:
++        return nombre_actual
++
++    # Ubicación estándar del catálogo maestro estático
++    ruta_catalogo = Path(cache_dir).parent / "ubigeos" / "v1.json"
++    if not ruta_catalogo.exists():
++        return nombre_actual
++
++    try:
++        data_catalogo = json.loads(ruta_catalogo.read_text(encoding="utf-8"))
++        for item in data_catalogo:
++            if norm6(item.get("c_ubigeo")) == norm6(ubigeo):
++                nombre_oficial = item.get("c_nombre")
++                if nombre_oficial:
++                    log.info("Rescate por catálogo bajo demanda: Ubigeo %s -> %s", ubigeo, nombre_oficial)
++                    return nombre_oficial.strip().upper()
++    except Exception as e:
++        log.warning("No se pudo leer el catálogo maestro de respaldo: %s", e)
++
++    return nombre_actual
+\ No newline at end of file
+diff --git a/tests/test_offline.py b/tests/test_offline.py
+index 4943ddd..031b53f 100644
+--- a/tests/test_offline.py
++++ b/tests/test_offline.py
+@@ -1106,6 +1106,26 @@ def test_poller_contenido_igual_no_guarda_otro_snapshot_aunque_cambie_el_corte()
+     assert (r4["guardados"], r4["iguales"]) == (1, 0), r4
+     assert len(list(snaps.glob("*.json"))) == 2
+ 
++def test_resolver_nombre_con_catalogo_lazy():
++    # Crear un mock de catálogo v1.json en la ruta esperada
++    d = Path(tempfile.mkdtemp()) # Usar u ndirectorio temporal compatible con el patron del resto de pruebas offline
++    ubigeos_dir = d / "ubigeos"
++    ubigeos_dir.mkdir(parents=True, exist_ok=True)
++    catalogo_path = ubigeos_dir / "v1.json"
++
++    datos_mock = [
++        {"c_ubigeo": "070916", "c_nombre": "KUMPIRUSHIATO"},
++        {"c_ubigeo": "070918", "c_nombre": "MANITEA"}
++    ]
++
++    catalogo_path.write_text(json.dumps(datos_mock), encoding="utf-8")
++    # Probar que si el nombre es correcto, no hace nada (fast-path)
++    resultado_normal = geo._resolver_nombre_con_catalogo_si_necesario("070916", "SAN MIGUEL", ubigeos_dir)
++    assert resultado_normal == "SAN MIGUEL"
++    # Probar que si hay anomalía, rescata el nombre del catálogo maestro mock
++    resultado_rescate = geo._resolver_nombre_con_catalogo_si_necesario("070916", "SIN NOMBRE 070916", ubigeos_dir)
++    assert resultado_rescate == "KUMPIRUSHIATO"
++
+ 
+ if __name__ == "__main__":
+     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]

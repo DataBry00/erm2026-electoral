@@ -20,6 +20,10 @@ Que calcula:
      potencial, el orden entre el primero y el segundo no podria invertirse ni aunque todos esos votos fueran al
      segundo lugar y ninguno al primero. Si es menor, el orden NO esta garantizado bajo ese supuesto extremo, lo
      que NO significa que vaya a cambiar. No considera terceros lugares ni actas anuladas.
+     `ventaja_necesaria_pp` mide cuan extremo es ese supuesto: son los puntos porcentuales por los que el segundo
+     lugar tendria que SUPERAR al primero dentro de los votos de las actas en JEE para invertir el orden (se compara
+     con `margen_pp`, la ventaja actual del primero sobre el total). Las actas en JEE no son una muestra al azar,
+     por eso esto no estima ningun resultado.
 
 Son resultados PARCIALES: toda cifra lleva el corte al que corresponde. "Primer lugar" es el que va primero
 en votos validos de agrupaciones a ese corte, no un resultado oficial.
@@ -28,20 +32,27 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # para importar erm2026 desde analisis/
+from erm2026.geo import tabla_nombres
+from erm2026.ubigeos import norm6
 
 CODIGOS_ESPECIALES = {"80", "81"}
 
 
 def cargar(data_dir: Path):
     votos, tots = [], []
+    nombres_distrito = tabla_nombres(Path(data_dir) / "ubigeos")   # rotula por ubigeo, no por el nombre del snapshot
     for ruta in sorted((Path(data_dir) / "snapshots").glob("*.json")):
         s = json.loads(ruta.read_text(encoding="utf-8"))
         m, t = s["meta"], s["totales"]
-        base = {"cargo": m["cargo"], "ubigeo": m["ubigeo"], "distrito": m["distrito"], "provincia": m["provincia"],
+        base = {"cargo": m["cargo"], "ubigeo": m["ubigeo"], "distrito": nombres_distrito.get(norm6(m["ubigeo"]), m["distrito"]), "provincia": m["provincia"],
                 "departamento": m["departamento"], "corte": pd.Timestamp(m["fecha_actualizacion"])}
         tots.append({**base, "actas": t["totalActas"], "contab": t["contabilizadas"], "jee": t["enviadasJee"]})
         for f in s["participantes"]:
@@ -108,6 +119,8 @@ def margenes_actuales(votos: pd.DataFrame, tots: pd.DataFrame, factor: float) ->
             "votos_por_acta": round(prom, 1) if contab else np.nan,
             "potencial_jee": round(potencial, 1) if not np.isnan(potencial) else np.nan,
             "margen_sobre_potencial": round(margen / potencial, 2) if potencial and not np.isnan(potencial) else np.nan,
+            "ventaja_necesaria_pp": (round(margen / potencial * 100, 1)
+                                     if potencial and not np.isnan(potencial) and margen <= potencial else np.nan),
             "estabilidad": est, "corte_mas_viejo": t["corte"].min(), "corte_mas_nuevo": t["corte"].max()})
     return pd.DataFrame(filas)
 
@@ -147,44 +160,80 @@ def fmt_fechas(df: pd.DataFrame, columnas) -> pd.DataFrame:
     return out
 
 
-def graficar(mg: pd.DataFrame, salida: Path) -> list:
+def etiqueta(unidad: str) -> str:
+    """Nombre corto para rotular un grafico: distrito (provincia), provincia (departamento) o departamento."""
+    partes = [re.sub(r"\s*\(\d{6}\)$", "", p) for p in str(unidad).split(" / ")]
+    if len(partes) == 3:
+        return f"{partes[2]} ({partes[1]})"
+    if len(partes) == 2:
+        return f"{partes[1]} ({partes[0]})"
+    return partes[0]
+
+
+def graficar(mg: pd.DataFrame, salida: Path, factor: float, corte: str) -> list:
     try:
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
+        from matplotlib.ticker import MaxNLocator
     except Exception:
         print("(matplotlib no esta disponible: se omiten los graficos)")
         return []
     hechos = []
     cargos = sorted(mg["cargo"].unique())
-    fig, axes = plt.subplots(1, len(cargos), figsize=(4.5 * len(cargos), 3.6), squeeze=False)
+    fig, axes = plt.subplots(1, len(cargos), figsize=(4.9 * len(cargos), 4.4), squeeze=False)
     for ax, cargo in zip(axes[0], cargos):
-        x = mg[(mg["cargo"] == cargo)]["margen_pp"].dropna()
-        ax.hist(x, bins=20)
-        ax.set_title(f"{cargo} (n={len(x)})")
-        ax.set_xlabel("margen 1.o - 2.o (puntos porcentuales)")
-    axes[0][0].set_ylabel("unidades")
-    fig.suptitle("Margen entre el primer y el segundo lugar (resultados parciales)")
+        g = mg[mg["cargo"] == cargo].dropna(subset=["margen_pp"])
+        if len(g) <= 8:                                   # con tan pocas unidades un histograma no dice nada
+            g = g.sort_values("margen_pp", ascending=True)       # barh dibuja de abajo hacia arriba
+            ax.barh([etiqueta(u) for u in g["unidad"]], g["margen_pp"])
+            for y, v in enumerate(g["margen_pp"]):
+                ax.text(v, y, f" {v:.2f}", va="center", fontsize=8)
+            ax.set_xlim(0, g["margen_pp"].max() * 1.15)
+        else:
+            ax.hist(g["margen_pp"], bins=20)
+            med = g["margen_pp"].median()
+            ax.axvline(med, color="k", ls="--", lw=1)
+            ax.text(med, ax.get_ylim()[1] * 0.97, f" mediana {med:.1f}", fontsize=8, va="top")
+            ax.yaxis.set_major_locator(MaxNLocator(integer=True))
+            ax.set_ylabel("unidades")
+        ax.set_title(f"{cargo} (n={len(g)})")
+        ax.set_xlabel("margen 1.\u00ba \u2212 2.\u00ba (puntos porcentuales)")
+    fig.suptitle(f"Margen entre el primer y el segundo lugar\nResultados parciales al corte {corte}", fontsize=11)
     plt.tight_layout()
     ruta = salida / "03_histograma_margenes.png"
     plt.savefig(ruta, dpi=130)
     plt.close()
     hechos.append(ruta)
-    d = mg[(mg["actas_en_jee"] > 0) & (mg["potencial_jee"] > 0) & (mg["margen_votos"] > 0)]
+
+    d = mg[(mg["actas_en_jee"] > 0) & (mg["potencial_jee"] > 0) & (mg["margen_votos"] > 0)].copy()
     if not d.empty:
-        fig, ax = plt.subplots(figsize=(6.5, 5.2))
+        fig, ax = plt.subplots(figsize=(7.2, 6.4))
         for cargo, g in d.groupby("cargo"):
-            ax.scatter(g["potencial_jee"], g["margen_votos"], s=14, alpha=0.7, label=cargo)
-        lim = [min(d["potencial_jee"].min(), d["margen_votos"].min()), max(d["potencial_jee"].max(), d["margen_votos"].max())]
-        ax.plot(lim, lim, "k--", lw=1, label="margen = potencial")
+            ax.scatter(g["potencial_jee"], g["margen_votos"], s=16, alpha=0.75, label=cargo)
+        lo = min(d["potencial_jee"].min(), d["margen_votos"].min()) * 0.6
+        hi = max(d["potencial_jee"].max(), d["margen_votos"].max()) * 1.8
+        ax.plot([lo, hi], [lo, hi], "k--", lw=1, label="margen = potencial")
+        ax.fill_between([lo, hi], [lo, hi], lo, color="red", alpha=0.06)
         ax.set_xscale("log")
         ax.set_yscale("log")
+        ax.set_xlim(lo, hi)
+        ax.set_ylim(lo, hi)
+        debajo = d[d["margen_votos"] <= d["potencial_jee"]]
+        marcar = pd.concat([debajo.nsmallest(6, "ventaja_necesaria_pp"), d.nlargest(1, "potencial_jee")]).drop_duplicates()
+        for _, r in marcar.iterrows():
+            ax.annotate(etiqueta(r["unidad"]), (r["potencial_jee"], r["margen_votos"]), xytext=(5, -9),
+                        textcoords="offset points", fontsize=7)
+        ax.text(0.98, 0.03, f"{len(debajo)} de {len(d)} unidades con actas en JEE\nquedan bajo la linea",
+                transform=ax.transAxes, ha="right", fontsize=8.5)
         ax.set_xlabel("votos potenciales de las actas en JEE (estimacion, supuesto extremo)")
-        ax.set_ylabel("margen entre 1.o y 2.o (votos)")
-        ax.set_title("Puntos bajo la linea: el orden no esta garantizado\nbajo el supuesto extremo (no significa que cambie)", fontsize=9)
-        ax.legend(fontsize=8)
+        ax.set_ylabel("margen entre 1.\u00ba y 2.\u00ba (votos)")
+        ax.set_title(f"Margen frente a los votos potenciales de las actas en JEE (factor {factor})\n"
+                     f"Resultados parciales al corte {corte}. Bajo la linea: el orden no esta garantizado\n"
+                     "bajo el supuesto extremo (no significa que cambie)", fontsize=9)
+        ax.legend(fontsize=8, loc="upper left")
         plt.tight_layout()
-        ruta = salida / "03_margen_vs_potencial_jee.png"
+        ruta = salida / f"03_margen_vs_potencial_jee_factor{factor}.png"
         plt.savefig(ruta, dpi=130)
         plt.close()
         hechos.append(ruta)
@@ -212,7 +261,7 @@ def main(argv=None) -> int:
     nombres = votos.sort_values("corte").groupby(["cargo", "codigo"])["agrupacion"].last()
 
     mg = margenes_actuales(votos, tots, args.factor)
-    mg.to_csv(salida / "03_margenes_actuales.csv", index=False, encoding="utf-8")
+    mg.to_csv(salida / f"03_margenes_actuales_factor{args.factor}.csv", index=False, encoding="utf-8")
     print(f"Cargos: {args.cargos} | factor {args.factor} | cortes entre {tots['corte'].min():%m-%d %H:%M} "
           f"y {tots['corte'].max():%m-%d %H:%M} UTC (resultados parciales)")
 
@@ -235,7 +284,7 @@ def main(argv=None) -> int:
     if ng.empty:
         print("(ninguna)")
     else:
-        t = ng.head(args.top * 2)[["cargo", "unidad", "margen_votos", "actas_en_jee", "votos_por_acta", "potencial_jee", "margen_sobre_potencial"]].copy()
+        t = ng.head(args.top * 2)[["cargo", "unidad", "margen_votos", "margen_pp", "actas_en_jee", "votos_por_acta", "potencial_jee", "ventaja_necesaria_pp"]].copy()
         t["unidad"] = t["unidad"].map(lambda x: corto(x, 40))
         print(t.to_string(index=False))
 
@@ -256,7 +305,8 @@ def main(argv=None) -> int:
             print(t.to_string(index=False))
 
     if not args.sin_graficos:
-        for ruta in graficar(mg[mg["votos_validos"] > 0], salida):
+        for ruta in graficar(mg[mg["votos_validos"] > 0], salida, args.factor,
+                             f"{tots['corte'].max():%Y-%m-%d %H:%M} UTC"):
             print("Grafico:", ruta)
     print("\nArchivos en", salida)
     return 0

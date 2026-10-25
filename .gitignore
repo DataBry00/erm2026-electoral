@@ -19,3 +19,9 @@ data/logs/
 logs/
 data/consolidado_votos.csv
 data/rupturas.csv
+# Datos de otras corridas y copias de respaldo
+data_ica/
+data/ubigeos_bak/
+*.bak
+*.ok
+*.har

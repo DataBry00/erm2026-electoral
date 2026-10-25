@@ -41,27 +41,27 @@ regional   CAJAMARCA PARTIDO DEMOCRÁTICO SOMOS~  29.71   ALIANZA PARA EL PROGRE
 regional       CUSCO ALIANZA ELECTORAL VENCERE~  33.24          AHORA NACIÓN - AN  19.08         90776      14.16
 
 == Orden NO garantizado bajo el supuesto extremo (28 unidades; supuesto, no prediccion) ==
-     cargo                                   unidad  margen_votos  actas_en_jee  votos_por_acta  potencial_jee  margen_sobre_potencial
-provincial                 LA LIBERTAD / GRAN CHIMU             8            13           162.3         3164.3                    0.00
- distrital LIMA / LIMA / VILLA MARIA DEL TRIUNFO (~           427           105           213.1        33561.2                    0.01
- distrital            LIMA / OYON / CAUJUL (141003)             6             1           174.5          261.8                    0.02
- distrital LIMA / LIMA / SAN JUAN DE MIRAFLORES (1~          1038            82           211.8        26053.6                    0.04
- distrital       CUSCO / ESPINAR / OCORURO (070804)            23             1           201.0          301.5                    0.08
- distrital LA LIBERTAD / PATAZ / HUANCASPATA (1206~            20             1           144.9          217.3                    0.09
- distrital    LA LIBERTAD / PATAZ / PARCOY (120608)            37             2           144.5          433.5                    0.09
- distrital      LIMA / HUAROCHIRI / CHICLA (140607)           112             3           200.0          900.0                    0.12
- distrital          LIMA / LIMA / PUCUSANA (140118)            50             1           218.6          327.9                    0.15
- distrital LA LIBERTAD / SANCHEZ CARRION / CURGOS ~            58             1           205.2          307.8                    0.19
-provincial                              LIMA / LIMA         53216           789           213.2       252329.0                    0.21
- distrital LA LIBERTAD / OTUZCO / SINSICAP (120410)           566             8           181.3         2176.0                    0.26
-provincial                          LIMA / BARRANCA            78             1           194.4          291.6                    0.27
- distrital   LIMA / BARRANCA / SUPE PUERTO (140905)            83             1           194.3          291.4                    0.28
-  regional                              LA LIBERTAD          3070            36           172.2         9299.5                    0.33
-provincial                     LA LIBERTAD / OTUZCO           788             8           185.0         2220.4                    0.35
- distrital             LIMA / LIMA / COMAS (140106)         11536            95           207.4        29548.9                    0.39
- distrital       CAJAMARCA / CHOTA / LAJAS (060609)           114             1           185.7          278.6                    0.41
- distrital             LIMA / LIMA / LINCE (140111)          2423            13           203.5         3968.1                    0.61
- distrital LA LIBERTAD / TRUJILLO / POROTO (120109)           189             1           192.8          289.2                    0.65
+     cargo                                   unidad  margen_votos  margen_pp  actas_en_jee  votos_por_acta  potencial_jee  ventaja_necesaria_pp
+provincial                 LA LIBERTAD / GRAN CHIMU             8       0.07            13           162.3         3164.3                   0.3
+ distrital LIMA / LIMA / VILLA MARIA DEL TRIUNFO (~           427       0.18           105           213.1        33561.2                   1.3
+ distrital            LIMA / OYON / CAUJUL (141003)             6       1.72             1           174.5          261.8                   2.3
+ distrital LIMA / LIMA / SAN JUAN DE MIRAFLORES (1~          1038       0.47            82           211.8        26053.6                   4.0
+ distrital       CUSCO / ESPINAR / OCORURO (070804)            23       2.29             1           201.0          301.5                   7.6
+ distrital LA LIBERTAD / PATAZ / HUANCASPATA (1206~            20       0.86             1           144.9          217.3                   9.2
+ distrital    LA LIBERTAD / PATAZ / PARCOY (120608)            37       0.66             2           144.5          433.5                   8.5
+ distrital      LIMA / HUAROCHIRI / CHICLA (140607)           112      18.67             3           200.0          900.0                  12.4
+ distrital          LIMA / LIMA / PUCUSANA (140118)            50       0.53             1           218.6          327.9                  15.2
+ distrital LA LIBERTAD / SANCHEZ CARRION / CURGOS ~            58       1.18             1           205.2          307.8                  18.8
+provincial                              LIMA / LIMA         53216       0.98           789           213.2       252329.0                  21.1
+ distrital LA LIBERTAD / OTUZCO / SINSICAP (120410)           566      17.34             8           181.3         2176.0                  26.0
+provincial                          LIMA / BARRANCA            78       0.10             1           194.4          291.6                  26.8
+ distrital   LIMA / BARRANCA / SUPE PUERTO (140905)            83       1.26             1           194.3          291.4                  28.5
+  regional                              LA LIBERTAD          3070       0.34            36           172.2         9299.5                  33.0
+provincial                     LA LIBERTAD / OTUZCO           788       1.70             8           185.0         2220.4                  35.5
+ distrital             LIMA / LIMA / COMAS (140106)         11536       3.96            95           207.4        29548.9                  39.0
+ distrital       CAJAMARCA / CHOTA / LAJAS (060609)           114       1.62             1           185.7          278.6                  40.9
+ distrital             LIMA / LIMA / LINCE (140111)          2423       4.30            13           203.5         3968.1                  61.1
+ distrital LA LIBERTAD / TRUJILLO / POROTO (120109)           189       7.54             1           192.8          289.2                  65.4
 
 == Estabilidad del primer lugar entre cortes (resultado reconstruido en cada corte) ==
             unidades  con_cambio_de_primer_lugar  cortes_promedio
@@ -75,6 +75,6 @@ Unidades en las que el primer lugar cambio entre cortes:
  distrital LA LIBERTAD / OTUZCO / LA CUESTA ~ 10-19 16:26 10-21 23:36               PODEMOS PERÚ     ACCIÓN POPULAR                        1                    21                   4
 provincial                       LIMA / CANTA 10-15 05:20 10-18 06:06 ALIANZA RENOVACIÓN POPULA~  AHORA NACIÓN - AN                        1                     9                   3
 Grafico: analisis/salidas/03_histograma_margenes.png
-Grafico: analisis/salidas/03_margen_vs_potencial_jee.png
+Grafico: analisis/salidas/03_margen_vs_potencial_jee_factor1.5.png
 
 Archivos en analisis/salidas
