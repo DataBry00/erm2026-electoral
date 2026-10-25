@@ -27,13 +27,19 @@ from pathlib import Path
 
 import pandas as pd
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # para importar erm2026 desde analisis/
+from erm2026.geo import tabla_nombres
+from erm2026.ubigeos import norm6
+
 
 def cargar(data_dir: Path) -> pd.DataFrame:
     filas = []
+    nombres = tabla_nombres(Path(data_dir) / "ubigeos")   # rotula por ubigeo, no por el nombre del snapshot
     for ruta in sorted((Path(data_dir) / "snapshots").glob("*.json")):
         s = json.loads(ruta.read_text(encoding="utf-8"))
         m, t = s["meta"], s["totales"]
-        filas.append({"cargo": m["cargo"], "ubigeo": m["ubigeo"], "distrito": m["distrito"],
+        filas.append({"cargo": m["cargo"], "ubigeo": m["ubigeo"], "distrito": nombres.get(norm6(m["ubigeo"]), m["distrito"]),
                       "provincia": m["provincia"], "departamento": m["departamento"],
                       "corte": pd.Timestamp(m["fecha_actualizacion"]),
                       "actas": t["totalActas"], "contab": t["contabilizadas"],
@@ -127,10 +133,11 @@ def resumen_serie(serie: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(filas)
 
 
-def graficar(av: pd.DataFrame, serie: pd.DataFrame, salida: Path) -> list:
+def graficar(av: pd.DataFrame, serie: pd.DataFrame, salida: Path, corte: str) -> list:
     try:
         import matplotlib
         matplotlib.use("Agg")
+        import matplotlib.dates as mdates
         import matplotlib.pyplot as plt
     except Exception:
         print("(matplotlib no esta instalado: se omiten los graficos; instala con: pip install matplotlib)")
@@ -139,8 +146,8 @@ def graficar(av: pd.DataFrame, serie: pd.DataFrame, salida: Path) -> list:
     # 1) porcentaje de actas en JEE por departamento y cargo
     piv = av.pivot(index="departamento", columns="cargo", values="pct_en_jee")
     ax = piv.plot(kind="barh", figsize=(8, 5))
-    ax.set_xlabel("% de actas enviadas al JEE (ultimo corte de cada distrito)")
-    ax.set_title("Actas en JEE por departamento y cargo\n(resultados parciales)")
+    ax.set_xlabel("% de actas enviadas al JEE (\u00faltimo corte de cada distrito)")
+    ax.set_title(f"Actas en JEE por departamento y cargo\nResultados parciales, verificados hasta {corte}")
     plt.tight_layout()
     ruta = salida / "01_pct_en_jee.png"
     plt.savefig(ruta, dpi=130)
@@ -149,15 +156,23 @@ def graficar(av: pd.DataFrame, serie: pd.DataFrame, salida: Path) -> list:
     # 2) serie de actas en JEE en el tiempo, un panel por cargo
     if not serie.empty:
         cargos = sorted(serie["cargo"].unique())
-        fig, axes = plt.subplots(len(cargos), 1, figsize=(9, 3 * len(cargos)), sharex=False, squeeze=False)
+        fig, axes = plt.subplots(len(cargos), 1, figsize=(9, 3.2 * len(cargos)), sharex=True, squeeze=False)
+        verificado = av.set_index(["cargo", "departamento"])["verificado_mas_viejo"]
         for ax, cargo in zip(axes[:, 0], cargos):
             for dep, g in serie[serie["cargo"] == cargo].groupby("departamento"):
                 g = g.sort_values("corte")
-                ax.step(g["corte"], g["enviadas_jee"], where="post", label=dep)
+                pct = g["enviadas_jee"] / g["actas"] * 100
+                linea, = ax.step(g["corte"], pct, where="post", marker=".", markersize=4, label=dep)
+                fin = verificado.get((cargo, dep))          # ultimo corte en que TODOS los distritos del grupo se comprobaron
+                if pd.notna(fin) and fin > g["corte"].iloc[-1]:
+                    ax.plot([g["corte"].iloc[-1], fin], [pct.iloc[-1]] * 2, ls=":", color=linea.get_color())
             ax.set_title(f"Actas enviadas al JEE - {cargo}")
-            ax.set_ylabel("actas")
+            ax.set_ylabel("% de actas")
             ax.legend(fontsize=7)
-            ax.tick_params(axis="x", labelrotation=25)
+            ax.tick_params(axis="x", labelrotation=25, labelbottom=True)
+        axes[-1, 0].xaxis.set_major_formatter(mdates.DateFormatter("%m-%d %H:%M"))
+        axes[-1, 0].set_xlabel("corte (UTC) | puntos: capturas guardadas | punteado: verificado sin cambios")
+        fig.suptitle(f"Actas enviadas al JEE en el tiempo (% del total de actas)\nResultados parciales, verificados hasta {corte}", fontsize=11)
         plt.tight_layout()
         ruta = salida / "02_serie_actas_jee.png"
         plt.savefig(ruta, dpi=130)
@@ -185,6 +200,8 @@ def main(argv=None) -> int:
           f"cortes entre {df['corte'].min():%Y-%m-%d %H:%M} y {df['corte'].max():%Y-%m-%d %H:%M} UTC")
 
     av = avance(ult)
+    ref = av["verificado_mas_nuevo"].max()
+    corte = f"{(ref if pd.notna(ref) else df['corte'].max()):%Y-%m-%d %H:%M} UTC"
     av.to_csv(salida / "01_avance_por_cargo_departamento.csv", index=False, encoding="utf-8")
     print("\n== Pregunta 1: avance de actas (ultimo corte de cada distrito; resultados parciales) ==")
     cols_f = ["ultimo_cambio_mas_viejo", "ultimo_cambio_mas_nuevo", "verificado_mas_viejo", "verificado_mas_nuevo"]
@@ -225,9 +242,11 @@ def main(argv=None) -> int:
     if args.sin_graficos:
         print("(graficos omitidos por --sin-graficos)")
     else:
-        for ruta in graficar(av, serie, salida):
+        for ruta in graficar(av, serie, salida, corte):
             print("Grafico:", ruta)
     print("\nArchivos en", salida)
+    for ruta in sorted(salida.glob("0[12]_*")):
+        print("  ", ruta.name)
     return 0
 
 
