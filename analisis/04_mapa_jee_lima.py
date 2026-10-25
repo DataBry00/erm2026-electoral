@@ -86,6 +86,26 @@ def punto_etiqueta(geometria: dict) -> tuple:
     return float(((x + x1) * cruz).sum() / (6 * a)), float(((y + y1) * cruz).sum() / (6 * a))
 
 
+def separar(ys, minimo: float) -> np.ndarray:
+    """Posiciones verticales para los rotulos: lo mas cerca posible de `ys`, sin que dos queden a menos de `minimo`."""
+    ys = np.asarray(ys, dtype=float)
+    orden = np.argsort(-ys)                      # de norte a sur
+    pos = ys[orden].copy()
+    for _ in range(200):
+        movido = False
+        for i in range(1, len(pos)):
+            falta = minimo - (pos[i - 1] - pos[i])
+            if falta > 1e-9:                     # demasiado juntos: se separan por igual
+                pos[i - 1] += falta / 2
+                pos[i] -= falta / 2
+                movido = True
+        if not movido:
+            break
+    salida = np.empty_like(pos)
+    salida[orden] = pos
+    return salida
+
+
 def tabla_distritos(ult: pd.DataFrame, cargo: str, provincia: str) -> pd.DataFrame:
     """Un renglon por distrito de la provincia, con su ultimo corte, actas, actas en JEE y % en JEE."""
     d = ult[ult["cargo"] == cargo].copy()
@@ -120,7 +140,7 @@ def dibujar(geo: dict, datos: pd.DataFrame, cargo: str, corte: str, top: int, ru
             etiquetas.append((float(por_ub.loc[ub, "pct_jee"]), por_ub.loc[ub, "distrito"], int(por_ub.loc[ub, "jee"]),
                               int(por_ub.loc[ub, "actas"]), punto_etiqueta(f["geometry"])))
 
-    fig, ax = plt.subplots(figsize=(7.5, 9.5))
+    fig, ax = plt.subplots(figsize=(8.5, 9.5))
     ax.add_collection(PatchCollection(sin_dato, facecolor=COLOR_SIN_DATO, edgecolor="white", linewidth=0.6, hatch="///"))
     ax.add_collection(PatchCollection(cero, facecolor=COLOR_CERO, edgecolor="white", linewidth=0.6))
     if con:
@@ -130,13 +150,25 @@ def dibujar(geo: dict, datos: pd.DataFrame, cargo: str, corte: str, top: int, ru
         ax.add_collection(coleccion)
         fig.colorbar(coleccion, ax=ax, orientation="horizontal", fraction=0.035, pad=0.02,
                      label="% de actas enviadas al JEE (actas en JEE / total de actas del distrito)")
-    for pct, nombre, jee, actas, (x, y) in sorted(etiquetas, reverse=True)[:top]:
-        texto = f"{textwrap.fill(str(nombre).title(), 12)}\n{pct:.1f} % ({jee}/{actas})"
-        ax.annotate(texto, (x, y), fontsize=7, ha="center", va="center",
-                    bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.8))
     v = np.vstack(todos)
-    ax.set_xlim(v[:, 0].min() - 0.02, v[:, 0].max() + 0.02)
-    ax.set_ylim(v[:, 1].min() - 0.02, v[:, 1].max() + 0.02)
+    xmin, xmax, ymin, ymax = v[:, 0].min(), v[:, 0].max(), v[:, 1].min(), v[:, 1].max()
+    ancho = xmax - xmin
+    elegidas = sorted(etiquetas, reverse=True)[:top]
+    for lado in ("izq", "der"):             # los rotulos van en columnas fuera del mapa, unidos al distrito con una linea
+        grupo = [e for e in elegidas if (e[4][0] < (xmin + xmax) / 2) == (lado == "izq")]
+        if not grupo:
+            continue
+        alturas = separar([e[4][1] for e in grupo], 0.06)
+        for (pct, nombre, jee, actas, (x, y)), ty in zip(grupo, alturas):
+            texto = f"{textwrap.fill(str(nombre).title(), 14)}\n{pct:.1f} % ({jee}/{actas})"
+            tx = xmin - 0.03 * ancho if lado == "izq" else xmax + 0.03 * ancho
+            ax.plot([x], [y], "o", ms=2.5, color="black", zorder=5)
+            ax.annotate(texto, (x, y), xytext=(tx, ty), fontsize=7, va="center",
+                        ha="right" if lado == "izq" else "left", zorder=6,
+                        arrowprops=dict(arrowstyle="-", color="#444444", lw=0.6, shrinkA=0, shrinkB=0),
+                        bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="#999999", lw=0.5))
+    ax.set_xlim(xmin - 0.32 * ancho, xmax + 0.32 * ancho)
+    ax.set_ylim(ymin - 0.02, ymax + 0.02)
     ax.set_aspect(1 / np.cos(np.radians(v[:, 1].mean())))      # corrige la deformacion de longitud/latitud
     ax.set_axis_off()
     prov = str(geo["features"][0]["properties"].get("PROVINCIA", "")).title()
