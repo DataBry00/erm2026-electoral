@@ -5,7 +5,9 @@ Uso (desde la carpeta del proyecto, con el venv activo):
     python analisis/04_mapa_jee_lima.py --cargo provincial --top 8
 
 Que muestra: para cada distrito de la provincia, actas enviadas al JEE / total de actas, al ultimo corte de cada
-distrito. Gris claro = distrito sin actas en el JEE; gris con rayas = sin snapshot de ese distrito.
+distrito. Gris claro = distrito sin actas en el JEE; gris con rayas = sin datos de este cargo en ese distrito
+(por ejemplo, el Cercado de Lima no tiene elecciones distritales propias). El rotulo dice: % (actas en JEE/total
+de actas del distrito).
 
 Reglas de honestidad de los datos (las mismas que 01_avance_actas.py):
   * Son resultados PARCIALES: el titulo lleva el ultimo corte verificado (data/estado.json).
@@ -19,6 +21,7 @@ import argparse
 import importlib
 import json
 import sys
+import textwrap
 from pathlib import Path
 
 import numpy as np
@@ -114,7 +117,8 @@ def dibujar(geo: dict, datos: pd.DataFrame, cargo: str, corte: str, top: int, ru
         else:
             con.append(parche)
             valores.append(float(por_ub.loc[ub, "pct_jee"]))
-            etiquetas.append((float(por_ub.loc[ub, "pct_jee"]), por_ub.loc[ub, "distrito"], punto_etiqueta(f["geometry"])))
+            etiquetas.append((float(por_ub.loc[ub, "pct_jee"]), por_ub.loc[ub, "distrito"], int(por_ub.loc[ub, "jee"]),
+                              int(por_ub.loc[ub, "actas"]), punto_etiqueta(f["geometry"])))
 
     fig, ax = plt.subplots(figsize=(7.5, 9.5))
     ax.add_collection(PatchCollection(sin_dato, facecolor=COLOR_SIN_DATO, edgecolor="white", linewidth=0.6, hatch="///"))
@@ -126,8 +130,9 @@ def dibujar(geo: dict, datos: pd.DataFrame, cargo: str, corte: str, top: int, ru
         ax.add_collection(coleccion)
         fig.colorbar(coleccion, ax=ax, orientation="horizontal", fraction=0.035, pad=0.02,
                      label="% de actas enviadas al JEE (actas en JEE / total de actas del distrito)")
-    for pct, nombre, (x, y) in sorted(etiquetas, reverse=True)[:top]:
-        ax.annotate(f"{nombre}\n{pct:.1f} %", (x, y), fontsize=7, ha="center", va="center",
+    for pct, nombre, jee, actas, (x, y) in sorted(etiquetas, reverse=True)[:top]:
+        texto = f"{textwrap.fill(str(nombre).title(), 12)}\n{pct:.1f} % ({jee}/{actas})"
+        ax.annotate(texto, (x, y), fontsize=7, ha="center", va="center",
                     bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.8))
     v = np.vstack(todos)
     ax.set_xlim(v[:, 0].min() - 0.02, v[:, 0].max() + 0.02)
@@ -138,10 +143,10 @@ def dibujar(geo: dict, datos: pd.DataFrame, cargo: str, corte: str, top: int, ru
     ax.set_title(f"Actas enviadas al JEE por distrito - {cargo}\nProvincia de {prov}. "
                  f"Resultados parciales, verificados hasta {corte}", fontsize=10)
     ax.legend(handles=[Patch(facecolor=COLOR_CERO, edgecolor="#999999", label="sin actas en JEE"),
-                       Patch(facecolor=COLOR_SIN_DATO, edgecolor="#999999", hatch="///", label="sin snapshot")],
+                       Patch(facecolor=COLOR_SIN_DATO, edgecolor="#999999", hatch="///", label="sin datos de este cargo")],
               loc="lower left", fontsize=8, frameon=False)
-    fig.text(0.5, 0.005, "Fuente: ONPE, resultados parciales. Actas en JEE = enviadas al JEE (no necesariamente impugnadas).",
-             ha="center", fontsize=7)
+    fig.text(0.5, 0.005, "Fuente: ONPE, resultados parciales. Actas en JEE = enviadas al JEE (no necesariamente impugnadas).\n"
+             "Rotulo: % (actas en JEE / total de actas del distrito).", ha="center", fontsize=7)
     fig.savefig(ruta, dpi=130, bbox_inches="tight")
     plt.close(fig)
 
