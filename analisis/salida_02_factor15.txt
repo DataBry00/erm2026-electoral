@@ -12,7 +12,7 @@ regional           4              3.440              0.27                 4     
 distrital LA LIBERTAD / PATAZ / ONGON (1206~               PODEMOS PERÚ  42.72 PARTIDO POLÍTICO PERÚ PRI~  42.62             1       0.10
 distrital LIMA / LIMA / VILLA MARIA DEL TRI~    RENOVACIÓN POPULAR PERÚ  22.79 PARTIDO DEMOCRÁTICO SOMOS~  22.61           427       0.18
 distrital LIMA / HUAROCHIRI / SURCO (140629)           APP - LA CHOLITA  33.47          AHORA NACIÓN - AN  33.22             3       0.25
-distrital CUSCO / LA CONVENCION / SIN NOMBR~         JUNTOS POR EL PERÚ  34.31          AHORA NACIÓN - AN  33.98            11       0.33
+distrital CUSCO / LA CONVENCION / KUMPIRUSH~         JUNTOS POR EL PERÚ  34.31          AHORA NACIÓN - AN  33.98            11       0.33
 distrital   LIMA / HUAURA / HUALMAY (140506)          AHORA NACIÓN - AN  20.22      PARTIDO POLÍTICO PRIN  19.86            54       0.36
 distrital CUSCO / QUISPICANCHI / CUSIPATA (~ PARTIDO POLÍTICO PERÚ PRI~  32.70      PARTIDO POLÍTICO PRIN  32.25            13       0.44
 distrital   LIMA / HUARAL / LAMPIAN (140807)             FUERZA POPULAR  29.15          AHORA NACIÓN - AN  28.70             2       0.45

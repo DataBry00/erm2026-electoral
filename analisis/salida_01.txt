@@ -128,3 +128,10 @@ Grafico: analisis/salidas/01_pct_en_jee.png
 Grafico: analisis/salidas/02_serie_actas_jee.png
 
 Archivos en analisis/salidas
+   01_avance_por_cargo_departamento.csv
+   01_distritos_con_actas_en_jee.csv
+   01_distritos_sin_actas_contabilizadas.csv
+   01_pct_en_jee.png
+   02_eventos_de_cambio_jee.csv
+   02_serie_actas_jee.csv
+   02_serie_actas_jee.png
