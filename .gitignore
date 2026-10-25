@@ -25,3 +25,7 @@ data/ubigeos_bak/
 *.bak
 *.ok
 *.har
+
+# Archivos generados en cada corrida
+data/validacion/
+data/ubigeos/distritos_*.json
