@@ -174,7 +174,7 @@ def graficar(av: pd.DataFrame, serie: pd.DataFrame, salida: Path, corte: str) ->
         axes[-1, 0].set_xlabel("corte (UTC) | puntos: capturas guardadas | punteado: verificado sin cambios")
         fig.suptitle(f"Actas enviadas al JEE en el tiempo (% del total de actas)\nResultados parciales, verificados hasta {corte}", fontsize=11)
         plt.tight_layout()
-        ruta = salida / "02_serie_actas_jee.png"
+        ruta = salida / "01_serie_actas_jee.png"
         plt.savefig(ruta, dpi=130)
         plt.close()
         hechos.append(ruta)
@@ -225,10 +225,10 @@ def main(argv=None) -> int:
               .to_string(index=False))
 
     serie = serie_jee(df)
-    serie.to_csv(salida / "02_serie_actas_jee.csv", index=False, encoding="utf-8")
+    serie.to_csv(salida / "01_serie_actas_jee.csv", index=False, encoding="utf-8")
     eventos = eventos_cambio(serie) if not serie.empty else pd.DataFrame()
     if not eventos.empty:
-        eventos.to_csv(salida / "02_eventos_de_cambio_jee.csv", index=False, encoding="utf-8")
+        eventos.to_csv(salida / "01_eventos_de_cambio_jee.csv", index=False, encoding="utf-8")
     print("\n== Pregunta 2: cambio en el total de actas en JEE entre la primera y la ultima captura ==")
     if serie.empty:
         print("(no hay cortes con cobertura completa del grupo)")
@@ -245,7 +245,7 @@ def main(argv=None) -> int:
         for ruta in graficar(av, serie, salida, corte):
             print("Grafico:", ruta)
     print("\nArchivos en", salida)
-    for ruta in sorted(salida.glob("0[12]_*")):
+    for ruta in sorted(salida.glob("01_*")):
         print("  ", ruta.name)
     return 0
 

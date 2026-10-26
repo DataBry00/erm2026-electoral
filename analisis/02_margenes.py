@@ -201,7 +201,7 @@ def graficar(mg: pd.DataFrame, salida: Path, factor: float, corte: str) -> list:
         ax.set_xlabel("margen 1.\u00ba \u2212 2.\u00ba (puntos porcentuales)")
     fig.suptitle(f"Margen entre el primer y el segundo lugar\nResultados parciales al corte {corte}", fontsize=11)
     plt.tight_layout()
-    ruta = salida / "03_histograma_margenes.png"
+    ruta = salida / "02_histograma_margenes.png"
     plt.savefig(ruta, dpi=130)
     plt.close()
     hechos.append(ruta)
@@ -233,7 +233,7 @@ def graficar(mg: pd.DataFrame, salida: Path, factor: float, corte: str) -> list:
                      "bajo el supuesto extremo (no significa que cambie)", fontsize=9)
         ax.legend(fontsize=8, loc="upper left")
         plt.tight_layout()
-        ruta = salida / f"03_margen_vs_potencial_jee_factor{factor}.png"
+        ruta = salida / f"02_margen_vs_potencial_jee_factor{factor}.png"
         plt.savefig(ruta, dpi=130)
         plt.close()
         hechos.append(ruta)
@@ -261,7 +261,7 @@ def main(argv=None) -> int:
     nombres = votos.sort_values("corte").groupby(["cargo", "codigo"])["agrupacion"].last()
 
     mg = margenes_actuales(votos, tots, args.factor)
-    mg.to_csv(salida / f"03_margenes_actuales_factor{args.factor}.csv", index=False, encoding="utf-8")
+    mg.to_csv(salida / f"02_margenes_actuales_factor{args.factor}.csv", index=False, encoding="utf-8")
     print(f"Cargos: {args.cargos} | factor {args.factor} | cortes entre {tots['corte'].min():%m-%d %H:%M} "
           f"y {tots['corte'].max():%m-%d %H:%M} UTC (resultados parciales)")
 
@@ -289,7 +289,7 @@ def main(argv=None) -> int:
         print(t.to_string(index=False))
 
     es = estabilidad_entre_cortes(votos, nombres)
-    es.to_csv(salida / "03_estabilidad_entre_cortes.csv", index=False, encoding="utf-8")
+    es.to_csv(salida / "02_estabilidad_entre_cortes.csv", index=False, encoding="utf-8")
     print("\n== Estabilidad del primer lugar entre cortes (resultado reconstruido en cada corte) ==")
     if es.empty:
         print("(sin datos)")
@@ -309,6 +309,8 @@ def main(argv=None) -> int:
                              f"{tots['corte'].max():%Y-%m-%d %H:%M} UTC"):
             print("Grafico:", ruta)
     print("\nArchivos en", salida)
+    for ruta in sorted(salida.glob("02_*")):
+        print("  ", ruta.name)
     return 0
 
 

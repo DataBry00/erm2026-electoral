@@ -1,8 +1,8 @@
-"""Analisis 4 - Mapa del % de actas enviadas al JEE por distrito (Lima provincia).
+"""Analisis 3 - Mapa del % de actas enviadas al JEE por distrito (Lima provincia).
 
 Uso (desde la carpeta del proyecto, con el venv activo):
-    python analisis/04_mapa_jee_lima.py                          # cargo distrital; escribe analisis/salidas/
-    python analisis/04_mapa_jee_lima.py --cargo provincial --top 8
+    python analisis/03_mapa_jee_lima.py                          # cargo distrital; escribe analisis/salidas/
+    python analisis/03_mapa_jee_lima.py --cargo provincial --top 8
 
 Que muestra: para cada distrito de la provincia, actas enviadas al JEE / total de actas, al ultimo corte de cada
 distrito. Gris claro = distrito sin actas en el JEE; gris con rayas = sin datos de este cargo en ese distrito
@@ -213,8 +213,8 @@ def main(argv=None) -> int:
 
     salida = Path("analisis") / "salidas"
     salida.mkdir(parents=True, exist_ok=True)
-    csv = salida / f"04_mapa_jee_lima_{args.cargo}.csv"
-    png = salida / f"04_mapa_jee_lima_{args.cargo}.png"
+    csv = salida / f"03_mapa_jee_lima_{args.cargo}.csv"
+    png = salida / f"03_mapa_jee_lima_{args.cargo}.png"
     datos.to_csv(csv, index=False, encoding="utf-8")
     ids_geo = {norm6(f["properties"]["ID"]) for f in geo["features"]}
     print(f"Provincia {args.provincia} | cargo {args.cargo} | distritos con snapshot: {len(datos)} de {len(ids_geo)} "
