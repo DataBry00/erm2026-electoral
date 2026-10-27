@@ -1,8 +1,8 @@
-"""Cliente de referencia para https://resultadoelectoral.onpe.gob.pe/presentacion-backend
+"""Cliente para https://resultadoelectoral.onpe.gob.pe/presentacion-backend
 
-Basado en endpoints CONFIRMADOS con capturas HAR de ERM2026 (12 y 18-oct-2026). Ver
-references/onpe/endpoints.md. No cubre /actas ni /actas/observadas: esos endpoints responden
-con un desafio anti-bots (AWS WAF) y esta skill NO intenta evadirlo.
+Basado en endpoints CONFIRMADOS con capturas HAR de ERM2026 (12 y 18-oct-2026); los de la fase 4 estan
+documentados en docs/endpoints-fase4-erm2026.md. No cubre /actas ni /actas/observadas: esos endpoints
+responden con un desafio anti-bots (AWS WAF) y este cliente NO intenta evadirlo.
 
 Principios:
   * Una sola puerta de salida (`OnpeClient.get`) con pausa minima entre peticiones, reintentos
@@ -18,15 +18,6 @@ import json
 import random
 import time
 from typing import Callable, Optional
-
-try:  # el import es opcional: sin curl_cffi se cae a requests o urllib
-    from curl_cffi import requests as _curl  # type: ignore
-except Exception:  # pragma: no cover
-    _curl = None
-try:
-    import requests as _requests  # type: ignore
-except Exception:  # pragma: no cover
-    _requests = None
 
 from .ubigeos import norm6
 
@@ -67,14 +58,13 @@ class ApiError(OnpeError):
 
 
 def default_transport(method: str, url: str, params: dict, headers: dict, timeout: float = 30.0):
-    """curl_cffi (impersonando Chrome) si esta instalado; si no, requests."""
-    if _curl is not None:
-        r = _curl.request(method, url, params=params, headers=headers, timeout=timeout, impersonate="chrome")
-        return r.status_code, {k.lower(): v for k, v in r.headers.items()}, r.content
-    if _requests is not None:
-        r = _requests.request(method, url, params=params, headers=headers, timeout=timeout)
-        return r.status_code, {k.lower(): v for k, v in r.headers.items()}, r.content
-    raise OnpeError("Instala curl_cffi o requests para hacer peticiones reales.")
+    """Transporte real: curl_cffi impersonando Chrome. El import es perezoso para que las pruebas offline no lo exijan."""
+    try:
+        from curl_cffi import requests as curl
+    except ImportError as exc:
+        raise OnpeError("Instala curl_cffi (pip install -r requirements.txt) para hacer peticiones reales.") from exc
+    r = curl.request(method, url, params=params, headers=headers, timeout=timeout, impersonate="chrome")
+    return r.status_code, {k.lower(): v for k, v in r.headers.items()}, r.content
 
 
 class OnpeClient:
@@ -129,8 +119,7 @@ class OnpeClient:
                 payload = json.loads(body)
             except (ValueError, TypeError) as exc:
                 raise NotJsonError(
-                    f"{path} devolvio 200 pero no es JSON (posible HTML de la SPA o bloqueo). "
-                    "Si usas requests, prueba con curl_cffi (impersonate='chrome')."
+                    f"{path} devolvio 200 pero no es JSON (posible HTML de la SPA o bloqueo)."
                 ) from exc
             if isinstance(payload, dict) and payload.get("success") is False:
                 raise ApiError(f"{path}: success=false, message={payload.get('message')!r}")

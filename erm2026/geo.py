@@ -1,4 +1,4 @@
-"""Tabla de distritos (ubigeo ONPE <-> nombre) tomada del GeoJSON oficial de ONPE(y, solo para huecos, del catalogo estatico).
+"""Tabla de distritos (ubigeo ONPE <-> nombre) tomada del GeoJSON oficial de ONPE (y, solo para huecos, del catalogo estatico).
 
 Nunca se escriben a mano los pares codigo-nombre: el orden de ONPE no es alfabetico ni coincide con INEI
 (por ejemplo, 140124 = SAN ISIDRO, 140108 = CHORRILLOS, 140113 = LURIN).
@@ -6,10 +6,10 @@ Nunca se escriben a mano los pares codigo-nombre: el orden de ONPE no es alfabet
 from __future__ import annotations
 
 import json
+import logging
 import re
 from pathlib import Path
 from typing import Iterable, Optional
-import logging
 
 from .onpe_client import OnpeClient, OnpeError
 from .snapshots import escribir_atomico

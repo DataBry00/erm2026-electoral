@@ -1300,6 +1300,22 @@ def test_evolucion_no_parte_un_distrito_cuyo_nombre_cambia_entre_cortes():
     assert dict(zip(ev["agrupacion"], ev["dif_votos"])) == {"PARTIDO A": 30, "PARTIDO B": 10, "PARTIDO C": -20}
 
 
+def test_transporte_por_defecto_pide_instalar_curl_cffi():
+    guardado = sys.modules.get("curl_cffi")
+    sys.modules["curl_cffi"] = None        # con None en sys.modules, `import curl_cffi` lanza ImportError
+    try:
+        oc.default_transport("GET", "https://example.invalid", {}, {})
+    except oc.OnpeError as e:
+        assert "curl_cffi" in str(e), e
+    else:
+        raise AssertionError("debio fallar sin curl_cffi")
+    finally:
+        if guardado is None:
+            sys.modules.pop("curl_cffi", None)
+        else:
+            sys.modules["curl_cffi"] = guardado
+
+
 if __name__ == "__main__":
     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for f in pruebas:
