@@ -800,7 +800,7 @@ def test_poller_consejero_y_distrital_con_respuestas_reales():
         est = Estado(d / f"estado_{cargo}.json")
         r = poller.ejecutar_ciclo(c, [dist], [cargo], est, d / "snapshots")
         assert r == {"guardados": 1, "sin_cambios": 0, "iguales": 0, "vacios": 0, "con_problemas": 0,
-                     "cuarentena": 0, "omitido": False}, (cargo, r)
+                     "cuarentena": 0, "omitido": False, "bloqueado": False}, (cargo, r)
         ruta = next((d / "snapshots").glob(f"{cargo}_{dist['ubigeo']}_*.json"))
         snap = json.loads(ruta.read_text(encoding="utf-8"))
         assert snap["meta"]["cargo"] == cargo and snap["meta"]["id_eleccion"] == id_eleccion
