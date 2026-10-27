@@ -90,6 +90,24 @@ class Estado:
         if clave in self.datos["pendientes"]:
             self.datos["pendientes"].remove(clave)
 
+    def pendientes_de(self, unidades: set[str]) -> list[str]:
+        """Claves pendientes que pertenecen al conjunto de unidades dado."""
+        return [k for k in self.datos["pendientes"] if k in unidades]
+
+    def proceso_visto(self) -> int | None:
+        """Id del ultimo proceso electoral activo que vio el poller."""
+        return self.datos["proceso_id"]
+
+    def marcar_proceso(self, proceso_id: int) -> None:
+        self.datos["proceso_id"] = proceso_id
+
+    def menu_visto(self) -> list[tuple]:
+        """Ultimo menu de elecciones visto, como lista de tuplas (idEleccion, nombre)."""
+        return [tuple(x) for x in self.datos["menu"]]
+
+    def marcar_menu(self, menu: list[tuple]) -> None:
+        self.datos["menu"] = [list(x) for x in menu]   # JSON no tiene tuplas
+
 
 def guardar_snapshot(directorio: Path, meta: dict, totales: dict, filas: list, problemas: list) -> Path:
     """Guarda {meta, totales, participantes, problemas}. El nombre usa fechaActualizacion del servidor."""
