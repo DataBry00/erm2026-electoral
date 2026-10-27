@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 
-def _escribir_atomico(ruta: Path, contenido: str) -> None:
+def escribir_atomico(ruta: Path, contenido: str) -> None:
     ruta.parent.mkdir(parents=True, exist_ok=True)
     tmp = ruta.with_suffix(ruta.suffix + ".tmp")
     tmp.write_text(contenido, encoding="utf-8")
@@ -19,7 +19,11 @@ def _escribir_atomico(ruta: Path, contenido: str) -> None:
 
 def fecha_compacta(fecha_iso: str) -> str:
     """'2026-10-12T21:00:31.822Z' -> '20261012T210031Z'."""
+    if not isinstance(fecha_iso, str):
+        raise ValueError(f"fecha invalida: {fecha_iso!r}")
     d = re.sub(r"\D", "", fecha_iso)[:14]
+    if len(d) < 14:
+        raise ValueError(f"fecha invalida (se esperaban al menos 14 digitos): {fecha_iso!r}")
     return f"{d[:8]}T{d[8:14]}Z"
 
 
@@ -49,7 +53,7 @@ class Estado:
             self.datos.update(json.loads(self.ruta.read_text(encoding="utf-8")))
 
     def guardar(self) -> None:
-        _escribir_atomico(self.ruta, json.dumps(self.datos, ensure_ascii=False, indent=1))
+        escribir_atomico(self.ruta, json.dumps(self.datos, ensure_ascii=False, indent=1))
 
     def ultimo_corte(self, clave: str) -> Optional[str]:
         return self.datos["unidades"].get(clave)
@@ -94,5 +98,5 @@ def guardar_snapshot(directorio: Path, meta: dict, totales: dict, filas: list, p
     meta = dict(meta, capturado_en=datetime.now(timezone.utc).isoformat(timespec="seconds"))
     payload = {"meta": meta, "totales": totales, "participantes": filas,
                "problemas": [str(p) for p in problemas]}
-    _escribir_atomico(ruta, json.dumps(payload, ensure_ascii=False, indent=1))
+    escribir_atomico(ruta, json.dumps(payload, ensure_ascii=False, indent=1))
     return ruta

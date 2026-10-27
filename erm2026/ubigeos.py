@@ -47,7 +47,10 @@ def norm6(code) -> str:
         s = s[:-2]
     if not re.fullmatch(r"\d{1,6}", s):
         raise ValueError(f"ubigeo invalido: {code!r}")
-    return s.zfill(6)
+    s = s.zfill(6)
+    if s[:2] == "00":
+        raise ValueError(f"ubigeo invalido (departamento 00): {code!r}")
+    return s
 
 
 def level(code) -> int:

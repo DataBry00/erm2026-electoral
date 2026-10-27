@@ -31,6 +31,7 @@ except Exception:  # pragma: no cover
 from .ubigeos import norm6
 
 BASE_URL = "https://resultadoelectoral.onpe.gob.pe/presentacion-backend"
+ESPERA_MAXIMA = 60.0   # segundos: tope de cualquier espera entre reintentos (backoff o Retry-After)
 DEFAULT_HEADERS = {
     "accept": "*/*",
     "content-type": "application/json",
@@ -143,9 +144,9 @@ class OnpeClient:
 
     def _sleep_backoff(self, attempt: int, retry_after: Optional[str], reason: str):
         if retry_after and str(retry_after).isdigit():
-            delay = float(retry_after)
+            delay = min(ESPERA_MAXIMA, float(retry_after))
         else:
-            delay = min(60.0, 2.0 ** attempt) + random.uniform(0, 0.5)
+            delay = min(ESPERA_MAXIMA, 2.0 ** attempt) + random.uniform(0, 0.5)
         self.log(f"  reintento {attempt + 1}/{self.max_retries} en {delay:.1f}s ({reason})")
         time.sleep(delay)
 
