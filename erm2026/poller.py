@@ -25,7 +25,9 @@ Que hace en cada ciclo:
      unidad, NO se guarda otro snapshot: solo se actualiza el ultimo corte visto y se cuenta como `iguales`.
      `--forzar` guarda siempre.
   4. Guarda el checkpoint despues de cada unidad para poder reanudar.
-Un desafio anti-bots (ChallengeDetected) detiene el ciclo: no se reintenta ni se evade.
+Si una unidad falla por un error de red o de API (no por el desafio), queda pendiente y se vuelve a pedir en el
+siguiente ciclo aunque no haya transmision nueva.
+Un desafio anti-bots (ChallengeDetected) detiene el ciclo y el proceso termina con codigo 2: no se reintenta ni se evade.
 """
 from __future__ import annotations
 
@@ -122,11 +124,12 @@ def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Es
     usa la marca global de siempre."""
     cuarentena = Path(cuarentena) if cuarentena else Path(directorio).parent / "cuarentena"
     resumen = {"guardados": 0, "sin_cambios": 0, "iguales": 0, "vacios": 0, "con_problemas": 0, "cuarentena": 0,
-               "omitido": False}
+               "omitido": False, "bloqueado": False}
     try:
         fecha = (client.last_update() or {}).get("fechaProceso")
     except ChallengeDetected as exc:
         log.error("Desafio anti-bots: %s. Ciclo detenido; no se reintenta.", exc)
+        resumen["bloqueado"] = True
         return resumen
     except OnpeError as exc:
         log.error("No se pudo consultar la ultima transmision (%s). Ciclo omitido.", exc)
@@ -146,6 +149,7 @@ def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Es
             revisar_proceso(client, estado)
         except ChallengeDetected as exc:
             log.error("Desafio anti-bots: %s. Ciclo detenido; no se reintenta.", exc)
+            resumen["bloqueado"] = True
             return resumen
         except OnpeError as exc:
             log.warning("No se pudo revisar el proceso activo (%s); se sigue con la descarga.", exc)
@@ -161,9 +165,11 @@ def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Es
                 if t is None:
                     log.info("%s %s: sin datos (204)", cargo, d["distrito"])
                     resumen["vacios"] += 1
+                    estado.quitar_pendiente(clave)
                     continue
                 if estado.ultimo_corte(clave) == t["fechaActualizacion"] and not forzar:
                     resumen["sin_cambios"] += 1
+                    estado.quitar_pendiente(clave)
                     continue
                 t, filas, problemas = leer_unidad(client, cargo, id_eleccion, d, t)
                 if not filas:
@@ -217,10 +223,13 @@ def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Es
                         log.warning("   %s %s -> %s", cargo, d["distrito"], p)
             except ChallengeDetected as exc:
                 log.error("Desafio anti-bots: %s. Ciclo detenido; no se reintenta.", exc)
+                resumen["bloqueado"] = True
                 return resumen
             except OnpeError as exc:
                 fallos += 1
-                log.error("%s %s: %s", cargo, d["distrito"], exc)
+                estado.marcar_pendiente(clave)
+                estado.guardar()
+                log.error("%s %s: %s (queda pendiente)", cargo, d["distrito"], exc)
                 if fallos >= MAX_FALLOS_SEGUIDOS:
                     log.error("%d fallos seguidos: ciclo detenido para no cargar al servidor.", fallos)
                     return resumen
@@ -278,6 +287,9 @@ def main(argv=None) -> int:
             r = ejecutar_ciclo(client, distritos, args.cargos, estado, data / "snapshots", args.forzar,
                                cuarentena=data / "cuarentena", alcance=alcance)
             log.info("Ciclo: %s", r)
+            if r["bloqueado"]:
+                log.error("ONPE exige resolver un desafio anti-bots: el poller se detiene y no lo evade.")
+                return 2
             if args.una_vez:
                 return 0
             args.forzar = False  # --forzar solo aplica al primer ciclo
