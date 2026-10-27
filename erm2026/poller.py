@@ -34,20 +34,19 @@ import hashlib
 import logging
 import time
 from pathlib import Path
-from typing import Optional
 
 from . import validators as v
+from .constantes import CARGOS, MAX_FALLOS_SEGUIDOS
 from .geo import cargar_distritos, cargar_distritos_departamento, filtrar_por_nombre
 from .onpe_client import ROUTES, ChallengeDetected, OnpeClient, OnpeError
 from .snapshots import Estado, guardar_snapshot, huella_contenido
 
 log = logging.getLogger("erm2026.poller")
-MAX_FALLOS_SEGUIDOS = 5
 MAX_REINTENTOS_PARTIDA = 2
 CODIGOS_LECTURA_PARTIDA = {"suma_emitidos", "suma_validos"}
 
 
-def lider(filas: list) -> Optional[dict]:
+def lider(filas: list) -> dict | None:
     """Agrupacion con mas votos, ignorando blancos y nulos. No se asume ningun orden en la respuesta.
 
     Devuelve None si no hay agrupaciones o si ninguna tiene votos: sin conteo no hay lider (distritos con 0 votos,
@@ -114,8 +113,8 @@ def leer_unidad(client: OnpeClient, cargo: str, id_eleccion: int, d: dict, t: di
 
 
 def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Estado,
-                   directorio: Path, forzar: bool = False, cuarentena: Optional[Path] = None,
-                   alcance: Optional[str] = None) -> dict:
+                   directorio: Path, forzar: bool = False, cuarentena: Path | None = None,
+                   alcance: str | None = None) -> dict:
     """Un ciclo. `cuarentena` (por defecto la carpeta hermana `cuarentena` de `directorio`) recibe las lecturas
     que siguen partidas tras los reintentos; no cuentan como corte visto y quedan pendientes en `estado`.
 
@@ -238,7 +237,7 @@ def main(argv=None) -> int:
                     help="uno o varios departamentos (nombre o codigo ONPE, p. ej. cusco o 070000): recorre todas "
                          "sus provincias en un solo ciclo; no se combina con --provincia ni --distritos")
     ap.add_argument("--distritos", nargs="*", help="nombres de distritos; por defecto todos los de la provincia")
-    ap.add_argument("--cargos", nargs="+", default=["provincial", "regional"], choices=sorted(ROUTES))
+    ap.add_argument("--cargos", nargs="+", default=["provincial", "regional"], choices=CARGOS)
     ap.add_argument("--intervalo", type=int, default=300, help="segundos entre ciclos (por defecto 300)")
     ap.add_argument("--una-vez", action="store_true", help="ejecuta un ciclo y termina")
     ap.add_argument("--forzar", action="store_true", help="ignora el checkpoint y vuelve a descargar")

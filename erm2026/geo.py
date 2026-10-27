@@ -9,8 +9,9 @@ import json
 import logging
 import re
 from pathlib import Path
-from typing import Iterable, Optional
+from collections.abc import Iterable
 
+from .constantes import DIR_UBIGEOS
 from .onpe_client import OnpeClient, OnpeError
 from .snapshots import escribir_atomico
 from .ubigeos import ONPE_DEPARTAMENTOS, name_key, norm6
@@ -61,7 +62,7 @@ def _indice_catalogo(cache_dir: Path) -> dict[str, str]:
 
 
 def cargar_distritos(client: OnpeClient, provincia: str = "140100",
-                     cache_dir: Path = Path("data/ubigeos"), refrescar: bool = False) -> list[dict]:
+                     cache_dir: Path = DIR_UBIGEOS, refrescar: bool = False) -> list[dict]:
     """Distritos de una provincia: union de los codigos de mapa-calor y los IDs del GeoJSON.
 
     Los nombres salen del GeoJSON. Sin nombre -> se busca en el catalogo estatico de ONPE (`v1.json` en
@@ -152,7 +153,7 @@ def resolver_departamento(texto) -> str:
 
 
 def cargar_distritos_departamento(client: OnpeClient, departamento: str,
-                                  cache_dir: Path = Path("data/ubigeos"), refrescar: bool = False) -> list[dict]:
+                                  cache_dir: Path = DIR_UBIGEOS, refrescar: bool = False) -> list[dict]:
     """Distritos de TODAS las provincias de un departamento (las provincias salen de ubigeos-total).
 
     Cada provincia usa `cargar_distritos` (con su cache en `cache_dir`), asi que los nombres dudosos del
@@ -173,7 +174,7 @@ def cargar_distritos_departamento(client: OnpeClient, departamento: str,
     return distritos
 
 
-def filtrar_por_nombre(filas: Iterable[dict], nombres: Optional[Iterable[str]]) -> list[dict]:
+def filtrar_por_nombre(filas: Iterable[dict], nombres: Iterable[str] | None) -> list[dict]:
     """Filtra por nombre de distrito (sin tildes ni mayusculas). Falla si algun nombre no existe."""
     filas = list(filas)
     if not nombres:
@@ -189,7 +190,7 @@ def filtrar_por_nombre(filas: Iterable[dict], nombres: Optional[Iterable[str]]) 
     return elegidos
 
 
-def tabla_nombres(cache_dir: Path = Path("data/ubigeos")) -> dict[str, str]:
+def tabla_nombres(cache_dir: Path = DIR_UBIGEOS) -> dict[str, str]:
     """{ubigeo: nombre del distrito} leido de las caches `distritos_*.json` (nunca de v1.json ni de la red).
 
     Sirve para que los analisis rotulen por ubigeo sin depender del nombre guardado en cada snapshot, que puede

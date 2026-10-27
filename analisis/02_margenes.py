@@ -40,10 +40,9 @@ import pandas as pd
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # para importar erm2026 desde analisis/
+from erm2026.constantes import CARGOS, CODIGOS_ESPECIALES
 from erm2026.geo import tabla_nombres
 from erm2026.ubigeos import norm6
-
-CODIGOS_ESPECIALES = {"80", "81"}
 
 
 def cargar(data_dir: Path):
@@ -240,7 +239,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data-dir", default="data")
     ap.add_argument("--cargos", nargs="+", default=["provincial", "regional", "distrital"],
-                    choices=["provincial", "regional", "distrital", "consejero"])
+                    choices=CARGOS)
     ap.add_argument("--factor", type=float, default=1.0,
                     help="multiplica el promedio de votos validos por acta para el potencial de las actas en JEE")
     ap.add_argument("--top", type=int, default=10)

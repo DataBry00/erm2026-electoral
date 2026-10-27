@@ -1316,6 +1316,20 @@ def test_transporte_por_defecto_pide_instalar_curl_cffi():
             sys.modules["curl_cffi"] = guardado
 
 
+def test_cargos_coinciden_con_las_rutas_del_cliente():
+    from erm2026.constantes import CARGOS
+    assert sorted(CARGOS) == sorted(oc.ROUTES), "un cargo nuevo se anade a CARGOS y a ROUTES"
+
+
+def test_issue_es_inmutable():
+    i = v.Issue("ERROR", "x", "m")
+    try:
+        i.level = "AVISO"
+    except AttributeError:
+        return
+    raise AssertionError("Issue deberia ser inmutable")
+
+
 if __name__ == "__main__":
     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for f in pruebas:

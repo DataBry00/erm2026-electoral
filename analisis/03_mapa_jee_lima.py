@@ -28,6 +28,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # para importar erm2026 desde analisis/
+from erm2026.constantes import CARGOS
 from erm2026.ubigeos import norm6
 
 # Reutiliza cargar() y ultimo_por_unidad() de 01_avance_actas.py (ya con los nombres por ubigeo). El nombre empieza
@@ -188,7 +189,7 @@ def main(argv=None) -> int:
     ap.add_argument("--data-dir", default="data")
     ap.add_argument("--provincia", default="140100", help="codigo ONPE de la provincia (6 digitos)")
     ap.add_argument("--geojson", default=None, help="por defecto data/geo/provincia_<codigo>.geojson")
-    ap.add_argument("--cargo", choices=["provincial", "regional", "consejero", "distrital"], default="distrital")
+    ap.add_argument("--cargo", choices=CARGOS, default="distrital")
     ap.add_argument("--top", type=int, default=6, help="cuantos distritos rotular en el mapa")
     args = ap.parse_args(argv)
 
