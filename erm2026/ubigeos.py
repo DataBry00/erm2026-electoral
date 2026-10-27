@@ -52,7 +52,8 @@ def level(code) -> int:
 
 
 def parents(code) -> dict:
-    """Codigos de los niveles superiores: {'n1': 'DD0000', 'n2': 'DDPP00' | None, 'n3': 'DDPPDD' | None}."""
+    """Codigos de cada nivel del ubigeo, incluido el propio:
+    {'n1': 'DD0000', 'n2': 'DDPP00' | None, 'n3': 'DDPPDD' | None}."""
     c = norm6(code)
     lv = level(c)
     return {

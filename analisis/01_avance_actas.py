@@ -134,14 +134,10 @@ def resumen_serie(serie: pd.DataFrame) -> pd.DataFrame:
 
 
 def graficar(av: pd.DataFrame, serie: pd.DataFrame, salida: Path, corte: str) -> list:
-    try:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.dates as mdates
-        import matplotlib.pyplot as plt
-    except Exception:
-        print("(matplotlib no esta instalado: se omiten los graficos; instala con: pip install matplotlib)")
-        return []
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
     hechos = []
     # 1) porcentaje de actas en JEE por departamento y cargo
     piv = av.pivot(index="departamento", columns="cargo", values="pct_en_jee")
@@ -186,7 +182,7 @@ def main(argv=None) -> int:
     ap.add_argument("--data-dir", default="data")
     ap.add_argument("--top", type=int, default=10)
     ap.add_argument("--sin-graficos", action="store_true",
-                    help="no importa matplotlib (util si en este equipo su importacion falla); escribe solo tablas y CSV")
+                    help="no genera graficos: escribe solo tablas y CSV")
     args = ap.parse_args(argv)
 
     df = cargar(Path(args.data_dir))

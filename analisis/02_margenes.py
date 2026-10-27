@@ -171,14 +171,10 @@ def etiqueta(unidad: str) -> str:
 
 
 def graficar(mg: pd.DataFrame, salida: Path, factor: float, corte: str) -> list:
-    try:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-        from matplotlib.ticker import MaxNLocator
-    except Exception:
-        print("(matplotlib no esta disponible: se omiten los graficos)")
-        return []
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import MaxNLocator
     hechos = []
     cargos = sorted(mg["cargo"].unique())
     fig, axes = plt.subplots(1, len(cargos), figsize=(4.9 * len(cargos), 4.4), squeeze=False)

@@ -64,7 +64,7 @@ def split_especiales(rows: list[dict]) -> tuple[list[dict], list[dict]]:
 
 
 def check_participantes_ubicacion(rows: list[dict], totales: dict, pct_tol: float = 0.05) -> list[Issue]:
-    """*/participantes-ubicacion-geografica-nombre (regional/provincial).
+    """*/participantes-ubicacion-geografica-nombre (cualquier cargo).
 
     Aqui `totalVotosValidos` es en realidad el conteo de votos de cada fila, e incluye
     las filas de blancos (80) y nulos (81), que no traen porcentajeVotosValidos.
