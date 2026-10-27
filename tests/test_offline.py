@@ -1330,6 +1330,86 @@ def test_issue_es_inmutable():
     raise AssertionError("Issue deberia ser inmutable")
 
 
+class _Intermitente(_ClienteFalso):
+    """Falla con NotJsonError en la unidad 990101 mientras `fallar` sea True."""
+    fallar = True
+
+    def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
+        if dist == "990101" and self.fallar:
+            raise oc.NotJsonError("html")
+        return super().totales(id_eleccion, tipo_filtro, ambito, depto, prov, dist)
+
+
+def test_poller_unidad_fallida_queda_pendiente_y_se_reintenta_sin_transmision_nueva():
+    c = _Intermitente()
+    c.poner("990101", [_totales(1000, T2)], [_votos(600, 300)])
+    c.poner("990102", [_totales(1000, T2)], [_votos(600, 300)])
+    d = Path(tempfile.mkdtemp())
+    snaps, estado = d / "snapshots", Estado(d / "estado.json")
+    r1 = poller.ejecutar_ciclo(c, [D1, D2], ["regional"], estado, snaps)
+    assert r1["guardados"] == 1, r1
+    assert estado.es_pendiente("regional:990101") and not estado.es_pendiente("regional:990102")
+    c.fallar = False                                                    # misma transmision: solo se reintenta la pendiente
+    r2 = poller.ejecutar_ciclo(c, [D1, D2], ["regional"], estado, snaps)
+    assert (r2["guardados"], r2["omitido"]) == (1, False), r2
+    assert not estado.es_pendiente("regional:990101")
+    r3 = poller.ejecutar_ciclo(c, [D1, D2], ["regional"], estado, snaps)
+    assert r3["omitido"] is True, r3
+
+
+def test_poller_pendiente_se_limpia_si_el_corte_ya_estaba_guardado():
+    c = _Intermitente()
+    c.poner("990101", [_totales(1000, T2)], [_votos(600, 300)])
+    d = Path(tempfile.mkdtemp())
+    snaps, estado = d / "snapshots", Estado(d / "estado.json")
+    c.fallar = False
+    assert poller.ejecutar_ciclo(c, [D1], ["regional"], estado, snaps)["guardados"] == 1
+    c.tx, c.fallar = "2026-10-17T17:05:00.000Z", True                  # transmision nueva, pero la unidad falla
+    poller.ejecutar_ciclo(c, [D1], ["regional"], estado, snaps)
+    assert estado.es_pendiente("regional:990101")
+    c.fallar = False                                                    # el reintento encuentra el mismo corte ya guardado
+    r3 = poller.ejecutar_ciclo(c, [D1], ["regional"], estado, snaps)
+    assert (r3["sin_cambios"], r3["omitido"]) == (1, False), r3
+    assert not estado.es_pendiente("regional:990101"), "no debe quedar pendiente para siempre"
+    assert poller.ejecutar_ciclo(c, [D1], ["regional"], estado, snaps)["omitido"] is True
+
+
+def test_poller_ciclo_marca_bloqueado_solo_ante_desafio():
+    d = Path(tempfile.mkdtemp())
+    for exc, esperado in ((oc.ChallengeDetected("waf"), True), (oc.NotJsonError("html"), False)):
+        class Roto(_ClienteFalso):
+            def last_update(self):
+                raise exc
+        r = poller.ejecutar_ciclo(Roto(), [D1], ["regional"], Estado(d / "estado.json"), d / "snapshots")
+        assert r["bloqueado"] is esperado, (exc, r)
+
+
+def test_poller_main_termina_con_codigo_2_ante_desafio_anti_bots():
+    class Bloqueado(_ClienteFalso):
+        def last_update(self):
+            raise oc.ChallengeDetected("waf")
+
+    def no_dormir(segundos):
+        raise AssertionError("el poller no debia esperar al siguiente ciclo tras un desafio anti-bots")
+
+    d = tempfile.mkdtemp()
+    guardados = (poller.OnpeClient, poller.cargar_distritos, poller.time.sleep)
+    poller.OnpeClient = lambda log=None: Bloqueado()
+    poller.cargar_distritos = lambda client, provincia, cache_dir, refrescar=False: [D1]
+    poller.time.sleep = no_dormir
+    raiz = logging.getLogger()
+    antes = list(raiz.handlers)
+    try:
+        assert poller.main(["--data-dir", d, "--cargos", "regional"]) == 2                  # modo continuo
+        assert poller.main(["--data-dir", d, "--cargos", "regional", "--una-vez"]) == 2
+    finally:
+        poller.OnpeClient, poller.cargar_distritos, poller.time.sleep = guardados
+        for h in list(raiz.handlers):                                   # main() anade un FileHandler al logger raiz
+            if h not in antes:
+                raiz.removeHandler(h)
+                h.close()
+
+
 if __name__ == "__main__":
     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for f in pruebas:
