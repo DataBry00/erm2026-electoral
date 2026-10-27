@@ -64,17 +64,17 @@ def revisar_proceso(client: OnpeClient, estado: Estado) -> None:
     if not proceso:
         log.warning("No se pudo leer el proceso activo")
         return
-    if estado.datos["proceso_id"] not in (None, proceso["id"]):
+    if estado.proceso_visto() not in (None, proceso["id"]):
         log.warning("El proceso activo cambio: %s -> %s (%s). Revisa rutas e idEleccion.",
-                    estado.datos["proceso_id"], proceso["id"], proceso["acronimo"])
-    estado.datos["proceso_id"] = proceso["id"]
+                    estado.proceso_visto(), proceso["id"], proceso["acronimo"])
+    estado.marcar_proceso(proceso["id"])
     menu = client.elections_menu(proceso["id"]) or []
     actual = sorted({(m["idEleccion"], m["nombre"]) for m in menu if m.get("idEleccion")})
-    previo = [tuple(x) for x in estado.datos["menu"]]
+    previo = estado.menu_visto()
     if previo and actual != previo:
         nuevas = sorted(set(actual) - set(previo))
         log.warning("El menu de elecciones cambio. Nuevas: %s. Captura su HAR y anade la ruta a ROUTES.", nuevas)
-    estado.datos["menu"] = [list(x) for x in actual]
+    estado.marcar_menu(actual)
 
 
 def alcance_de(cargos: list, distritos: list) -> str:
@@ -136,7 +136,7 @@ def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Es
         return resumen
     ya_vista = bool(fecha and fecha == estado.transmision(alcance) and not forzar)
     unidades = {f"{c}:{d['ubigeo']}" for c in cargos for d in distritos}
-    propias = [k for k in estado.datos["pendientes"] if k in unidades]
+    propias = estado.pendientes_de(unidades)
     if ya_vista and not propias:
         log.info("Sin transmision nueva (%s). Ciclo omitido.", fecha)
         resumen["omitido"] = True

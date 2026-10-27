@@ -1410,6 +1410,21 @@ def test_poller_main_termina_con_codigo_2_ante_desafio_anti_bots():
                 h.close()
 
 
+def test_estado_encapsula_pendientes_proceso_y_menu():
+    d = Path(tempfile.mkdtemp())
+    e = Estado(d / "estado.json")
+    assert e.proceso_visto() is None and e.menu_visto() == []
+    e.marcar_proceso(7)
+    e.marcar_menu([(1, "REGIONAL"), (3, "PROVINCIAL")])
+    e.marcar_pendiente("regional:140103")
+    e.marcar_pendiente("distrital:140103")
+    e.guardar()
+    otro = Estado(d / "estado.json")
+    assert otro.proceso_visto() == 7
+    assert otro.menu_visto() == [(1, "REGIONAL"), (3, "PROVINCIAL")], "vuelve como tuplas aunque JSON guarde listas"
+    assert otro.pendientes_de({"regional:140103", "regional:999999"}) == ["regional:140103"]
+
+
 if __name__ == "__main__":
     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for f in pruebas:
