@@ -20,9 +20,9 @@ from pathlib import Path
 
 import pandas as pd
 
+from .constantes import CARGOS, CODIGO_BLANCO, CODIGO_NULO
 from .geo import tabla_nombres
 from .ubigeos import norm6
-from .validators import CODIGO_BLANCO, CODIGO_NULO
 
 
 def cargar_snapshots(directorio: Path, nombres: dict | None = None) -> pd.DataFrame:
@@ -191,7 +191,7 @@ def distritos_sin_votos(df: pd.DataFrame, cargo: str) -> pd.DataFrame:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data-dir", default="data")
-    ap.add_argument("--cargo", choices=["provincial", "regional", "consejero", "distrital"],
+    ap.add_argument("--cargo", choices=CARGOS,
                     help="limitar el reporte a un cargo")
     ap.add_argument("--top", type=int, default=10)
     args = ap.parse_args(argv)

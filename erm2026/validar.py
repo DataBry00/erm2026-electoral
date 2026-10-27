@@ -43,8 +43,8 @@ import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
 
+from .constantes import CARGOS, MAX_FALLOS_SEGUIDOS
 from .geo import cargar_distritos, cargar_distritos_departamento, resolver_departamento
 from .onpe_client import ROUTES, ChallengeDetected, OnpeClient, OnpeError
 from .snapshots import fecha_compacta
@@ -57,7 +57,6 @@ NIVEL = {"provincial": "ubigeo_nivel_02", "regional": "ubigeo_nivel_01",
          "consejero": "ubigeo_nivel_02", "distrital": "ubigeo_nivel_02"}
 # Cargos que no cubren todos los distritos de la provincia: los esperados salen del mapa de calor de su eleccion.
 CARGOS_CON_ELECCION_PARCIAL = frozenset({"consejero", "distrital"})
-MAX_FALLOS_SEGUIDOS = 5
 COLUMNAS_CSV = (["cargo", "grupo", "nombre", "distritos", "esperados", "faltan", "estado", "fecha_oficial",
                  "fecha_ultimo_snapshot"] + [f"dif_{c}" for c in CAMPOS]
                 + ["agrupaciones_con_dif", "max_abs_dif_votos", "detalle", "rezagados"])
@@ -87,7 +86,7 @@ def agrupar(ultimos: dict, cargo: str) -> dict:
     return grupos
 
 
-def distritos_con_eleccion(client, cargo: str, provincia: str) -> Optional[set]:
+def distritos_con_eleccion(client, cargo: str, provincia: str) -> set | None:
     """Distritos de la provincia que tienen ese cargo, segun el mapa de calor de su eleccion.
 
     No todos los distritos tienen todos los cargos (en Lima el mapa de calor distrital lista 42 de 43: falta el
@@ -121,7 +120,7 @@ def pedir_oficial(client, cargo: str, grupo: str) -> tuple:
     return t, client.participantes_ubicacion(cargo, nivel, n1=n1, n2=n2)
 
 
-def comparar(snaps: dict, oficial_t: dict, oficial_filas: Optional[list]) -> dict:
+def comparar(snaps: dict, oficial_t: dict, oficial_filas: list | None) -> dict:
     """Diferencias (snapshots - oficial) en totales y en votos por agrupacion. dif_votos=None si no hay filas oficiales."""
     dif_tot = {c: sum(int(s["totales"].get(c) or 0) for s in snaps.values()) - int(oficial_t.get(c) or 0)
                for c in CAMPOS}
@@ -144,7 +143,7 @@ def comparar(snaps: dict, oficial_t: dict, oficial_filas: Optional[list]) -> dic
     return {"dif_tot": dif_tot, "dif_votos": dif_votos, "nombres": nombres}
 
 
-def clasificar(comp: dict, fecha_oficial: str, fecha_ultimo: str, fecha_primero: Optional[str] = None) -> str:
+def clasificar(comp: dict, fecha_oficial: str, fecha_ultimo: str, fecha_primero: str | None = None) -> str:
     """OK / DESFASE / ERROR / AVISO. `fecha_primero` es el corte del snapshot MAS VIEJO del grupo (por defecto,
     el mismo `fecha_ultimo`: grupo de un solo corte). Si algun snapshot es mas viejo que el oficial, la
     diferencia puede ser un snapshot rezagado: DESFASE (recapturar), aunque otros snapshots ya esten al dia."""
@@ -209,8 +208,8 @@ def validar_grupo(client, cargo: str, grupo: str, snaps: dict, cache_dir: Path, 
     return fila
 
 
-def validar_grupos(client, snapshots_dir: Path, cargos: list, cache_dir: Path, excluir: Optional[dict] = None,
-                   departamentos: Optional[set] = None) -> tuple:
+def validar_grupos(client, snapshots_dir: Path, cargos: list, cache_dir: Path, excluir: dict | None = None,
+                   departamentos: set | None = None) -> tuple:
     """Valida todos los grupos con snapshots. Devuelve (filas, interrumpido)."""
     excluir = excluir or {}
     filas, fallos = [], 0
@@ -274,7 +273,7 @@ def _parse_excluir(items: list, ap: argparse.ArgumentParser) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Valida los snapshots contra los totales oficiales agregados de ONPE.")
     ap.add_argument("--data-dir", default="data", help="carpeta de datos (por defecto data)")
-    ap.add_argument("--cargos", nargs="+", default=["provincial", "regional"], choices=sorted(NIVEL),
+    ap.add_argument("--cargos", nargs="+", default=["provincial", "regional"], choices=CARGOS,
                     help="cargos a validar (por defecto provincial y regional; consejero y distrital son opcionales)")
     ap.add_argument("--departamento", nargs="+", metavar="DEP", help="solo los grupos de estos departamentos")
     ap.add_argument("--excluir-provincias", nargs="+", metavar="CARGO:PROVINCIA", default=[],

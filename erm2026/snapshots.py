@@ -7,7 +7,7 @@ import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 
 def escribir_atomico(ruta: Path, contenido: str) -> None:
@@ -55,25 +55,25 @@ class Estado:
     def guardar(self) -> None:
         escribir_atomico(self.ruta, json.dumps(self.datos, ensure_ascii=False, indent=1))
 
-    def ultimo_corte(self, clave: str) -> Optional[str]:
+    def ultimo_corte(self, clave: str) -> str | None:
         return self.datos["unidades"].get(clave)
 
     def marcar(self, clave: str, fecha: str) -> None:
         self.datos["unidades"][clave] = fecha
 
-    def huella(self, clave: str) -> Optional[str]:
+    def huella(self, clave: str) -> str | None:
         """Huella de contenido de la ultima lectura GUARDADA de la unidad (ver `huella_contenido`)."""
         return self.datos["huellas"].get(clave)
 
     def marcar_huella(self, clave: str, huella: str) -> None:
         self.datos["huellas"][clave] = huella
 
-    def transmision(self, alcance: Optional[str] = None) -> Optional[str]:
+    def transmision(self, alcance: str | None = None) -> str | None:
         """Ultima transmision vista. Con `alcance` (conjunto de unidades de una corrida) es la de ESE alcance;
         sin alcance, la global de siempre."""
         return self.datos["ultima_transmision"] if alcance is None else self.datos["transmisiones"].get(alcance)
 
-    def marcar_transmision(self, alcance: Optional[str], fecha: str) -> None:
+    def marcar_transmision(self, alcance: str | None, fecha: str) -> None:
         if alcance is None:
             self.datos["ultima_transmision"] = fecha
         else:

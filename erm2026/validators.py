@@ -7,21 +7,19 @@ Los invariantes marcados [VERIFICADO] se comprobaron con datos reales de ERM2026
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal
 
-# En los endpoints *-participantes-ubicacion-geografica-nombre las filas de votos en blanco
-# y nulos vienen como si fueran agrupaciones (codigos 80 y 81).
-CODIGO_BLANCO = "80"
-CODIGO_NULO = "81"
-CODIGOS_ESPECIALES = {CODIGO_BLANCO, CODIGO_NULO}
+from .constantes import CODIGOS_ESPECIALES
+
 # Diferencia maxima (en votos) entre la suma de todas las filas y totalVotosEmitidos que se tolera como AVISO,
 # y solo si los votos validos cuadran exactamente. Caso real: MIRAFLORES 140115 distrital, 95,429 filas contra
 # 95,430 emitidos, estable en dos cortes (20-oct-2026). Una lectura partida entre cortes difiere en actas enteras.
 TOLERANCIA_EMITIDOS = 2
 
 
-@dataclass
+@dataclass(frozen=True)
 class Issue:
-    level: str   # "ERROR" | "AVISO"
+    level: Literal["ERROR", "AVISO"]
     code: str
     message: str
 

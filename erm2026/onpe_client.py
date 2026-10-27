@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import random
 import time
-from typing import Callable, Optional
+from collections.abc import Callable
 
 from .ubigeos import norm6
 
@@ -68,7 +68,7 @@ def default_transport(method: str, url: str, params: dict, headers: dict, timeou
 
 
 class OnpeClient:
-    def __init__(self, transport: Optional[Transport] = None, min_interval: float = 0.6,
+    def __init__(self, transport: Transport | None = None, min_interval: float = 0.6,
                  max_retries: int = 4, base_url: str = BASE_URL, log: Callable[[str], None] = print):
         self.transport = transport or default_transport
         self.min_interval = min_interval
@@ -79,7 +79,7 @@ class OnpeClient:
         self._last = 0.0
 
     # ------------------------------------------------------------------ nucleo
-    def get(self, path: str, params: Optional[dict] = None, root: bool = False):
+    def get(self, path: str, params: dict | None = None, root: bool = False):
         """GET con pausa, reintentos y manejo de 204/202. Devuelve el cuerpo JSON completo o None.
 
         `root=True` resuelve la ruta contra el dominio (archivos estaticos) en vez de /presentacion-backend.
@@ -126,12 +126,12 @@ class OnpeClient:
             return payload
         raise ApiError(f"{path}: reintentos agotados")  # pragma: no cover
 
-    def data(self, path: str, params: Optional[dict] = None):
+    def data(self, path: str, params: dict | None = None):
         """Atajo: devuelve solo `data` (o None si 204)."""
         payload = self.get(path, params)
         return None if payload is None else payload.get("data")
 
-    def _sleep_backoff(self, attempt: int, retry_after: Optional[str], reason: str):
+    def _sleep_backoff(self, attempt: int, retry_after: str | None, reason: str):
         if retry_after and str(retry_after).isdigit():
             delay = min(ESPERA_MAXIMA, float(retry_after))
         else:
