@@ -19,7 +19,11 @@ def _escribir_atomico(ruta: Path, contenido: str) -> None:
 
 def fecha_compacta(fecha_iso: str) -> str:
     """'2026-10-12T21:00:31.822Z' -> '20261012T210031Z'."""
+    if not isinstance(fecha_iso, str):
+        raise ValueError(f"fecha invalida: {fecha_iso!r}")
     d = re.sub(r"\D", "", fecha_iso)[:14]
+    if len(d) < 14:
+        raise ValueError(f"fecha invalida (se esperaban al menos 14 digitos): {fecha_iso!r}")
     return f"{d[:8]}T{d[8:14]}Z"
 
 

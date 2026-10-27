@@ -34,7 +34,7 @@ def _close(a: float, b: float, tol: float) -> bool:
     return abs(a - b) <= tol
 
 
-def check_totales(t: dict, pct_tol: float = 0.01) -> list[Issue]:
+def check_totales(t: dict, pct_tol: float = 0.1) -> list[Issue]:
     """Totales de actas y votos de /resumen-general/totales (campo `data`).
 
     [VERIFICADO] contabilizadas + enviadasJee + pendientesJee == totalActas
@@ -48,7 +48,7 @@ def check_totales(t: dict, pct_tol: float = 0.01) -> list[Issue]:
                             f"contabilizadas+enviadasJee+pendientesJee={suma} != totalActas={t['totalActas']}"))
     if t["totalActas"]:
         pct = t["contabilizadas"] / t["totalActas"] * 100
-        if not _close(pct, t["actasContabilizadas"], pct_tol * 10):
+        if not _close(pct, t["actasContabilizadas"], pct_tol):
             issues.append(Issue("AVISO", "pct_actas",
                                 f"% calculado {pct:.3f} vs reportado {t['actasContabilizadas']}"))
     if t["totalVotosEmitidos"] < t["totalVotosValidos"]:

@@ -1180,6 +1180,49 @@ def test_geo_tabla_nombres_lee_solo_las_caches_de_distritos():
     assert geo.tabla_nombres(d) == {"070918": "MANITEA"}
 
 
+def test_cliente_retry_after_tiene_tope():
+    pausas = []
+    respuestas = iter([(429, {"retry-after": "3600"}, b""), (200, {}, b'{"success": true, "data": 1}')])
+    c = oc.OnpeClient(transport=lambda *a: next(respuestas), min_interval=0, log=lambda m: None)
+    original = oc.time.sleep
+    oc.time.sleep = pausas.append
+    try:
+        assert c.data("/x") == 1
+    finally:
+        oc.time.sleep = original
+    assert pausas and max(pausas) <= oc.ESPERA_MAXIMA, pausas
+
+
+def test_check_totales_pct_tol_se_aplica_tal_cual():
+    t = {"totalActas": 1000, "contabilizadas": 900, "enviadasJee": 50, "pendientesJee": 50,
+         "actasContabilizadas": 90.5, "totalVotosEmitidos": 100, "totalVotosValidos": 90}
+    assert [i.code for i in v.check_totales(t, pct_tol=0.1)] == ["pct_actas"]   # dif 0.5 > 0.1
+    t["actasContabilizadas"] = 90.05                                            # dif 0.05 <= 0.1
+    assert v.check_totales(t, pct_tol=0.1) == []
+    t["actasContabilizadas"] = 90.5
+    assert [i.code for i in v.check_totales(t)] == ["pct_actas"]                # el valor por defecto tambien es 0.1
+
+
+def test_norm6_rechaza_departamento_00():
+    for malo in ("0", "00", "000000", 0):
+        try:
+            norm6(malo)
+        except ValueError:
+            continue
+        raise AssertionError(f"norm6({malo!r}) debio fallar")
+    assert norm6(40000) == "040000" and norm6("140113") == "140113"
+
+
+def test_fecha_compacta_valida_la_entrada():
+    assert fecha_compacta("2026-10-12T21:00:31.822Z") == "20261012T210031Z"
+    for mala in ("", "2026-10-12", None):
+        try:
+            fecha_compacta(mala)
+        except ValueError:
+            continue
+        raise AssertionError(f"fecha_compacta({mala!r}) debio fallar")
+
+
 if __name__ == "__main__":
     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for f in pruebas:
