@@ -38,7 +38,7 @@ from typing import Optional
 
 from . import validators as v
 from .geo import cargar_distritos, cargar_distritos_departamento, filtrar_por_nombre
-from .onpe_client import ROUTES, ApiError, ChallengeDetected, OnpeClient, OnpeError
+from .onpe_client import ROUTES, ChallengeDetected, OnpeClient, OnpeError
 from .snapshots import Estado, guardar_snapshot, huella_contenido
 
 log = logging.getLogger("erm2026.poller")
@@ -124,7 +124,14 @@ def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Es
     cuarentena = Path(cuarentena) if cuarentena else Path(directorio).parent / "cuarentena"
     resumen = {"guardados": 0, "sin_cambios": 0, "iguales": 0, "vacios": 0, "con_problemas": 0, "cuarentena": 0,
                "omitido": False}
-    fecha = (client.last_update() or {}).get("fechaProceso")
+    try:
+        fecha = (client.last_update() or {}).get("fechaProceso")
+    except ChallengeDetected as exc:
+        log.error("Desafio anti-bots: %s. Ciclo detenido; no se reintenta.", exc)
+        return resumen
+    except OnpeError as exc:
+        log.error("No se pudo consultar la ultima transmision (%s). Ciclo omitido.", exc)
+        return resumen
     ya_vista = bool(fecha and fecha == estado.transmision(alcance) and not forzar)
     unidades = {f"{c}:{d['ubigeo']}" for c in cargos for d in distritos}
     propias = [k for k in estado.datos["pendientes"] if k in unidades]
@@ -136,7 +143,13 @@ def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Es
         log.info("Sin transmision nueva (%s): se reintentan %d unidad(es) pendientes.",
                  fecha, len(propias))
     else:
-        revisar_proceso(client, estado)
+        try:
+            revisar_proceso(client, estado)
+        except ChallengeDetected as exc:
+            log.error("Desafio anti-bots: %s. Ciclo detenido; no se reintenta.", exc)
+            return resumen
+        except OnpeError as exc:
+            log.warning("No se pudo revisar el proceso activo (%s); se sigue con la descarga.", exc)
     fallos = 0
     for cargo in cargos:
         id_eleccion = ROUTES[cargo]["idEleccion"]
@@ -206,7 +219,7 @@ def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Es
             except ChallengeDetected as exc:
                 log.error("Desafio anti-bots: %s. Ciclo detenido; no se reintenta.", exc)
                 return resumen
-            except ApiError as exc:
+            except OnpeError as exc:
                 fallos += 1
                 log.error("%s %s: %s", cargo, d["distrito"], exc)
                 if fallos >= MAX_FALLOS_SEGUIDOS:

@@ -1223,6 +1223,83 @@ def test_fecha_compacta_valida_la_entrada():
         raise AssertionError(f"fecha_compacta({mala!r}) debio fallar")
 
 
+def test_poller_errores_de_onpe_no_matan_el_ciclo():
+    d = Path(tempfile.mkdtemp())
+    for exc in (oc.NotJsonError("html de la SPA"), oc.ApiError("HTTP 503"), oc.ChallengeDetected("waf")):
+        class Roto(_ClienteFalso):
+            def last_update(self):
+                raise exc
+        estado = Estado(d / "estado.json")
+        r = poller.ejecutar_ciclo(Roto(), [D1], ["regional"], estado, d / "snapshots")
+        assert r["guardados"] == 0 and r["omitido"] is False, (exc, r)
+        assert estado.transmision(None) is None, "un ciclo fallido no marca la transmision como vista"
+
+
+def test_poller_unidad_con_respuesta_no_json_no_detiene_a_las_demas():
+    class Roto(_ClienteFalso):
+        def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
+            if dist == "990101":
+                raise oc.NotJsonError("html")
+            return super().totales(id_eleccion, tipo_filtro, ambito, depto, prov, dist)
+    c = Roto()
+    c.poner("990101", [_totales(1000, T2)], [_votos(600, 300)])
+    c.poner("990102", [_totales(1000, T2)], [_votos(600, 300)])
+    d = Path(tempfile.mkdtemp())
+    estado = Estado(d / "estado.json")
+    r = poller.ejecutar_ciclo(c, [D1, D2], ["regional"], estado, d / "snapshots")
+    assert r["guardados"] == 1, r
+    assert estado.ultimo_corte("regional:990101") is None
+    assert estado.ultimo_corte("regional:990102") == T2
+
+
+def test_poller_falla_el_chequeo_del_proceso_pero_sigue_descargando():
+    class Roto(_ClienteFalso):
+        def active_process(self):
+            raise oc.NotJsonError("html")
+    c = Roto()
+    c.poner("990101", [_totales(1000, T2)], [_votos(600, 300)])
+    d = Path(tempfile.mkdtemp())
+    r = poller.ejecutar_ciclo(c, [D1], ["regional"], Estado(d / "estado.json"), d / "snapshots")
+    assert r["guardados"] == 1, r
+
+
+def test_geo_cache_ilegible_se_vuelve_a_leer_y_se_reescribe():
+    c = cliente()
+    d = Path(tempfile.mkdtemp())
+    (d / "distritos_140100.json").write_text('[{"ubigeo": "1401', encoding="utf-8")   # cache truncada
+    cap = _Captura()
+    logger = logging.getLogger("erm2026.geo")
+    logger.addHandler(cap)
+    try:
+        filas = geo.cargar_distritos(c, "140100", d)
+    finally:
+        logger.removeHandler(cap)
+    assert len(filas) == 43
+    assert any("distritos_140100.json" in m for m in cap.mensajes), cap.mensajes
+    assert len(json.loads((d / "distritos_140100.json").read_text(encoding="utf-8"))) == 43
+    assert not list(d.glob("*.tmp")), "no debe quedar el temporal de la escritura atomica"
+
+
+def test_evolucion_no_parte_un_distrito_cuyo_nombre_cambia_entre_cortes():
+    import pandas as pd
+
+    def fila(corte, nombre, cod, ag, votos):
+        return {"fecha_actualizacion": pd.Timestamp(corte), "cargo": "provincial", "ubigeo": "990101",
+                "distrito": nombre, "codigo_agrupacion": cod, "agrupacion": ag, "votos": votos,
+                "pct_validos": 50.0, "es_blanco": False, "es_nulo": False}
+    df = pd.DataFrame([
+        fila(T1, "(sin nombre 990101)", "1", "PARTIDO A", 100), fila(T1, "(sin nombre 990101)", "2", "PARTIDO B", 50),
+        fila(T1, "(sin nombre 990101)", "3", "PARTIDO C", 20),
+        fila(T2, "DIST UNO", "1", "PARTIDO A", 130), fila(T2, "DIST UNO", "2", "PARTIDO B", 60),
+        fila(T2, "DIST UNO", "3", "PARTIDO C", pd.NA)])
+    df["votos"] = df["votos"].astype("Int64")
+    vacio = pd.DataFrame(columns=analytics.COLUMNAS_RUPTURA)
+    ev = analytics.evolucion_por_distrito(df, "provincial", rupturas=vacio)
+    assert len(ev) == 3, ev
+    assert set(ev["distrito"]) == {"DIST UNO"}, "se usa el nombre del corte mas reciente"
+    assert dict(zip(ev["agrupacion"], ev["dif_votos"])) == {"PARTIDO A": 30, "PARTIDO B": 10, "PARTIDO C": -20}
+
+
 if __name__ == "__main__":
     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for f in pruebas:

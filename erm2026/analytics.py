@@ -126,27 +126,29 @@ def marcar_rupturas(df: pd.DataFrame, rupturas: pd.DataFrame | None = None) -> p
 def evolucion_por_distrito(df: pd.DataFrame, cargo: str, rupturas: pd.DataFrame | None = None) -> pd.DataFrame:
     """Para cada distrito compara su primer y ultimo corte (del MISMO distrito y cargo).
 
+    El distrito se identifica por ubigeo y las agrupaciones por su codigo: un nombre que cambie entre cortes
+    (p. ej. por el parche de nombres) no parte la serie. El nombre mostrado es el del corte mas reciente.
     `cruza_ruptura` = True si esa serie tiene una ruptura entre ambos cortes: la diferencia no es un cambio real.
     """
     rup = detectar_rupturas(df) if rupturas is None else rupturas
     rup = rup[rup["cargo"] == cargo]
-    rotas = set(zip(rup["ubigeo"], rup["agrupacion"]))
+    rotas = set(zip(rup["ubigeo"], rup["codigo_agrupacion"]))
     d = solo_agrupaciones(df[df["cargo"] == cargo])
     filas = []
-    for (ubigeo, distrito), g in d.groupby(["ubigeo", "distrito"]):
+    for ubigeo, g in d.groupby("ubigeo"):
         cortes = sorted(g["fecha_actualizacion"].unique())
         if len(cortes) < 2:
             continue
-        ini = g[g["fecha_actualizacion"] == cortes[0]].set_index("agrupacion")
-        fin = g[g["fecha_actualizacion"] == cortes[-1]].set_index("agrupacion")
-        comun = ini.index.intersection(fin.index)
-        for ag in comun:
-            filas.append({"ubigeo": ubigeo, "distrito": distrito, "agrupacion": ag,
+        distrito = g.sort_values("fecha_actualizacion")["distrito"].iloc[-1]
+        ini = g[g["fecha_actualizacion"] == cortes[0]].set_index("codigo_agrupacion")
+        fin = g[g["fecha_actualizacion"] == cortes[-1]].set_index("codigo_agrupacion")
+        for cod in ini.index.intersection(fin.index):
+            v0, v1 = _ent(ini.loc[cod, "votos"]), _ent(fin.loc[cod, "votos"])
+            filas.append({"ubigeo": ubigeo, "distrito": distrito, "agrupacion": fin.loc[cod, "agrupacion"],
                           "corte_inicial": cortes[0], "corte_final": cortes[-1],
-                          "votos_inicial": int(ini.loc[ag, "votos"]), "votos_final": int(fin.loc[ag, "votos"]),
-                          "dif_votos": int(fin.loc[ag, "votos"]) - int(ini.loc[ag, "votos"]),
-                          "pct_inicial": ini.loc[ag, "pct_validos"], "pct_final": fin.loc[ag, "pct_validos"],
-                          "cruza_ruptura": (ubigeo, ag) in rotas})
+                          "votos_inicial": v0, "votos_final": v1, "dif_votos": v1 - v0,
+                          "pct_inicial": ini.loc[cod, "pct_validos"], "pct_final": fin.loc[cod, "pct_validos"],
+                          "cruza_ruptura": (ubigeo, cod) in rotas})
     out = pd.DataFrame(filas)
     return out.sort_values("dif_votos", ascending=False).reset_index(drop=True) if not out.empty else out
 

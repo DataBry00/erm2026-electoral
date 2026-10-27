@@ -12,6 +12,7 @@ from typing import Iterable, Optional
 import logging
 
 from .onpe_client import OnpeClient, OnpeError
+from .snapshots import escribir_atomico
 from .ubigeos import ONPE_DEPARTAMENTOS, name_key, norm6
 
 log = logging.getLogger(__name__)
@@ -73,7 +74,10 @@ def cargar_distritos(client: OnpeClient, provincia: str = "140100",
     provincia = norm6(provincia)
     cache = Path(cache_dir) / f"distritos_{provincia}.json"
     if cache.exists() and not refrescar:
-        return json.loads(cache.read_text(encoding="utf-8"))
+        try:
+            return json.loads(cache.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            log.warning("Cache %s ilegible (%s); se vuelve a leer desde ONPE", cache, e)
     geo = client.geodata("provincias", provincia)
     if not geo or "features" not in geo:
         raise OnpeError(f"No se pudo obtener el GeoJSON de la provincia {provincia}")
@@ -120,8 +124,7 @@ def cargar_distritos(client: OnpeClient, provincia: str = "140100",
         ref = props[0] if props else base
         filas.append({"ubigeo": ub, "distrito": nombre, "provincia": ref["PROVINCIA"],
                       "departamento": ref["DEPARTAMEN"], "n1": n1, "n2": n2, "fuente_nombre": fuente})
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps(filas, ensure_ascii=False, indent=1), encoding="utf-8")
+    escribir_atomico(cache, json.dumps(filas, ensure_ascii=False, indent=1))
     return filas
 
 
