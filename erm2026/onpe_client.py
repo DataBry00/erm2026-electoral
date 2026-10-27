@@ -248,24 +248,3 @@ class OnpeClient:
             "idAmbitoGeografico": ambito, "tipoFiltro": tipo_filtro,
             "ubigeoNivel01": norm6(n01) if n01 else None, "ubigeoNivel02": norm6(n02) if n02 else None,
         })
-
-
-def discover_hierarchy(client: OnpeClient, id_eleccion: int = 3, depto_filter: Optional[list] = None) -> dict:
-    """Descubre departamentos -> provincias -> distritos usando solo endpoints abiertos.
-
-    Devuelve {'departamentos': {cod: nombre}, 'provincias': {dep: [cod,...]},
-              'distritos': {prov: [cod,...]}}.
-    Costo: 1 + 25 + ~200 peticiones para todo el pais; usa `depto_filter` para pilotos.
-    """
-    deps = {norm6(d["ubigeo"]): d["nombre"] for d in client.departamentos(id_eleccion)}
-    if depto_filter:
-        wanted = {norm6(x) for x in depto_filter}
-        deps = {k: v for k, v in deps.items() if k in wanted}
-    provs, dists = {}, {}
-    for dep in deps:
-        rows = client.participacion_ubigeos_total("ubigeo_nivel_01", n01=dep) or []
-        provs[dep] = sorted({norm6(r["ubigeoNivel02"]) for r in rows if r.get("ubigeoNivel02")})
-        for prov in provs[dep]:
-            rows = client.mapa_calor(id_eleccion, "ubigeo_nivel_02", n01=dep, n02=prov) or []
-            dists[prov] = sorted({norm6(r["ubigeoNivel03"]) for r in rows if r.get("ubigeoNivel03")})
-    return {"departamentos": deps, "provincias": provs, "distritos": dists}

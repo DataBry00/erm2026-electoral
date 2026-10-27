@@ -75,7 +75,7 @@ def cargar_ultimos(snapshots_dir: Path, cargo: str) -> dict:
         s = json.loads(f.read_text(encoding="utf-8"))
         ub, clave = norm6(s["meta"]["ubigeo"]), fecha_compacta(s["meta"]["fecha_actualizacion"])
         if ub not in ultimos or clave > ultimos[ub]["_clave"]:
-            s["_clave"], s["_archivo"] = clave, f.name
+            s["_clave"] = clave
             ultimos[ub] = s
     return ultimos
 

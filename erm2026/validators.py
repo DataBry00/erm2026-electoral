@@ -2,8 +2,7 @@
 
 Cada funcion devuelve una lista de `Issue`. Lista vacia = todo coherente.
 Los invariantes marcados [VERIFICADO] se comprobaron con datos reales de ERM2026
-(capturas del 12-oct-2026); los marcados [ESPERADO] son logicos pero no se han
-contrastado empiricamente: tratarlos como alertas, no como errores duros.
+(capturas del 12-oct-2026).
 """
 from __future__ import annotations
 
@@ -57,23 +56,6 @@ def check_totales(t: dict, pct_tol: float = 0.1) -> list[Issue]:
     return issues
 
 
-def check_participantes_resumen(rows: list[dict], totales: dict, pct_tol: float = 0.05) -> list[Issue]:
-    """/resumen-general/participantes: solo agrupaciones (sin blancos ni nulos).
-
-    [VERIFICADO] suma(totalVotosValidos) == totales.totalVotosValidos
-    [VERIFICADO] suma(porcentajeVotosValidos) ~= 100
-    """
-    issues = []
-    s = sum(r["totalVotosValidos"] for r in rows)
-    if s != totales["totalVotosValidos"]:
-        issues.append(Issue("ERROR", "suma_votos_validos",
-                            f"suma agrupaciones={s} != totalVotosValidos={totales['totalVotosValidos']}"))
-    p = sum(r.get("porcentajeVotosValidos", 0) for r in rows)
-    if not _close(p, 100.0, pct_tol):
-        issues.append(Issue("AVISO", "suma_pct_validos", f"suma % validos={p:.3f}"))
-    return issues
-
-
 def split_especiales(rows: list[dict]) -> tuple[list[dict], list[dict]]:
     """Separa (agrupaciones, [blancos y nulos]) usando los codigos 80/81."""
     normales = [r for r in rows if str(r["codigoAgrupacionPolitica"]) not in CODIGOS_ESPECIALES]
@@ -113,41 +95,4 @@ def check_participantes_ubicacion(rows: list[dict], totales: dict, pct_tol: floa
     if len(especiales) != 2:
         issues.append(Issue("AVISO", "filas_especiales",
                             f"se esperaban 2 filas (80 y 81) y hay {len(especiales)}"))
-    return issues
-
-
-def check_mesa_totales(mesa: dict, totales: dict) -> list[Issue]:
-    """/mesa/totales vs /resumen-general/totales.
-
-    [VERIFICADO en 2 casos con pendientes=0 y noInstaladas=0] mesasInstaladas == totalActas
-    [ESPERADO] instaladas + noInstaladas + pendientes == totalActas cuando hay mesas sin instalar.
-    """
-    issues = []
-    suma = mesa["mesasInstaladas"] + mesa["mesasNoInstaladas"] + mesa["mesasPendientes"]
-    if suma != totales["totalActas"]:
-        level = "ERROR" if mesa["mesasNoInstaladas"] == 0 and mesa["mesasPendientes"] == 0 else "AVISO"
-        issues.append(Issue(level, "mesas_vs_actas",
-                            f"instaladas+noInstaladas+pendientes={suma} != totalActas={totales['totalActas']}"))
-    return issues
-
-
-def check_same_snapshot(*totales: dict) -> list[Issue]:
-    """Avisa si las respuestas comparadas vienen de transmisiones distintas (fechaActualizacion)."""
-    fechas = {t.get("fechaActualizacion") for t in totales}
-    if len(fechas) > 1:
-        return [Issue("AVISO", "snapshots_distintos",
-                      f"fechaActualizacion distintas: {sorted(map(str, fechas))}. Compara solo datos del mismo corte.")]
-    return []
-
-
-def check_hierarchy(parent: dict, children: list[dict]) -> list[Issue]:
-    """[ESPERADO] La suma de actas y votos de los hijos iguala al padre (mismo corte).
-
-    Solo es valido si todas las respuestas comparten fechaActualizacion.
-    """
-    issues = check_same_snapshot(parent, *children)
-    for campo in ("totalActas", "contabilizadas", "enviadasJee", "totalVotosEmitidos", "totalVotosValidos"):
-        s = sum(c[campo] for c in children)
-        if s != parent[campo]:
-            issues.append(Issue("AVISO", f"jerarquia_{campo}", f"suma hijos={s} != padre={parent[campo]}"))
     return issues
