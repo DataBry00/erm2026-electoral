@@ -13,6 +13,7 @@ import json
 import logging
 import re
 import unicodedata
+from collections.abc import Iterable
 from pathlib import Path
 
 from .constantes import DIR_UBIGEOS
@@ -80,23 +81,28 @@ def name_key(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+def sin_ambiguos(pares: Iterable[tuple[str, str]]) -> tuple[dict[str, str], set[str]]:
+    """De pares (ubigeo, nombre) devuelve ({ubigeo: nombre} sin los ambiguos, {ubigeos descartados}).
+
+    No se adivina: un ubigeo que aparece con dos nombres distintos queda fuera de la tabla."""
+    nombres: dict[str, set[str]] = {}
+    for ub, nombre in pares:
+        nombres.setdefault(ub, set()).add(nombre)
+    tabla = {ub: next(iter(n)) for ub, n in nombres.items() if len(n) == 1}
+    return tabla, {ub for ub, n in nombres.items() if len(n) > 1}
+
+
 def tabla_nombres(cache_dir: Path = DIR_UBIGEOS) -> dict[str, str]:
     """{ubigeo: nombre del distrito} leido de las caches `distritos_*.json` (nunca de v1.json ni de la red).
 
     Sirve para que los analisis rotulen por ubigeo sin depender del nombre guardado en cada snapshot, que puede
     ser anterior al parche de nombres. Una cache ilegible se salta con aviso; un ubigeo con nombres distintos
     en varias caches queda fuera (no se adivina)."""
-    tabla: dict[str, str] = {}
-    dudosos: set[str] = set()
+    pares: list[tuple[str, str]] = []
     for ruta in sorted(Path(cache_dir).glob("distritos_*.json")):
         try:
             for f in json.loads(ruta.read_text(encoding="utf-8")):
-                ub, nombre = norm6(f["ubigeo"]), f["distrito"]
-                if tabla.get(ub, nombre) != nombre:
-                    dudosos.add(ub)
-                tabla[ub] = nombre
+                pares.append((norm6(f["ubigeo"]), f["distrito"]))
         except (OSError, ValueError, KeyError, TypeError) as e:
             log.warning("No se pudo leer la cache %s (%s)", ruta, e)
-    for ub in dudosos:
-        tabla.pop(ub, None)
-    return tabla
+    return sin_ambiguos(pares)[0]
