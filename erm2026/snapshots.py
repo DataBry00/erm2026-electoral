@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+from collections.abc import Iterator
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -118,3 +119,13 @@ def guardar_snapshot(directorio: Path, meta: dict, totales: dict, filas: list, p
                "problemas": [str(p) for p in problemas]}
     escribir_atomico(ruta, json.dumps(payload, ensure_ascii=False, indent=1))
     return ruta
+
+
+def leer_snapshots(directorio: Path, cargo: str | None = None) -> Iterator[tuple[Path, dict]]:
+    """Lee los snapshots de `directorio` en orden de nombre (cargo, ubigeo, corte) y genera (ruta, contenido).
+
+    Con `cargo` solo los de ese cargo. Un archivo ilegible lanza ValueError: los snapshots se escriben de forma
+    atomica, asi que uno roto indica un problema real que no se debe ocultar."""
+    patron = f"{cargo}_*.json" if cargo else "*.json"
+    for ruta in sorted(Path(directorio).glob(patron)):
+        yield ruta, json.loads(ruta.read_text(encoding="utf-8"))

@@ -31,7 +31,6 @@ en votos validos de agrupaciones a ese corte, no un resultado oficial.
 from __future__ import annotations
 
 import argparse
-import json
 import re
 from pathlib import Path
 
@@ -41,14 +40,14 @@ import pandas as pd
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # para importar erm2026 desde analisis/
 from erm2026.constantes import CARGOS, CODIGOS_ESPECIALES
+from erm2026.snapshots import leer_snapshots
 from erm2026.ubigeos import norm6, tabla_nombres
 
 
 def cargar(data_dir: Path):
     votos, tots = [], []
     nombres_distrito = tabla_nombres(Path(data_dir) / "ubigeos")   # rotula por ubigeo, no por el nombre del snapshot
-    for ruta in sorted((Path(data_dir) / "snapshots").glob("*.json")):
-        s = json.loads(ruta.read_text(encoding="utf-8"))
+    for _, s in leer_snapshots(Path(data_dir) / "snapshots"):
         m, t = s["meta"], s["totales"]
         base = {"cargo": m["cargo"], "ubigeo": m["ubigeo"], "distrito": nombres_distrito.get(norm6(m["ubigeo"]), m["distrito"]), "provincia": m["provincia"],
                 "departamento": m["departamento"], "corte": pd.Timestamp(m["fecha_actualizacion"])}

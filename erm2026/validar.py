@@ -37,7 +37,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import json
 import logging
 import sys
 from collections import Counter
@@ -47,7 +46,7 @@ from pathlib import Path
 from .constantes import CARGOS, MAX_FALLOS_SEGUIDOS
 from .geo import cargar_distritos, cargar_distritos_departamento, resolver_departamento
 from .onpe_client import ROUTES, ChallengeDetected, OnpeClient, OnpeError
-from .snapshots import fecha_compacta
+from .snapshots import fecha_compacta, leer_snapshots
 from .ubigeos import ONPE_DEPARTAMENTOS, norm6, parents
 
 log = logging.getLogger("erm2026.validar")
@@ -70,8 +69,7 @@ def grupo_de(cargo: str, ubigeo: str) -> str:
 def cargar_ultimos(snapshots_dir: Path, cargo: str) -> dict:
     """Ultimo snapshot (por fecha de actualizacion) de cada distrito para un cargo: {ubigeo: snapshot}."""
     ultimos: dict = {}
-    for f in sorted(Path(snapshots_dir).glob(f"{cargo}_*.json")):
-        s = json.loads(f.read_text(encoding="utf-8"))
+    for _, s in leer_snapshots(snapshots_dir, cargo):
         ub, clave = norm6(s["meta"]["ubigeo"]), fecha_compacta(s["meta"]["fecha_actualizacion"])
         if ub not in ultimos or clave > ultimos[ub]["_clave"]:
             s["_clave"] = clave

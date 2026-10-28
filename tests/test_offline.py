@@ -1506,6 +1506,17 @@ def test_procesar_unidad_devuelve_que_paso():
     assert poller._procesar_unidad(c, "regional", D1, clave, estado, **destino) == "sin_cambios"  # mismo corte ya visto
 
 
+def test_leer_snapshots_en_orden_y_filtrado_por_cargo():
+    from erm2026.snapshots import guardar_snapshot, leer_snapshots
+    d = Path(tempfile.mkdtemp())
+    for cargo, ub, fecha in (("regional", "990102", T2), ("provincial", "990101", T1), ("regional", "990101", T1)):
+        guardar_snapshot(d, {"cargo": cargo, "ubigeo": ub}, {"fechaActualizacion": fecha}, [], [])
+    nombres = [ruta.name for ruta, _ in leer_snapshots(d)]
+    assert len(nombres) == 3 and nombres == sorted(nombres), nombres
+    regionales = [s["meta"]["ubigeo"] for _, s in leer_snapshots(d, "regional")]
+    assert regionales == ["990101", "990102"], regionales
+
+
 if __name__ == "__main__":
     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for f in pruebas:
