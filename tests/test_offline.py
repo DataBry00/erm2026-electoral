@@ -1450,6 +1450,62 @@ def test_ubigeos_sin_ambiguos_descarta_los_que_tienen_nombres_distintos():
     assert tabla == {"070916": "A"} and dudosos == {"070918"}, (tabla, dudosos)
 
 
+class _FallaSalvo(_ClienteFalso):
+    """Toda unidad falla con NotJsonError salvo las de `bien`; cuenta las peticiones de totales."""
+
+    def __init__(self, bien=()):
+        super().__init__()
+        self.bien = set(bien)
+        self.llamadas = 0
+
+    def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
+        self.llamadas += 1
+        if dist not in self.bien:
+            raise oc.NotJsonError("html")
+        return super().totales(id_eleccion, tipo_filtro, ambito, depto, prov, dist)
+
+
+def _distritos(n):
+    return [_dist(f"9901{i:02d}", f"DIST {i}") for i in range(1, n + 1)]
+
+
+def test_poller_se_detiene_tras_cinco_fallos_seguidos():
+    c = _FallaSalvo()
+    d = Path(tempfile.mkdtemp())
+    estado = Estado(d / "estado.json")
+    r = poller.ejecutar_ciclo(c, _distritos(6), ["regional"], estado, d / "snapshots")
+    assert c.llamadas == 5, "tras 5 fallos seguidos no se pide la sexta unidad"
+    assert r["guardados"] == 0
+    assert estado.transmision(None) is None, "un ciclo detenido no marca la transmision como vista"
+
+
+def test_poller_un_guardado_reinicia_la_cuenta_de_fallos():
+    c = _FallaSalvo(bien={"990105"})
+    c.poner("990105", [_totales(1000, T2)], [_votos(600, 300)])
+    d = Path(tempfile.mkdtemp())
+    estado = Estado(d / "estado.json")
+    r = poller.ejecutar_ciclo(c, _distritos(9), ["regional"], estado, d / "snapshots")
+    assert c.llamadas == 9, "4 fallos, un guardado y otros 4: nunca llega a 5 seguidos"
+    assert r["guardados"] == 1, r
+    assert estado.transmision(None) == c.tx, "el ciclo termino completo"
+
+
+def test_procesar_unidad_devuelve_que_paso():
+    class Sin204(_ClienteFalso):
+        def totales(self, *args, **kwargs):
+            return None
+    d = Path(tempfile.mkdtemp())
+    estado = Estado(d / "estado.json")
+    destino = dict(directorio=d / "snapshots", cuarentena=d / "cuarentena", forzar=False)
+    assert poller._procesar_unidad(Sin204(), "regional", D1, "regional:990101", estado, **destino) == "vacio"
+    c = _ClienteFalso()
+    c.poner("990101", [_totales(1000, T1), _totales(1000, T2), _totales(1000, T2)], [_votos(600, 300)])
+    clave = "regional:990101"
+    assert poller._procesar_unidad(c, "regional", D1, clave, estado, **destino) == "guardado"
+    assert poller._procesar_unidad(c, "regional", D1, clave, estado, **destino) == "igual"       # corte nuevo, mismos datos
+    assert poller._procesar_unidad(c, "regional", D1, clave, estado, **destino) == "sin_cambios"  # mismo corte ya visto
+
+
 if __name__ == "__main__":
     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for f in pruebas:
