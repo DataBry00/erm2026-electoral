@@ -41,8 +41,7 @@ import pandas as pd
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # para importar erm2026 desde analisis/
 from erm2026.constantes import CARGOS, CODIGOS_ESPECIALES
-from erm2026.geo import tabla_nombres
-from erm2026.ubigeos import norm6
+from erm2026.ubigeos import norm6, tabla_nombres
 
 
 def cargar(data_dir: Path):

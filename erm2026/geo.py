@@ -188,25 +188,3 @@ def filtrar_por_nombre(filas: Iterable[dict], nombres: Iterable[str] | None) -> 
         raise OnpeError(f"Distritos no encontrados en la provincia: {faltan}. "
                         f"Disponibles: {sorted(indice)}")
     return elegidos
-
-
-def tabla_nombres(cache_dir: Path = DIR_UBIGEOS) -> dict[str, str]:
-    """{ubigeo: nombre del distrito} leido de las caches `distritos_*.json` (nunca de v1.json ni de la red).
-
-    Sirve para que los analisis rotulen por ubigeo sin depender del nombre guardado en cada snapshot, que puede
-    ser anterior al parche de nombres. Una cache ilegible se salta con aviso; un ubigeo con nombres distintos
-    en varias caches queda fuera (no se adivina)."""
-    tabla: dict[str, str] = {}
-    dudosos: set[str] = set()
-    for ruta in sorted(Path(cache_dir).glob("distritos_*.json")):
-        try:
-            for f in json.loads(ruta.read_text(encoding="utf-8")):
-                ub, nombre = norm6(f["ubigeo"]), f["distrito"]
-                if tabla.get(ub, nombre) != nombre:
-                    dudosos.add(ub)
-                tabla[ub] = nombre
-        except (OSError, ValueError, KeyError, TypeError) as e:
-            log.warning("No se pudo leer la cache %s (%s)", ruta, e)
-    for ub in dudosos:
-        tabla.pop(ub, None)
-    return tabla

@@ -21,14 +21,13 @@ from pathlib import Path
 import pandas as pd
 
 from .constantes import CARGOS, CODIGO_BLANCO, CODIGO_NULO
-from .geo import tabla_nombres
-from .ubigeos import norm6
+from .ubigeos import norm6, tabla_nombres
 
 
 def cargar_snapshots(directorio: Path, nombres: dict | None = None) -> pd.DataFrame:
     """Aplana todos los snapshots en un DataFrame tidy. Vacio si no hay archivos.
 
-    `nombres` ({ubigeo: distrito}, ver `geo.tabla_nombres`) rotula cada distrito por su ubigeo y no por el nombre
+    `nombres` ({ubigeo: distrito}, ver `ubigeos.tabla_nombres`) rotula cada distrito por su ubigeo y no por el nombre
     guardado en el snapshot, que puede ser anterior al parche de nombres."""
     nombres = nombres or {}
     registros = []
