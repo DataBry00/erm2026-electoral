@@ -18,7 +18,7 @@ FIX = ROOT / "tests" / "fixtures"
 
 from erm2026 import analytics, geo, onpe_client as oc, poller, validar, validators as v  # noqa: E402
 from erm2026.snapshots import Estado, fecha_compacta  # noqa: E402
-from erm2026.ubigeos import norm6  # noqa: E402
+from erm2026.ubigeos import norm6, tabla_nombres  # noqa: E402
 
 FIXTURES = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in FIX.glob("*.json")}
 
@@ -1166,10 +1166,10 @@ def test_geo_tabla_nombres_lee_solo_las_caches_de_distritos():
     (d / "distritos_120100.json").write_text("{roto", encoding="utf-8")          # cache ilegible: se salta con aviso
     (d / "v1.json").write_text(json.dumps([{"c_ubigeo": "999999", "c_nombre": "NO"}]), encoding="utf-8")  # no es cache
     cap = _Captura()
-    logger = logging.getLogger("erm2026.geo")
+    logger = logging.getLogger("erm2026.ubigeos")
     logger.addHandler(cap)
     try:
-        t = geo.tabla_nombres(d)
+        t = tabla_nombres(d)
     finally:
         logger.removeHandler(cap)
     assert t == {"070916": "KUMPIRUSHIATO", "070918": "MANITEA"}, t
@@ -1177,7 +1177,7 @@ def test_geo_tabla_nombres_lee_solo_las_caches_de_distritos():
     # el mismo ubigeo con nombres distintos en dos caches queda fuera: no se adivina
     (d / "distritos_120100.json").unlink()
     (d / "distritos_999999.json").write_text(json.dumps([{"ubigeo": "070916", "distrito": "OTRO"}]), encoding="utf-8")
-    assert geo.tabla_nombres(d) == {"070918": "MANITEA"}
+    assert tabla_nombres(d) == {"070918": "MANITEA"}
 
 
 def test_cliente_retry_after_tiene_tope():
@@ -1423,6 +1423,14 @@ def test_estado_encapsula_pendientes_proceso_y_menu():
     assert otro.proceso_visto() == 7
     assert otro.menu_visto() == [(1, "REGIONAL"), (3, "PROVINCIAL")], "vuelve como tuplas aunque JSON guarde listas"
     assert otro.pendientes_de({"regional:140103", "regional:999999"}) == ["regional:140103"]
+
+
+def test_analytics_no_arrastra_la_capa_de_red():
+    import subprocess
+    codigo = ("import sys, erm2026.analytics; "
+              "assert 'erm2026.onpe_client' not in sys.modules, sorted(m for m in sys.modules if m.startswith('erm2026'))")
+    r = subprocess.run([sys.executable, "-c", codigo], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
 
 
 if __name__ == "__main__":
