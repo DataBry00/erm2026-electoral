@@ -1,9 +1,9 @@
 """Analisis 1 - Avance del recuento ERM2026: actas contabilizadas y enviadas al JEE.
 
 Uso (desde la carpeta del proyecto, con el venv activo):
-    python analisis/01_avance_actas.py                  # lee data/snapshots y escribe analisis/salidas/
-    python analisis/01_avance_actas.py --data-dir data --top 15
-    python analisis/01_avance_actas.py --sin-graficos   # solo tablas y CSV: no importa matplotlib
+    python analisis/avance_actas.py                  # lee data/snapshots y escribe analisis/salidas/
+    python analisis/avance_actas.py --data-dir data --top 15
+    python analisis/avance_actas.py --sin-graficos   # solo tablas y CSV: no importa matplotlib
 
 Responde dos preguntas con los snapshots del poller:
   1. Avance: que parte de las actas esta contabilizada, enviada al JEE o pendiente, por cargo y departamento.
