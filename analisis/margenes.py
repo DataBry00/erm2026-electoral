@@ -1,10 +1,10 @@
 """Analisis 2 - Margen entre el primer y el segundo lugar y estabilidad del orden (ERM2026).
 
 Uso (desde la carpeta del proyecto, con el venv activo):
-    python analisis/02_margenes.py                       # provincial, regional y distrital
-    python analisis/02_margenes.py --cargos provincial   # solo uno
-    python analisis/02_margenes.py --factor 1.5          # prueba de robustez: 50% mas votos por acta en JEE
-    python analisis/02_margenes.py --sin-graficos        # solo tablas y CSV
+    python analisis/margenes.py                       # provincial, regional y distrital
+    python analisis/margenes.py --cargos provincial   # solo uno
+    python analisis/margenes.py --factor 1.5          # prueba de robustez: 50% mas votos por acta en JEE
+    python analisis/margenes.py --sin-graficos        # solo tablas y CSV
 
 Unidad electoral por cargo (se agrega sumando los distritos de cada unidad):
     provincial -> provincia | regional -> departamento | distrital -> el propio distrito

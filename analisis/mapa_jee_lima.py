@@ -1,15 +1,15 @@
 """Analisis 3 - Mapa del % de actas enviadas al JEE por distrito (Lima provincia).
 
 Uso (desde la carpeta del proyecto, con el venv activo):
-    python analisis/03_mapa_jee_lima.py                          # cargo distrital; escribe analisis/salidas/
-    python analisis/03_mapa_jee_lima.py --cargo provincial --top 8
+    python analisis/mapa_jee_lima.py                          # cargo distrital; escribe analisis/salidas/
+    python analisis/mapa_jee_lima.py --cargo provincial --top 8
 
 Que muestra: para cada distrito de la provincia, actas enviadas al JEE / total de actas, al ultimo corte de cada
 distrito. Gris claro = distrito sin actas en el JEE; gris con rayas = sin datos de este cargo en ese distrito
 (por ejemplo, el Cercado de Lima no tiene elecciones distritales propias). El rotulo dice: % (actas en JEE/total
 de actas del distrito).
 
-Reglas de honestidad de los datos (las mismas que 01_avance_actas.py):
+Reglas de honestidad de los datos (las mismas que avance_actas.py):
   * Son resultados PARCIALES: el titulo lleva el ultimo corte verificado (data/estado.json).
   * Actas en JEE = `enviadasJee`; esta fuente no dice si todas son impugnadas.
   * Los poligonos salen del GeoJSON oficial de ONPE (data/geo/provincia_<codigo>.geojson) y el cruce es por ubigeo.
@@ -18,7 +18,6 @@ Reglas de honestidad de los datos (las mismas que 01_avance_actas.py):
 from __future__ import annotations
 
 import argparse
-import importlib
 import json
 import textwrap
 from pathlib import Path
@@ -29,9 +28,9 @@ import pandas as pd
 from erm2026.constantes import CARGOS
 from erm2026.ubigeos import norm6
 
-# Reutiliza cargar() y ultimo_por_unidad() de 01_avance_actas.py (ya con los nombres por ubigeo). El nombre empieza
-# con un digito, por eso se importa con importlib; funciona porque analisis/ es el primer directorio de busqueda.
-m01 = importlib.import_module("01_avance_actas")
+# Reutiliza cargar() y ultimo_por_unidad() de avance_actas.py (ya con los nombres por ubigeo). Al ejecutar el
+# script, analisis/ es el primer directorio de busqueda, asi que el import funciona sin mas.
+import avance_actas
 
 COLOR_CERO = "#eeeeee"
 COLOR_SIN_DATO = "#bdbdbd"
@@ -198,11 +197,11 @@ def main(argv=None) -> int:
         return 1
     geo = json.loads(ruta_geo.read_text(encoding="utf-8"))
 
-    df = m01.cargar(data)
+    df = avance_actas.cargar(data)
     if df.empty:
         print("No hay snapshots en", data / "snapshots")
         return 1
-    ult = m01.ultimo_por_unidad(df, m01.cargar_vistos(data))
+    ult = avance_actas.ultimo_por_unidad(df, avance_actas.cargar_vistos(data))
     datos = tabla_distritos(ult, args.cargo, norm6(args.provincia))
     if datos.empty:
         print(f"No hay snapshots de {args.cargo} para la provincia {args.provincia}")
