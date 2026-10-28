@@ -15,12 +15,12 @@ La causa no se asume: queda "por confirmar".
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 import pandas as pd
 
 from .constantes import CARGOS, CODIGO_BLANCO, CODIGO_NULO
+from .snapshots import leer_snapshots
 from .ubigeos import norm6, tabla_nombres
 
 
@@ -31,9 +31,7 @@ def cargar_snapshots(directorio: Path, nombres: dict | None = None) -> pd.DataFr
     guardado en el snapshot, que puede ser anterior al parche de nombres."""
     nombres = nombres or {}
     registros = []
-    archivos = sorted(Path(directorio).glob("*.json"))
-    for ruta in archivos:
-        snap = json.loads(ruta.read_text(encoding="utf-8"))
+    for ruta, snap in leer_snapshots(directorio):
         meta, tot = snap["meta"], snap["totales"]
         for fila in snap["participantes"]:
             codigo = str(fila["codigoAgrupacionPolitica"])
