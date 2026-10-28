@@ -14,7 +14,7 @@ from collections.abc import Iterable
 from .constantes import DIR_UBIGEOS
 from .onpe_client import OnpeClient, OnpeError
 from .snapshots import escribir_atomico
-from .ubigeos import ONPE_DEPARTAMENTOS, name_key, norm6
+from .ubigeos import ONPE_DEPARTAMENTOS, level, name_key, norm6, sin_ambiguos
 
 log = logging.getLogger(__name__)
 
@@ -39,8 +39,7 @@ def _indice_catalogo(cache_dir: Path) -> dict[str, str]:
     if not isinstance(datos, list):
         log.warning("El catalogo %s no es una lista (es %s): estructura no reconocida", ruta, type(datos).__name__)
         return {}
-    indice: dict[str, str] = {}
-    dudosos: set[str] = set()
+    pares: list[tuple[str, str]] = []
     for item in datos:
         try:
             ub = norm6(item["c_ubigeo"])
@@ -49,16 +48,36 @@ def _indice_catalogo(cache_dir: Path) -> dict[str, str]:
         nombre = item.get("c_nombre")
         if not isinstance(nombre, str) or not nombre.strip():
             continue
-        nombre = nombre.strip().upper()
-        if indice.get(ub, nombre) != nombre:
-            dudosos.add(ub)
-        indice[ub] = nombre
-    for ub in dudosos:
-        del indice[ub]
+        pares.append((ub, nombre.strip().upper()))
+    indice, dudosos = sin_ambiguos(pares)
     if dudosos:
         log.warning("Catalogo %s: %d ubigeos con nombres distintos se descartan: %s",
                     ruta, len(dudosos), sorted(dudosos)[:10])
     return indice
+
+
+def _resolver_nombre(provincia: str, ub: str, props: list[dict], catalogo: dict[str, str]) -> tuple[str, str]:
+    """Nombre de un distrito y de donde sale: 'geojson' o 'catalogo'. Nunca se adivina.
+
+    Un unico nombre en el GeoJSON se usa tal cual. Sin nombre, o con el ID repetido, decide el catalogo; si no
+    alcanza, queda 'SIN NOMBRE <ubigeo>' o 'A | B (AMBIGUO)' (siempre con fuente 'geojson')."""
+    nombres = list(dict.fromkeys(p["DISTRITO"] for p in props))
+    if len(nombres) == 1:
+        return nombres[0], "geojson"
+    oficial = catalogo.get(ub)
+    if not nombres:
+        if oficial:
+            log.info("Provincia %s: %s sin nombre en el GeoJSON; se usa el catalogo: %s", provincia, ub, oficial)
+            return oficial, "catalogo"
+        log.warning("Provincia %s: el distrito %s no tiene nombre en el GeoJSON de ONPE", provincia, ub)
+        return f"SIN NOMBRE {ub}", "geojson"
+    coincide = next((n for n in nombres if oficial and name_key(n) == name_key(oficial)), None)
+    if coincide:
+        log.info("Provincia %s: ID %s repetido; el catalogo elige %s entre %s", provincia, ub, coincide, nombres)
+        return coincide, "catalogo"
+    log.warning("Provincia %s: el ID %s aparece con varios nombres en el GeoJSON: %s (catalogo: %s)",
+                provincia, ub, nombres, oficial)
+    return " | ".join(nombres) + " (AMBIGUO)", "geojson"
 
 
 def cargar_distritos(client: OnpeClient, provincia: str = "140100",
@@ -73,6 +92,8 @@ def cargar_distritos(client: OnpeClient, provincia: str = "140100",
     La tabla se guarda en cache_dir y la cache no caduca sola: con `refrescar=True` se ignora la cache,
     se vuelve a leer el GeoJSON de ONPE y se sobrescribe (util si ONPE corrige un nombre o un ID)."""
     provincia = norm6(provincia)
+    if level(provincia) != 2:
+        raise OnpeError(f"{provincia} no es una provincia (se esperaba un codigo DDPP00, p. ej. 140100)")
     cache = Path(cache_dir) / f"distritos_{provincia}.json"
     if cache.exists() and not refrescar:
         try:
@@ -94,34 +115,12 @@ def cargar_distritos(client: OnpeClient, provincia: str = "140100",
         mc = []
     codigos = sorted({norm6(r["ubigeoNivel03"]) for r in mc if r.get("ubigeoNivel03")} | set(por_id))
     base = geo["features"][0]["properties"]
-    indice = None            # el catalogo se lee solo si aparece algun nombre defectuoso
+    hay_defectuosos = any(len({p["DISTRITO"] for p in por_id.get(ub, [])}) != 1 for ub in codigos)
+    catalogo = _indice_catalogo(cache_dir) if hay_defectuosos else {}   # solo se lee si hace falta
     filas = []
     for ub in codigos:
         props = por_id.get(ub, [])
-        nombres = list(dict.fromkeys(p["DISTRITO"] for p in props))
-        oficial, fuente = None, "geojson"
-        if not props or len(nombres) > 1:
-            if indice is None:
-                indice = _indice_catalogo(cache_dir)
-            oficial = indice.get(ub)
-        if not props:
-            if oficial:
-                nombre, fuente = oficial, "catalogo"
-                log.info("Provincia %s: %s sin nombre en el GeoJSON; se usa el catalogo: %s", provincia, ub, nombre)
-            else:
-                nombre = f"SIN NOMBRE {ub}"
-                log.warning("Provincia %s: el distrito %s no tiene nombre en el GeoJSON de ONPE", provincia, ub)
-        elif len(nombres) > 1:
-            coincide = next((n for n in nombres if oficial and name_key(n) == name_key(oficial)), None)
-            if coincide:
-                nombre, fuente = coincide, "catalogo"
-                log.info("Provincia %s: ID %s repetido; el catalogo elige %s entre %s", provincia, ub, nombre, nombres)
-            else:
-                nombre = " | ".join(nombres) + " (AMBIGUO)"
-                log.warning("Provincia %s: el ID %s aparece con varios nombres en el GeoJSON: %s (catalogo: %s)",
-                            provincia, ub, nombres, oficial)
-        else:
-            nombre = nombres[0]
+        nombre, fuente = _resolver_nombre(provincia, ub, props, catalogo)
         ref = props[0] if props else base
         filas.append({"ubigeo": ub, "distrito": nombre, "provincia": ref["PROVINCIA"],
                       "departamento": ref["DEPARTAMEN"], "n1": n1, "n2": n2, "fuente_nombre": fuente})

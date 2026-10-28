@@ -1433,6 +1433,23 @@ def test_analytics_no_arrastra_la_capa_de_red():
     assert r.returncode == 0, r.stderr
 
 
+def test_geo_cargar_distritos_rechaza_codigos_que_no_son_provincia():
+    c = cliente()
+    for malo in ("140103", "140000"):
+        try:
+            geo.cargar_distritos(c, malo, Path(tempfile.mkdtemp()))
+        except oc.OnpeError as e:
+            assert "no es una provincia" in str(e), e
+        else:
+            raise AssertionError(f"{malo} debio rechazarse")
+
+
+def test_ubigeos_sin_ambiguos_descarta_los_que_tienen_nombres_distintos():
+    from erm2026.ubigeos import sin_ambiguos
+    tabla, dudosos = sin_ambiguos([("070916", "A"), ("070918", "B"), ("070918", "C"), ("070916", "A")])
+    assert tabla == {"070916": "A"} and dudosos == {"070918"}, (tabla, dudosos)
+
+
 if __name__ == "__main__":
     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for f in pruebas:
