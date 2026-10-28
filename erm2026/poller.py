@@ -114,6 +114,79 @@ def leer_unidad(client: OnpeClient, cargo: str, id_eleccion: int, d: dict, t: di
         t = nuevo
 
 
+def _clave(cargo: str, d: dict) -> str:
+    """Clave de una unidad de trabajo (cargo x distrito) en el checkpoint."""
+    return f"{cargo}:{d['ubigeo']}"
+
+
+# Que contador del resumen suma cada resultado de `_procesar_unidad`.
+CONTADOR_DE = {"vacio": "vacios", "sin_cambios": "sin_cambios", "cuarentena": "cuarentena", "igual": "iguales",
+               "guardado": "guardados", "guardado_con_problemas": "guardados"}
+# Resultados que reinician la cuenta de fallos seguidos.
+REINICIAN_FALLOS = frozenset({"cuarentena", "igual", "guardado", "guardado_con_problemas"})
+
+
+def _procesar_unidad(client: OnpeClient, cargo: str, d: dict, clave: str, estado: Estado,
+                     directorio: Path, cuarentena: Path, forzar: bool) -> str:
+    """Pide, valida y guarda una unidad (cargo x distrito). Devuelve que paso, para que el ciclo lo cuente:
+    'vacio', 'sin_cambios', 'cuarentena', 'igual', 'guardado' o 'guardado_con_problemas'.
+
+    Los errores de ONPE (OnpeError) no se capturan aqui: los maneja `ejecutar_ciclo`."""
+    id_eleccion = ROUTES[cargo]["idEleccion"]
+    t = client.totales(id_eleccion, "ubigeo_nivel_03", depto=d["n1"], prov=d["n2"], dist=d["ubigeo"])
+    if t is None:
+        log.info("%s %s: sin datos (204)", cargo, d["distrito"])
+        estado.quitar_pendiente(clave)
+        return "vacio"
+    if estado.ultimo_corte(clave) == t["fechaActualizacion"] and not forzar:
+        estado.quitar_pendiente(clave)
+        return "sin_cambios"
+    t, filas, problemas = leer_unidad(client, cargo, id_eleccion, d, t)
+    if not filas:
+        log.info("%s %s: totales sin votos publicados", cargo, d["distrito"])
+        estado.quitar_pendiente(clave)
+        return "vacio"
+    meta = {"cargo": cargo, "id_eleccion": id_eleccion, "ubigeo": d["ubigeo"],
+            "distrito": d["distrito"], "provincia": d["provincia"],
+            "departamento": d["departamento"], "tipo_filtro": "ubigeo_nivel_03",
+            "fecha_actualizacion": t["fechaActualizacion"]}
+    if lectura_partida(problemas):
+        ruta = guardar_snapshot(cuarentena, meta, t, filas, problemas)
+        estado.marcar_pendiente(clave)
+        estado.guardar()
+        log.warning("%s %s: lectura partida tras %d reintentos; en cuarentena (%s), "
+                    "se vuelve a pedir en el siguiente ciclo", cargo, d["distrito"],
+                    MAX_REINTENTOS_PARTIDA, ruta.name)
+        for p in problemas:
+            log.warning("   %s %s -> %s", cargo, d["distrito"], p)
+        return "cuarentena"
+    huella = huella_contenido(t, filas)
+    if not forzar and estado.huella(clave) == huella:
+        # mismo contenido que lo ya guardado: el corte avanzo pero los datos no cambiaron
+        estado.marcar(clave, t["fechaActualizacion"])
+        estado.quitar_pendiente(clave)
+        estado.guardar()
+        return "igual"
+    ruta = guardar_snapshot(directorio, meta, t, filas, problemas)
+    estado.marcar(clave, t["fechaActualizacion"])
+    estado.marcar_huella(clave, huella)
+    estado.quitar_pendiente(clave)
+    estado.guardar()
+    top = lider(filas)
+    if top is None:
+        log.info("%s %s: sin votos contabilizados (0 votos, actas %.1f%%) | %s", cargo, d["distrito"],
+                 t["actasContabilizadas"], ruta.name)
+    else:
+        log.info("%s %s: %s %.2f%% | actas %.1f%% | %s", cargo, d["distrito"],
+                 top["nombreAgrupacionPolitica"], top.get("porcentajeVotosValidos", 0),
+                 t["actasContabilizadas"], ruta.name)
+    if not problemas:
+        return "guardado"
+    for p in problemas:
+        log.warning("   %s %s -> %s", cargo, d["distrito"], p)
+    return "guardado_con_problemas"
+
+
 def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Estado,
                    directorio: Path, forzar: bool = False, cuarentena: Path | None = None,
                    alcance: str | None = None) -> dict:
@@ -135,7 +208,7 @@ def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Es
         log.error("No se pudo consultar la ultima transmision (%s). Ciclo omitido.", exc)
         return resumen
     ya_vista = bool(fecha and fecha == estado.transmision(alcance) and not forzar)
-    unidades = {f"{c}:{d['ubigeo']}" for c in cargos for d in distritos}
+    unidades = {_clave(c, d) for c in cargos for d in distritos}
     propias = estado.pendientes_de(unidades)
     if ya_vista and not propias:
         log.info("Sin transmision nueva (%s). Ciclo omitido.", fecha)
@@ -155,72 +228,12 @@ def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Es
             log.warning("No se pudo revisar el proceso activo (%s); se sigue con la descarga.", exc)
     fallos = 0
     for cargo in cargos:
-        id_eleccion = ROUTES[cargo]["idEleccion"]
         for d in distritos:
-            clave = f"{cargo}:{d['ubigeo']}"
+            clave = _clave(cargo, d)
             if ya_vista and not estado.es_pendiente(clave):
                 continue  # transmision ya vista: solo se reintentan las pendientes
             try:
-                t = client.totales(id_eleccion, "ubigeo_nivel_03", depto=d["n1"], prov=d["n2"], dist=d["ubigeo"])
-                if t is None:
-                    log.info("%s %s: sin datos (204)", cargo, d["distrito"])
-                    resumen["vacios"] += 1
-                    estado.quitar_pendiente(clave)
-                    continue
-                if estado.ultimo_corte(clave) == t["fechaActualizacion"] and not forzar:
-                    resumen["sin_cambios"] += 1
-                    estado.quitar_pendiente(clave)
-                    continue
-                t, filas, problemas = leer_unidad(client, cargo, id_eleccion, d, t)
-                if not filas:
-                    log.info("%s %s: totales sin votos publicados", cargo, d["distrito"])
-                    resumen["vacios"] += 1
-                    estado.quitar_pendiente(clave)
-                    continue
-                meta = {"cargo": cargo, "id_eleccion": id_eleccion, "ubigeo": d["ubigeo"],
-                        "distrito": d["distrito"], "provincia": d["provincia"],
-                        "departamento": d["departamento"], "tipo_filtro": "ubigeo_nivel_03",
-                        "fecha_actualizacion": t["fechaActualizacion"]}
-                if lectura_partida(problemas):
-                    ruta = guardar_snapshot(cuarentena, meta, t, filas, problemas)
-                    estado.marcar_pendiente(clave)
-                    estado.guardar()
-                    fallos = 0
-                    resumen["cuarentena"] += 1
-                    log.warning("%s %s: lectura partida tras %d reintentos; en cuarentena (%s), "
-                                "se vuelve a pedir en el siguiente ciclo", cargo, d["distrito"],
-                                MAX_REINTENTOS_PARTIDA, ruta.name)
-                    for p in problemas:
-                        log.warning("   %s %s -> %s", cargo, d["distrito"], p)
-                    continue
-                huella = huella_contenido(t, filas)
-                if not forzar and estado.huella(clave) == huella:
-                    # mismo contenido que lo ya guardado: el corte avanzo pero los datos no cambiaron
-                    estado.marcar(clave, t["fechaActualizacion"])
-                    estado.quitar_pendiente(clave)
-                    estado.guardar()
-                    fallos = 0
-                    resumen["iguales"] += 1
-                    continue
-                ruta = guardar_snapshot(directorio, meta, t, filas, problemas)
-                estado.marcar(clave, t["fechaActualizacion"])
-                estado.marcar_huella(clave, huella)
-                estado.quitar_pendiente(clave)
-                estado.guardar()
-                fallos = 0
-                resumen["guardados"] += 1
-                top = lider(filas)
-                if top is None:
-                    log.info("%s %s: sin votos contabilizados (0 votos, actas %.1f%%) | %s", cargo, d["distrito"],
-                             t["actasContabilizadas"], ruta.name)
-                else:
-                    log.info("%s %s: %s %.2f%% | actas %.1f%% | %s", cargo, d["distrito"],
-                             top["nombreAgrupacionPolitica"], top.get("porcentajeVotosValidos", 0),
-                             t["actasContabilizadas"], ruta.name)
-                if problemas:
-                    resumen["con_problemas"] += 1
-                    for p in problemas:
-                        log.warning("   %s %s -> %s", cargo, d["distrito"], p)
+                resultado = _procesar_unidad(client, cargo, d, clave, estado, directorio, cuarentena, forzar)
             except ChallengeDetected as exc:
                 log.error("Desafio anti-bots: %s. Ciclo detenido; no se reintenta.", exc)
                 resumen["bloqueado"] = True
@@ -233,6 +246,12 @@ def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Es
                 if fallos >= MAX_FALLOS_SEGUIDOS:
                     log.error("%d fallos seguidos: ciclo detenido para no cargar al servidor.", fallos)
                     return resumen
+            else:
+                resumen[CONTADOR_DE[resultado]] += 1
+                if resultado == "guardado_con_problemas":
+                    resumen["con_problemas"] += 1
+                if resultado in REINICIAN_FALLOS:
+                    fallos = 0
     # La transmision solo se marca como vista si el ciclo termino completo
     estado.marcar_transmision(alcance, fecha)
     estado.guardar()
