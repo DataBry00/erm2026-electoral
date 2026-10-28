@@ -27,8 +27,6 @@ from pathlib import Path
 
 import pandas as pd
 
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # para importar erm2026 desde analisis/
 from erm2026.snapshots import leer_snapshots
 from erm2026.ubigeos import norm6, tabla_nombres
 
