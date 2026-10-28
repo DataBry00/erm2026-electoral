@@ -13,7 +13,6 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
 FIX = ROOT / "tests" / "fixtures"
 
 from erm2026 import analytics, geo, onpe_client as oc, poller, validar, validators as v  # noqa: E402
@@ -1515,6 +1514,13 @@ def test_leer_snapshots_en_orden_y_filtrado_por_cargo():
     assert len(nombres) == 3 and nombres == sorted(nombres), nombres
     regionales = [s["meta"]["ubigeo"] for _, s in leer_snapshots(d, "regional")]
     assert regionales == ["990101", "990102"], regionales
+
+
+def test_el_paquete_se_importa_desde_cualquier_carpeta():
+    import subprocess
+    r = subprocess.run([sys.executable, "-c", "import erm2026; print(erm2026.__version__)"],
+                       cwd=tempfile.mkdtemp(), capture_output=True, text=True)
+    assert r.returncode == 0 and r.stdout.strip(), r.stderr
 
 
 if __name__ == "__main__":

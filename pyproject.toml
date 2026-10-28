@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "erm2026"
+description = "Scraper de ONPE y analisis del conteo de las Elecciones Regionales y Municipales 2026"
+requires-python = ">=3.12"
+dynamic = ["version", "dependencies"]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+erm2026-poller = "erm2026.poller:main"
+erm2026-validar = "erm2026.validar:main"
+erm2026-analytics = "erm2026.analytics:main"
+
+[tool.setuptools]
+packages = ["erm2026"]
+
+[tool.setuptools.dynamic]
+version = {attr = "erm2026.__version__"}
+dependencies = {file = ["requirements.txt"]}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"

@@ -20,14 +20,12 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
-import sys
 import textwrap
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # para importar erm2026 desde analisis/
 from erm2026.constantes import CARGOS
 from erm2026.ubigeos import norm6
 
