@@ -162,29 +162,30 @@ class ClienteOnpe:
 
     # ------------------------------------------------- familia resumen-general
     @staticmethod
-    def _resumen_params(id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
+    def _resumen_params(id_eleccion, tipo_filtro, ambito=1, nivel1=None, nivel2=None, nivel3=None):
         return {
             "idEleccion": id_eleccion,
             "tipoFiltro": tipo_filtro,
             "idAmbitoGeografico": ambito,
-            "idUbigeoDepartamento": normalizar6(depto) if depto else None,
-            "idUbigeoProvincia": normalizar6(prov) if prov else None,
-            "idUbigeoDistrito": normalizar6(dist) if dist else None,
+            "idUbigeoDepartamento": normalizar6(nivel1) if nivel1 else None,
+            "idUbigeoProvincia": normalizar6(nivel2) if nivel2 else None,
+            "idUbigeoDistrito": normalizar6(nivel3) if nivel3 else None,
         }
 
-    def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
+    def totales(self, id_eleccion, tipo_filtro, ambito=1, nivel1=None, nivel2=None, nivel3=None):
         """tipo_filtro: eleccion | ambito_geografico | ubigeo_nivel_01 | ubigeo_nivel_02 | ubigeo_nivel_03."""
         return self.data(
-            "/resumen-general/totales", self._resumen_params(id_eleccion, tipo_filtro, ambito, depto, prov, dist)
+            "/resumen-general/totales", self._resumen_params(id_eleccion, tipo_filtro, ambito, nivel1, nivel2, nivel3)
         )
 
-    def participantes(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
+    def participantes(self, id_eleccion, tipo_filtro, ambito=1, nivel1=None, nivel2=None, nivel3=None):
         """Votos por agrupacion (con nombre y DNI del candidato). Sin filas de blancos/nulos."""
         return self.data(
-            "/resumen-general/participantes", self._resumen_params(id_eleccion, tipo_filtro, ambito, depto, prov, dist)
+            "/resumen-general/participantes",
+            self._resumen_params(id_eleccion, tipo_filtro, ambito, nivel1, nivel2, nivel3),
         )
 
-    def resumen_elecciones(self, id_proceso, tipo_filtro, n01=None, n02=None, ambito=1, activo=1):
+    def resumen_elecciones(self, id_proceso, tipo_filtro, nivel1=None, nivel2=None, ambito=1, activo=1):
         return self.data(
             "/resumen-general/elecciones",
             {
@@ -192,12 +193,12 @@ class ClienteOnpe:
                 "idProceso": id_proceso,
                 "tipoFiltro": tipo_filtro,
                 "idAmbitoGeografico": ambito,
-                "ubigeoNivel01": normalizar6(n01) if n01 else None,
-                "ubigeoNivel02": normalizar6(n02) if n02 else None,
+                "ubigeoNivel01": normalizar6(nivel1) if nivel1 else None,
+                "ubigeoNivel02": normalizar6(nivel2) if nivel2 else None,
             },
         )
 
-    def mapa_calor(self, id_eleccion, tipo_filtro, n01=None, n02=None, n03=None, ambito=1):
+    def mapa_calor(self, id_eleccion, tipo_filtro, nivel1=None, nivel2=None, nivel3=None, ambito=1):
         """Lista las unidades hijas con actas contabilizadas. Con nivel_02 devuelve los distritos."""
         return self.data(
             "/resumen-general/mapa-calor",
@@ -205,14 +206,14 @@ class ClienteOnpe:
                 "idAmbitoGeografico": ambito,
                 "idEleccion": id_eleccion,
                 "tipoFiltro": tipo_filtro,
-                "ubigeoNivel01": normalizar6(n01) if n01 else None,
-                "ubigeoNivel02": normalizar6(n02) if n02 else None,
-                "ubigeoNivel03": normalizar6(n03) if n03 else None,
+                "ubigeoNivel01": normalizar6(nivel1) if nivel1 else None,
+                "ubigeoNivel02": normalizar6(nivel2) if nivel2 else None,
+                "ubigeoNivel03": normalizar6(nivel3) if nivel3 else None,
             },
         )
 
     # ----------------------------------------- votos por cargo (ubigeoNivel1/2/3)
-    def participantes_ubicacion(self, cargo: str, tipo_filtro, n1=None, n2=None, n3=None, ambito=1):
+    def participantes_ubicacion(self, cargo: str, tipo_filtro, nivel1=None, nivel2=None, nivel3=None, ambito=1):
         """Votos por agrupacion de un cargo. INCLUYE filas de votos en blanco (80) y nulos (81)."""
         if cargo not in RUTAS:
             raise ErrorOnpe(
@@ -226,22 +227,22 @@ class ClienteOnpe:
                 "idEleccion": route["idEleccion"],
                 "idAmbitoGeografico": ambito,
                 "tipoFiltro": tipo_filtro,
-                "ubigeoNivel1": normalizar6(n1) if n1 else None,
-                "ubigeoNivel2": normalizar6(n2) if n2 else None,
-                "ubigeoNivel3": normalizar6(n3) if n3 else None,
+                "ubigeoNivel1": normalizar6(nivel1) if nivel1 else None,
+                "ubigeoNivel2": normalizar6(nivel2) if nivel2 else None,
+                "ubigeoNivel3": normalizar6(nivel3) if nivel3 else None,
             },
         )
 
-    def mesa_totales(self, tipo_filtro, n1=None, n2=None, n3=None, ambito=1):
+    def mesa_totales(self, tipo_filtro, nivel1=None, nivel2=None, nivel3=None, ambito=1):
         """Mesas instaladas/no instaladas/pendientes. Funciona sin los parametros listRegiones/listDepartamento."""
         return self.data(
             "/mesa/totales",
             {
                 "ambitoGeografico": ambito,
                 "tipoFiltro": tipo_filtro,
-                "ubigeoNivel1": normalizar6(n1) if n1 else None,
-                "ubigeoNivel2": normalizar6(n2) if n2 else None,
-                "ubigeoNivel3": normalizar6(n3) if n3 else None,
+                "ubigeoNivel1": normalizar6(nivel1) if nivel1 else None,
+                "ubigeoNivel2": normalizar6(nivel2) if nivel2 else None,
+                "ubigeoNivel3": normalizar6(nivel3) if nivel3 else None,
             },
         )
 
@@ -263,26 +264,26 @@ class ClienteOnpe:
         return self.get(f"/assets/lib/amcharts5/geodata/json/{kind}/{normalizar6(code)}.json", root=True)
 
     # ---------------------------------------------------- participacion ciudadana
-    def participacion_totales(self, tipo_filtro="ambito_geografico", ambito=1, n01=None, n02=None, n03=None):
+    def participacion_totales(self, tipo_filtro="ambito_geografico", ambito=1, nivel1=None, nivel2=None, nivel3=None):
         return self.data(
             "/participacion-ciudadana/totales",
             {
                 "tipoFiltro": tipo_filtro,
                 "idAmbitoGeografico": ambito,
-                "ubigeoNivel01": normalizar6(n01) if n01 else None,
-                "ubigeoNivel02": normalizar6(n02) if n02 else None,
-                "ubigeoNivel03": normalizar6(n03) if n03 else None,
+                "ubigeoNivel01": normalizar6(nivel1) if nivel1 else None,
+                "ubigeoNivel02": normalizar6(nivel2) if nivel2 else None,
+                "ubigeoNivel03": normalizar6(nivel3) if nivel3 else None,
             },
         )
 
-    def participacion_ubigeos_total(self, tipo_filtro="ambito_geografico", ambito=1, n01=None, n02=None):
+    def participacion_ubigeos_total(self, tipo_filtro="ambito_geografico", ambito=1, nivel1=None, nivel2=None):
         """Con ambito_geografico lista los departamentos; con ubigeo_nivel_01, sus provincias."""
         return self.data(
             "/participacion-ciudadana/ubigeos-total",
             {
                 "idAmbitoGeografico": ambito,
                 "tipoFiltro": tipo_filtro,
-                "ubigeoNivel01": normalizar6(n01) if n01 else None,
-                "ubigeoNivel02": normalizar6(n02) if n02 else None,
+                "ubigeoNivel01": normalizar6(nivel1) if nivel1 else None,
+                "ubigeoNivel02": normalizar6(nivel2) if nivel2 else None,
             },
         )

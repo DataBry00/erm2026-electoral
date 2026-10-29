@@ -342,10 +342,10 @@ def test_poller_errores_de_onpe_no_matan_el_ciclo():
 
 def test_poller_unidad_con_respuesta_no_json_no_detiene_a_las_demas():
     class Roto(_ClienteFalso):
-        def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
-            if dist == "990101":
+        def totales(self, id_eleccion, tipo_filtro, ambito=1, nivel1=None, nivel2=None, nivel3=None):
+            if nivel3 == "990101":
                 raise oc.RespuestaNoJson("html")
-            return super().totales(id_eleccion, tipo_filtro, ambito, depto, prov, dist)
+            return super().totales(id_eleccion, tipo_filtro, ambito, nivel1, nivel2, nivel3)
 
     c = Roto()
     c.poner("990101", [_totales(1000, T2)], [_votos(600, 300)])

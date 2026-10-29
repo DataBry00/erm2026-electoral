@@ -105,7 +105,9 @@ def leer_unidad(
     si cambio. Si tras los reintentos sigue sin cuadrar, devuelve los problemas para que el ciclo decida."""
     intento = 0
     while True:
-        filas = client.participantes_ubicacion(cargo, "ubigeo_nivel_03", n1=d["n1"], n2=d["n2"], n3=d["ubigeo"])
+        filas = client.participantes_ubicacion(
+            cargo, "ubigeo_nivel_03", nivel1=d["n1"], nivel2=d["n2"], nivel3=d["ubigeo"]
+        )
         if not filas:
             return t, filas, []
         problemas = v.verificar_totales(t) + v.verificar_participantes_ubicacion(filas, t)
@@ -119,7 +121,7 @@ def leer_unidad(
             intento,
             reintentos,
         )
-        nuevo = client.totales(id_eleccion, "ubigeo_nivel_03", depto=d["n1"], prov=d["n2"], dist=d["ubigeo"])
+        nuevo = client.totales(id_eleccion, "ubigeo_nivel_03", nivel1=d["n1"], nivel2=d["n2"], nivel3=d["ubigeo"])
         if nuevo is None:
             return t, filas, problemas
         t = nuevo
@@ -158,7 +160,7 @@ def _procesar_unidad(
 
     Los errores de ONPE (ErrorOnpe) no se capturan aqui: los maneja `ejecutar_ciclo`."""
     id_eleccion = RUTAS[cargo]["idEleccion"]
-    t = client.totales(id_eleccion, "ubigeo_nivel_03", depto=d["n1"], prov=d["n2"], dist=d["ubigeo"])
+    t = client.totales(id_eleccion, "ubigeo_nivel_03", nivel1=d["n1"], nivel2=d["n2"], nivel3=d["ubigeo"])
     if t is None:
         log.info("%s %s: sin datos (204)", cargo, d["distrito"])
         estado.quitar_pendiente(clave)
