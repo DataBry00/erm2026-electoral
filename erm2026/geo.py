@@ -12,8 +12,8 @@ import re
 from collections.abc import Iterable
 from pathlib import Path
 
+from .cliente_onpe import ClienteOnpe, ErrorOnpe
 from .constantes import DIR_UBIGEOS
-from .onpe_client import OnpeClient, OnpeError
 from .snapshots import escribir_atomico
 from .ubigeos import ONPE_DEPARTAMENTOS, clave_nombre, nivel, normalizar6, sin_ambiguos
 
@@ -59,22 +59,22 @@ def _indice_catalogo(cache_dir: Path) -> dict[str, str]:
 
 
 def _provincia_valida(codigo) -> str:
-    """Codigo de 6 digitos de una provincia (DDPP00); falla con OnpeError si el codigo es de otro nivel."""
+    """Codigo de 6 digitos de una provincia (DDPP00); falla con ErrorOnpe si el codigo es de otro nivel."""
     provincia = normalizar6(codigo)
     if nivel(provincia) != 2:
-        raise OnpeError(f"{provincia} no es una provincia (se esperaba un codigo DDPP00, p. ej. 140100)")
+        raise ErrorOnpe(f"{provincia} no es una provincia (se esperaba un codigo DDPP00, p. ej. 140100)")
     return provincia
 
 
-def _geojson_provincia(client: OnpeClient, provincia: str) -> dict:
-    """GeoJSON oficial de ONPE de una provincia; falla con OnpeError si ONPE no lo devuelve."""
-    geo = client.geodata("provincias", provincia)
+def _geojson_provincia(client: ClienteOnpe, provincia: str) -> dict:
+    """GeoJSON oficial de ONPE de una provincia; falla con ErrorOnpe si ONPE no lo devuelve."""
+    geo = client.geodatos("provincias", provincia)
     if not geo or "features" not in geo:
-        raise OnpeError(f"No se pudo obtener el GeoJSON de la provincia {provincia}")
+        raise ErrorOnpe(f"No se pudo obtener el GeoJSON de la provincia {provincia}")
     return geo
 
 
-def descargar_geojson(client: OnpeClient, provincia: str, ruta: Path) -> dict:
+def descargar_geojson(client: ClienteOnpe, provincia: str, ruta: Path) -> dict:
     """Baja el GeoJSON de una provincia (una peticion), lo guarda en `ruta` de forma atomica y lo devuelve."""
     geo = _geojson_provincia(client, _provincia_valida(provincia))
     escribir_atomico(Path(ruta), json.dumps(geo, ensure_ascii=False))
@@ -111,7 +111,7 @@ def _resolver_nombre(provincia: str, ub: str, props: list[dict], catalogo: dict[
 
 
 def cargar_distritos(
-    client: OnpeClient, provincia: str = "140100", cache_dir: Path = DIR_UBIGEOS, refrescar: bool = False
+    client: ClienteOnpe, provincia: str = "140100", cache_dir: Path = DIR_UBIGEOS, refrescar: bool = False
 ) -> list[dict]:
     """Distritos de una provincia: union de los codigos de mapa-calor y los IDs del GeoJSON.
 
@@ -137,7 +137,7 @@ def cargar_distritos(
         por_id.setdefault(normalizar6(p["ID"]), []).append(p)
     try:
         mc = client.mapa_calor(3, "ubigeo_nivel_02", n01=n1, n02=n2) or []
-    except OnpeError as e:
+    except ErrorOnpe as e:
         log.warning("Provincia %s: no se pudo leer mapa-calor (%s); la lista usa solo el GeoJSON", provincia, e)
         mc = []
     codigos = sorted({normalizar6(r["ubigeoNivel03"]) for r in mc if r.get("ubigeoNivel03")} | set(por_id))
@@ -183,14 +183,14 @@ def resolver_departamento(texto) -> str:
         cod = por_nombre.get(clave_nombre(t.replace("_", " ")))
         if cod:
             return cod
-    raise OnpeError(
+    raise ErrorOnpe(
         f"{texto!r} no es un departamento de ONPE. Validos: "
         + ", ".join(f"{n} ({c})" for c, n in sorted(ONPE_DEPARTAMENTOS.items(), key=lambda x: x[1]))
     )
 
 
 def cargar_distritos_departamento(
-    client: OnpeClient, departamento: str, cache_dir: Path = DIR_UBIGEOS, refrescar: bool = False
+    client: ClienteOnpe, departamento: str, cache_dir: Path = DIR_UBIGEOS, refrescar: bool = False
 ) -> list[dict]:
     """Distritos de TODAS las provincias de un departamento (las provincias salen de ubigeos-total).
 
@@ -207,7 +207,7 @@ def cargar_distritos_departamento(
             sorted(todas - set(provincias)),
         )
     if not provincias:
-        raise OnpeError(f"ONPE no devolvio provincias para el departamento {dep} ({ONPE_DEPARTAMENTOS[dep]})")
+        raise ErrorOnpe(f"ONPE no devolvio provincias para el departamento {dep} ({ONPE_DEPARTAMENTOS[dep]})")
     log.info("Departamento %s (%s): %d provincias", dep, ONPE_DEPARTAMENTOS[dep], len(provincias))
     distritos: list[dict] = []
     for prov in provincias:
@@ -226,5 +226,5 @@ def filtrar_por_nombre(filas: Iterable[dict], nombres: Iterable[str] | None) -> 
         r = indice.get(clave_nombre(n.replace("_", " ")))
         (elegidos if r else faltan).append(r or n)
     if faltan:
-        raise OnpeError(f"Distritos no encontrados en la provincia: {faltan}. Disponibles: {sorted(indice)}")
+        raise ErrorOnpe(f"Distritos no encontrados en la provincia: {faltan}. Disponibles: {sorted(indice)}")
     return elegidos

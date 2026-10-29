@@ -17,7 +17,7 @@ from ayudantes import (
     _oficial_real,
     _validar,
 )
-from erm2026 import onpe_client as oc
+from erm2026 import cliente_onpe as oc
 from erm2026 import validar
 from erm2026.snapshots import fecha_compacta
 
@@ -112,7 +112,7 @@ def test_validar_main_csv_filtros_y_codigos_de_salida():
 
     def totales(id_eleccion, *a, **k):
         if id_eleccion == 1:
-            raise oc.ChallengeDetected("prueba")
+            raise oc.DesafioDetectado("prueba")
         return original(id_eleccion, *a, **k)
 
     c.totales = totales

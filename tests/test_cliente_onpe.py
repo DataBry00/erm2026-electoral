@@ -1,19 +1,19 @@
-"""Pruebas de erm2026.onpe_client y constantes. Sin red: usan las respuestas reales de ONPE guardadas en tests/fixtures."""
+"""Pruebas de erm2026.cliente_onpe y constantes. Sin red: usan las respuestas reales de ONPE guardadas en tests/fixtures."""
 
 from __future__ import annotations
 
 import sys
 
-from erm2026 import onpe_client as oc
+from erm2026 import cliente_onpe as oc
 from erm2026 import validar
 
 
 def test_rutas_consejero_y_distrital():
-    assert oc.ROUTES["consejero"] == {
+    assert oc.RUTAS["consejero"] == {
         "path": "/eleccion-consejero/participantes-ubicacion-geografica-nombre",
         "idEleccion": 2,
     }
-    assert oc.ROUTES["distrital"] == {
+    assert oc.RUTAS["distrital"] == {
         "path": "/eleccion-distrital/participantes-ubicacion-geografica-nombre",
         "idEleccion": 4,
     }
@@ -25,7 +25,7 @@ def test_rutas_consejero_y_distrital():
 def test_cliente_retry_after_tiene_tope():
     pausas = []
     respuestas = iter([(429, {"retry-after": "3600"}, b""), (200, {}, b'{"success": true, "data": 1}')])
-    c = oc.OnpeClient(transport=lambda *a: next(respuestas), min_interval=0, log=lambda m: None)
+    c = oc.ClienteOnpe(transport=lambda *a: next(respuestas), min_interval=0, log=lambda m: None)
     original = oc.time.sleep
     oc.time.sleep = pausas.append
     try:
@@ -39,8 +39,8 @@ def test_transporte_por_defecto_pide_instalar_curl_cffi():
     guardado = sys.modules.get("curl_cffi")
     sys.modules["curl_cffi"] = None  # con None en sys.modules, `import curl_cffi` lanza ImportError
     try:
-        oc.default_transport("GET", "https://example.invalid", {}, {})
-    except oc.OnpeError as e:
+        oc.transporte_por_defecto("GET", "https://example.invalid", {}, {})
+    except oc.ErrorOnpe as e:
         assert "curl_cffi" in str(e), e
     else:
         raise AssertionError("debio fallar sin curl_cffi")
@@ -54,4 +54,4 @@ def test_transporte_por_defecto_pide_instalar_curl_cffi():
 def test_cargos_coinciden_con_las_rutas_del_cliente():
     from erm2026.constantes import CARGOS
 
-    assert sorted(CARGOS) == sorted(oc.ROUTES), "un cargo nuevo se anade a CARGOS y a ROUTES"
+    assert sorted(CARGOS) == sorted(oc.RUTAS), "un cargo nuevo se anade a CARGOS y a RUTAS"

@@ -40,7 +40,7 @@ def test_norm6_rechaza_departamento_00():
             normalizar6(malo)
         except ValueError:
             continue
-        raise AssertionError(f"norm6({malo!r}) debio fallar")
+        raise AssertionError(f"normalizar6({malo!r}) debio fallar")
     assert normalizar6(40000) == "040000" and normalizar6("140113") == "140113"
 
 

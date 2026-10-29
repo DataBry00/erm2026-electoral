@@ -5,10 +5,10 @@ documentados en docs/endpoints-fase4-erm2026.md. No cubre /actas ni /actas/obser
 responden con un desafio anti-bots (AWS WAF) y este cliente NO intenta evadirlo.
 
 Principios:
-  * Una sola puerta de salida (`OnpeClient.get`) con pausa minima entre peticiones, reintentos
+  * Una sola puerta de salida (`ClienteOnpe.get`) con pausa minima entre peticiones, reintentos
     con backoff exponencial y jitter solo para 429/5xx/errores de red.
-  * 204 -> None (sin datos). 202 con `x-amzn-waf-action` -> ChallengeDetected (se informa, no se evade).
-  * Respuestas 200 que no son JSON -> NotJsonError (suele ser HTML de la SPA o un bloqueo).
+  * 204 -> None (sin datos). 202 con `x-amzn-waf-action` -> DesafioDetectado (se informa, no se evade).
+  * Respuestas 200 que no son JSON -> RespuestaNoJson (suele ser HTML de la SPA o un bloqueo).
   * Los ubigeos se normalizan a texto de 6 digitos.
   * El transporte es intercambiable: en pruebas se usa un transporte que reproduce fixtures.
 """
@@ -22,16 +22,16 @@ from collections.abc import Callable
 
 from .ubigeos import normalizar6
 
-BASE_URL = "https://resultadoelectoral.onpe.gob.pe/presentacion-backend"
+URL_BASE = "https://resultadoelectoral.onpe.gob.pe/presentacion-backend"
 ESPERA_MAXIMA = 60.0  # segundos: tope de cualquier espera entre reintentos (backoff o Retry-After)
-DEFAULT_HEADERS = {
+ENCABEZADOS = {
     "accept": "*/*",
     "content-type": "application/json",
     "referer": "https://resultadoelectoral.onpe.gob.pe/main/resumen",
 }
 
 # Ruta por cargo (CONFIRMADAS en ERM2026). Anadir aqui las que se confirmen con HAR.
-ROUTES = {
+RUTAS = {
     "regional": {
         "path": "/eleccion-gobernador-vicegobernador/participantes-ubicacion-geografica-nombre",
         "idEleccion": 1,
@@ -42,45 +42,45 @@ ROUTES = {
     "distrital": {"path": "/eleccion-distrital/participantes-ubicacion-geografica-nombre", "idEleccion": 4},
 }
 
-Transport = Callable[[str, str, dict, dict], tuple]  # (method, url, params, headers) -> (status, headers, body_bytes)
+Transporte = Callable[[str, str, dict, dict], tuple]  # (method, url, params, headers) -> (status, headers, body_bytes)
 
 
-class OnpeError(Exception):
+class ErrorOnpe(Exception):
     pass
 
 
-class ChallengeDetected(OnpeError):
+class DesafioDetectado(ErrorOnpe):
     """El endpoint exige resolver un desafio anti-bots en el navegador. No se evade."""
 
 
-class NotJsonError(OnpeError):
+class RespuestaNoJson(ErrorOnpe):
     pass
 
 
-class ApiError(OnpeError):
+class ErrorApi(ErrorOnpe):
     pass
 
 
-def default_transport(method: str, url: str, params: dict, headers: dict, timeout: float = 30.0):
+def transporte_por_defecto(method: str, url: str, params: dict, headers: dict, timeout: float = 30.0):
     """Transporte real: curl_cffi impersonando Chrome. El import es perezoso para que las pruebas offline no lo exijan."""
     try:
         from curl_cffi import requests as curl
     except ImportError as exc:
-        raise OnpeError("Instala curl_cffi (pip install -r requirements.txt) para hacer peticiones reales.") from exc
+        raise ErrorOnpe("Instala curl_cffi (pip install -r requirements.txt) para hacer peticiones reales.") from exc
     r = curl.request(method, url, params=params, headers=headers, timeout=timeout, impersonate="chrome")
     return r.status_code, {k.lower(): v for k, v in r.headers.items()}, r.content
 
 
-class OnpeClient:
+class ClienteOnpe:
     def __init__(
         self,
-        transport: Transport | None = None,
+        transport: Transporte | None = None,
         min_interval: float = 0.6,
         max_retries: int = 4,
-        base_url: str = BASE_URL,
+        base_url: str = URL_BASE,
         log: Callable[[str], None] = print,
     ):
-        self.transport = transport or default_transport
+        self.transport = transport or transporte_por_defecto
         self.min_interval = min_interval
         self.max_retries = max_retries
         self.base_url = base_url.rstrip("/")
@@ -102,37 +102,39 @@ class OnpeClient:
                 time.sleep(wait)
             self._last = time.monotonic()
             try:
-                status, headers, body = self.transport("GET", url, params, dict(DEFAULT_HEADERS))
-            except OnpeError:
+                status, headers, body = self.transport("GET", url, params, dict(ENCABEZADOS))
+            except ErrorOnpe:
                 raise
             except Exception as exc:  # errores de red
                 if attempt == self.max_retries:
-                    raise ApiError(f"error de red en {path}: {exc}") from exc
+                    raise ErrorApi(f"error de red en {path}: {exc}") from exc
                 self._sleep_backoff(attempt, None, f"error de red ({exc.__class__.__name__})")
                 continue
             if status == 204:
                 return None
             if status == 202 and (headers.get("x-amzn-waf-action") or not body):
-                raise ChallengeDetected(
+                raise DesafioDetectado(
                     f"{path} responde 202 con desafio anti-bots (x-amzn-waf-action="
                     f"{headers.get('x-amzn-waf-action')!r}). Se registra como BLOQUEADO; no se evade. "
                     "Opciones: canal oficial de descarga, datos abiertos o solicitud de acceso a la informacion publica."
                 )
             if status in (429, 500, 502, 503, 504):
                 if attempt == self.max_retries:
-                    raise ApiError(f"{path} fallo con HTTP {status} tras {attempt + 1} intentos")
+                    raise ErrorApi(f"{path} fallo con HTTP {status} tras {attempt + 1} intentos")
                 self._sleep_backoff(attempt, headers.get("retry-after"), f"HTTP {status}")
                 continue
             if status != 200:
-                raise ApiError(f"{path} respondio HTTP {status}")
+                raise ErrorApi(f"{path} respondio HTTP {status}")
             try:
                 payload = json.loads(body)
             except (ValueError, TypeError) as exc:
-                raise NotJsonError(f"{path} devolvio 200 pero no es JSON (posible HTML de la SPA o bloqueo).") from exc
+                raise RespuestaNoJson(
+                    f"{path} devolvio 200 pero no es JSON (posible HTML de la SPA o bloqueo)."
+                ) from exc
             if isinstance(payload, dict) and payload.get("success") is False:
-                raise ApiError(f"{path}: success=false, message={payload.get('message')!r}")
+                raise ErrorApi(f"{path}: success=false, message={payload.get('message')!r}")
             return payload
-        raise ApiError(f"{path}: reintentos agotados")  # pragma: no cover
+        raise ErrorApi(f"{path}: reintentos agotados")  # pragma: no cover
 
     def data(self, path: str, params: dict | None = None):
         """Atajo: devuelve solo `data` (o None si 204)."""
@@ -148,13 +150,13 @@ class OnpeClient:
         time.sleep(delay)
 
     # --------------------------------------------------------- proceso y control
-    def active_process(self):
+    def proceso_activo(self):
         return self.data("/proceso/proceso-electoral-activo")
 
-    def elections_menu(self, process_id: int):
+    def menu_elecciones(self, process_id: int):
         return self.data(f"/proceso/{process_id}/elecciones")
 
-    def last_update(self):
+    def ultima_actualizacion(self):
         """Detector barato de cambios: fecha de la ultima transmision."""
         return self.data("/fecha/listarFecha")
 
@@ -212,12 +214,12 @@ class OnpeClient:
     # ----------------------------------------- votos por cargo (ubigeoNivel1/2/3)
     def participantes_ubicacion(self, cargo: str, tipo_filtro, n1=None, n2=None, n3=None, ambito=1):
         """Votos por agrupacion de un cargo. INCLUYE filas de votos en blanco (80) y nulos (81)."""
-        if cargo not in ROUTES:
-            raise OnpeError(
-                f"cargo {cargo!r} sin ruta confirmada. Conocidos: {sorted(ROUTES)}. "
-                "Captura un HAR de ese cargo y anade la ruta a ROUTES."
+        if cargo not in RUTAS:
+            raise ErrorOnpe(
+                f"cargo {cargo!r} sin ruta confirmada. Conocidos: {sorted(RUTAS)}. "
+                "Captura un HAR de ese cargo y anade la ruta a RUTAS."
             )
-        route = ROUTES[cargo]
+        route = RUTAS[cargo]
         return self.data(
             route["path"],
             {
@@ -250,14 +252,14 @@ class OnpeClient:
     def locales(self, id_ubigeo):
         return self.data("/ubigeos/locales", {"idUbigeo": normalizar6(id_ubigeo)})
 
-    def geodata(self, kind: str, code):
+    def geodatos(self, kind: str, code):
         """GeoJSON estatico con nombres y codigos ONPE. kind: 'departamentos' | 'provincias'.
 
         Para una provincia, cada feature trae properties: ID (ubigeo ONPE del distrito), DISTRITO,
         PROVINCIA y DEPARTAMEN. Es la fuente confiable de nombre <-> codigo de distrito.
         """
         if kind not in ("departamentos", "provincias"):
-            raise OnpeError(f"kind invalido: {kind!r}")
+            raise ErrorOnpe(f"kind invalido: {kind!r}")
         return self.get(f"/assets/lib/amcharts5/geodata/json/{kind}/{normalizar6(code)}.json", root=True)
 
     # ---------------------------------------------------- participacion ciudadana

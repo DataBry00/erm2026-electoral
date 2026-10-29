@@ -207,7 +207,7 @@ def test_analytics_no_arrastra_la_capa_de_red():
 
     codigo = (
         "import sys, erm2026.analytics; "
-        "assert 'erm2026.onpe_client' not in sys.modules, sorted(m for m in sys.modules if m.startswith('erm2026'))"
+        "assert 'erm2026.cliente_onpe' not in sys.modules, sorted(m for m in sys.modules if m.startswith('erm2026'))"
     )
     r = subprocess.run([sys.executable, "-c", codigo], cwd=ROOT, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr

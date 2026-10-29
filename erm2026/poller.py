@@ -27,7 +27,7 @@ Que hace en cada ciclo:
   4. Guarda el checkpoint despues de cada unidad para poder reanudar.
 Si una unidad falla por un error de red o de API (no por el desafio), queda pendiente y se vuelve a pedir en el
 siguiente ciclo aunque no haya transmision nueva.
-Un desafio anti-bots (ChallengeDetected) detiene el ciclo y el proceso termina con codigo 2: no se reintenta ni se evade.
+Un desafio anti-bots (DesafioDetectado) detiene el ciclo y el proceso termina con codigo 2: no se reintenta ni se evade.
 """
 
 from __future__ import annotations
@@ -39,9 +39,9 @@ import time
 from pathlib import Path
 
 from . import validadores as v
+from .cliente_onpe import RUTAS, ClienteOnpe, DesafioDetectado, ErrorOnpe
 from .constantes import CARGOS, MAX_FALLOS_SEGUIDOS
 from .geo import cargar_distritos, cargar_distritos_departamento, filtrar_por_nombre
-from .onpe_client import ROUTES, ChallengeDetected, OnpeClient, OnpeError
 from .snapshots import Estado, guardar_snapshot, huella_contenido
 
 log = logging.getLogger("erm2026.poller")
@@ -59,9 +59,9 @@ def lider(filas: list) -> dict | None:
     return top if top is not None and top["totalVotosValidos"] > 0 else None
 
 
-def revisar_proceso(client: OnpeClient, estado: Estado) -> None:
+def revisar_proceso(client: ClienteOnpe, estado: Estado) -> None:
     """Avisa si cambio el proceso activo o aparecieron elecciones nuevas en el menu."""
-    proceso = client.active_process()
+    proceso = client.proceso_activo()
     if not proceso:
         log.warning("No se pudo leer el proceso activo")
         return
@@ -73,12 +73,12 @@ def revisar_proceso(client: OnpeClient, estado: Estado) -> None:
             proceso["acronimo"],
         )
     estado.marcar_proceso(proceso["id"])
-    menu = client.elections_menu(proceso["id"]) or []
+    menu = client.menu_elecciones(proceso["id"]) or []
     actual = sorted({(m["idEleccion"], m["nombre"]) for m in menu if m.get("idEleccion")})
     previo = estado.menu_visto()
     if previo and actual != previo:
         nuevas = sorted(set(actual) - set(previo))
-        log.warning("El menu de elecciones cambio. Nuevas: %s. Captura su HAR y anade la ruta a ROUTES.", nuevas)
+        log.warning("El menu de elecciones cambio. Nuevas: %s. Captura su HAR y anade la ruta a RUTAS.", nuevas)
     estado.marcar_menu(actual)
 
 
@@ -97,7 +97,7 @@ def lectura_partida(problemas: list) -> bool:
 
 
 def leer_unidad(
-    client: OnpeClient, cargo: str, id_eleccion: int, d: dict, t: dict, reintentos: int = MAX_REINTENTOS_PARTIDA
+    client: ClienteOnpe, cargo: str, id_eleccion: int, d: dict, t: dict, reintentos: int = MAX_REINTENTOS_PARTIDA
 ) -> tuple:
     """Pide los votos de una unidad y los valida contra `t`. Devuelve (t, filas, problemas).
 
@@ -144,7 +144,7 @@ REINICIAN_FALLOS = frozenset({"cuarentena", "igual", "guardado", "guardado_con_p
 
 
 def _procesar_unidad(
-    client: OnpeClient,
+    client: ClienteOnpe,
     cargo: str,
     d: dict,
     clave: str,
@@ -156,8 +156,8 @@ def _procesar_unidad(
     """Pide, valida y guarda una unidad (cargo x distrito). Devuelve que paso, para que el ciclo lo cuente:
     'vacio', 'sin_cambios', 'cuarentena', 'igual', 'guardado' o 'guardado_con_problemas'.
 
-    Los errores de ONPE (OnpeError) no se capturan aqui: los maneja `ejecutar_ciclo`."""
-    id_eleccion = ROUTES[cargo]["idEleccion"]
+    Los errores de ONPE (ErrorOnpe) no se capturan aqui: los maneja `ejecutar_ciclo`."""
+    id_eleccion = RUTAS[cargo]["idEleccion"]
     t = client.totales(id_eleccion, "ubigeo_nivel_03", depto=d["n1"], prov=d["n2"], dist=d["ubigeo"])
     if t is None:
         log.info("%s %s: sin datos (204)", cargo, d["distrito"])
@@ -234,7 +234,7 @@ def _procesar_unidad(
 
 
 def ejecutar_ciclo(
-    client: OnpeClient,
+    client: ClienteOnpe,
     distritos: list,
     cargos: list,
     estado: Estado,
@@ -260,12 +260,12 @@ def ejecutar_ciclo(
         "bloqueado": False,
     }
     try:
-        fecha = (client.last_update() or {}).get("fechaProceso")
-    except ChallengeDetected as exc:
+        fecha = (client.ultima_actualizacion() or {}).get("fechaProceso")
+    except DesafioDetectado as exc:
         log.error("Desafio anti-bots: %s. Ciclo detenido; no se reintenta.", exc)
         resumen["bloqueado"] = True
         return resumen
-    except OnpeError as exc:
+    except ErrorOnpe as exc:
         log.error("No se pudo consultar la ultima transmision (%s). Ciclo omitido.", exc)
         return resumen
     ya_vista = bool(fecha and fecha == estado.transmision(alcance) and not forzar)
@@ -280,11 +280,11 @@ def ejecutar_ciclo(
     else:
         try:
             revisar_proceso(client, estado)
-        except ChallengeDetected as exc:
+        except DesafioDetectado as exc:
             log.error("Desafio anti-bots: %s. Ciclo detenido; no se reintenta.", exc)
             resumen["bloqueado"] = True
             return resumen
-        except OnpeError as exc:
+        except ErrorOnpe as exc:
             log.warning("No se pudo revisar el proceso activo (%s); se sigue con la descarga.", exc)
     fallos = 0
     for cargo in cargos:
@@ -294,11 +294,11 @@ def ejecutar_ciclo(
                 continue  # transmision ya vista: solo se reintentan las pendientes
             try:
                 resultado = _procesar_unidad(client, cargo, d, clave, estado, directorio, cuarentena, forzar)
-            except ChallengeDetected as exc:
+            except DesafioDetectado as exc:
                 log.error("Desafio anti-bots: %s. Ciclo detenido; no se reintenta.", exc)
                 resumen["bloqueado"] = True
                 return resumen
-            except OnpeError as exc:
+            except ErrorOnpe as exc:
                 fallos += 1
                 estado.marcar_pendiente(clave)
                 estado.guardar()
@@ -348,7 +348,7 @@ def main(argv=None) -> int:
     (data / "logs").mkdir(parents=True, exist_ok=True)
     logging.getLogger().addHandler(logging.FileHandler(data / "logs" / "poller.log", encoding="utf-8"))
 
-    client = OnpeClient(log=log.info)
+    client = ClienteOnpe(log=log.info)
     try:
         if args.departamento:
             distritos = []
@@ -363,7 +363,7 @@ def main(argv=None) -> int:
                 cargar_distritos(client, provincia, data / "ubigeos", refrescar=args.refrescar_ubigeos), args.distritos
             )
             ambito = f"Provincia {provincia}"
-    except OnpeError as exc:
+    except ErrorOnpe as exc:
         log.error("%s", exc)
         return 2
     log.info("%s: %d distritos, cargos %s", ambito, len(distritos), args.cargos)

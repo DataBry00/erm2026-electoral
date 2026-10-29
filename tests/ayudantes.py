@@ -9,7 +9,7 @@ import logging
 import tempfile
 from pathlib import Path
 
-from erm2026 import onpe_client as oc
+from erm2026 import cliente_onpe as oc
 from erm2026 import poller, validar
 from erm2026.snapshots import fecha_compacta
 from erm2026.ubigeos import normalizar6
@@ -45,7 +45,7 @@ def replay(extra_status=None):
 
 
 def cliente(**kw):
-    return oc.OnpeClient(transport=replay(**kw), min_interval=0, log=lambda m: None)
+    return oc.ClienteOnpe(transport=replay(**kw), min_interval=0, log=lambda m: None)
 
 
 ATE = {
@@ -217,13 +217,13 @@ class _ClienteFalso:
         contadores[k] += 1
         return lista[i]
 
-    def last_update(self):
+    def ultima_actualizacion(self):
         return {"fechaProceso": self.tx}
 
-    def active_process(self):
+    def proceso_activo(self):
         return {"id": 1, "acronimo": "ERM2026"}
 
-    def elections_menu(self, process_id):
+    def menu_elecciones(self, process_id):
         return [{"idEleccion": 1, "nombre": "REGIONAL"}]
 
     def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
@@ -270,7 +270,7 @@ class _ClienteDepto(_ClienteFalso):
     def participacion_ubigeos_total(self, tipo_filtro="ambito_geografico", ambito=1, n01=None, n02=None):
         return [{"ubigeoNivel02": p} for p in self.provs.get(n01, [])]
 
-    def geodata(self, kind, code):
+    def geodatos(self, kind, code):
         return self.geo.get(code)
 
     def mapa_calor(self, id_eleccion, tipo_filtro, n01=None, n02=None, n03=None, ambito=1):
@@ -279,13 +279,13 @@ class _ClienteDepto(_ClienteFalso):
 
 def _main(argv, cliente):
     """poller.main con el cliente falso y sin dejar manejadores de log colgados en el logger raiz."""
-    raiz, antes, original = logging.getLogger(), list(logging.getLogger().handlers), poller.OnpeClient
-    poller.OnpeClient = lambda log=None: cliente
+    raiz, antes, original = logging.getLogger(), list(logging.getLogger().handlers), poller.ClienteOnpe
+    poller.ClienteOnpe = lambda log=None: cliente
     try:
         with contextlib.redirect_stderr(io.StringIO()):
             return poller.main(argv)
     finally:
-        poller.OnpeClient = original
+        poller.ClienteOnpe = original
         for h in raiz.handlers[:]:
             if h not in antes:
                 raiz.removeHandler(h)
@@ -315,7 +315,7 @@ def _oficial_real():
 def _escribir_snapshot(directorio, cargo, ubigeo, distrito, provincia, departamento, fecha, totales, filas):
     meta = {
         "cargo": cargo,
-        "id_eleccion": oc.ROUTES[cargo]["idEleccion"],
+        "id_eleccion": oc.RUTAS[cargo]["idEleccion"],
         "ubigeo": ubigeo,
         "distrito": distrito,
         "provincia": provincia,
@@ -338,7 +338,7 @@ class _ClienteValidar:
     def participacion_ubigeos_total(self, tipo_filtro="ambito_geografico", ambito=1, n01=None, n02=None):
         return [{"ubigeoNivel02": p} for p in self.provs.get(n01, [])]
 
-    def geodata(self, kind, code):
+    def geodatos(self, kind, code):
         return self.geo.get(code)
 
     def mapa_calor(self, id_eleccion, tipo_filtro, n01=None, n02=None, n03=None, ambito=1):
@@ -431,14 +431,14 @@ def _validar(d, cliente, **kw):
 
 
 def _main_validar(argv, cliente):
-    raiz, antes, original = logging.getLogger(), list(logging.getLogger().handlers), validar.OnpeClient
-    validar.OnpeClient = lambda log=None: cliente
+    raiz, antes, original = logging.getLogger(), list(logging.getLogger().handlers), validar.ClienteOnpe
+    validar.ClienteOnpe = lambda log=None: cliente
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
             codigo = validar.main(argv)
     finally:
-        validar.OnpeClient = original
+        validar.ClienteOnpe = original
         for h in raiz.handlers[:]:
             if h not in antes:
                 raiz.removeHandler(h)
@@ -517,18 +517,18 @@ def _armar_validacion_consejero():
 
 
 class _Intermitente(_ClienteFalso):
-    """Falla con NotJsonError en la unidad 990101 mientras `fallar` sea True."""
+    """Falla con RespuestaNoJson en la unidad 990101 mientras `fallar` sea True."""
 
     fallar = True
 
     def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
         if dist == "990101" and self.fallar:
-            raise oc.NotJsonError("html")
+            raise oc.RespuestaNoJson("html")
         return super().totales(id_eleccion, tipo_filtro, ambito, depto, prov, dist)
 
 
 class _FallaSalvo(_ClienteFalso):
-    """Toda unidad falla con NotJsonError salvo las de `bien`; cuenta las peticiones de totales."""
+    """Toda unidad falla con RespuestaNoJson salvo las de `bien`; cuenta las peticiones de totales."""
 
     def __init__(self, bien=()):
         super().__init__()
@@ -538,7 +538,7 @@ class _FallaSalvo(_ClienteFalso):
     def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
         self.llamadas += 1
         if dist not in self.bien:
-            raise oc.NotJsonError("html")
+            raise oc.RespuestaNoJson("html")
         return super().totales(id_eleccion, tipo_filtro, ambito, depto, prov, dist)
 
 

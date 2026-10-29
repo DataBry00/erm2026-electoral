@@ -29,9 +29,9 @@ import pandas as pd
 # Reutiliza cargar() y ultimo_por_unidad() de avance_actas.py (ya con los nombres por ubigeo). Al ejecutar el
 # script, analisis/ es el primer directorio de busqueda, asi que el import funciona sin mas.
 import avance_actas
+from erm2026.cliente_onpe import ClienteOnpe, ErrorOnpe
 from erm2026.constantes import CARGOS, DIR_SALIDAS
 from erm2026.geo import descargar_geojson
-from erm2026.onpe_client import OnpeClient, OnpeError
 from erm2026.ubigeos import normalizar6
 
 COLOR_CERO = "#eeeeee"
@@ -249,8 +249,8 @@ def main(argv=None) -> int:
             print(f"Falta el GeoJSON {ruta_geo}: descargalo una vez con --descargar-geojson (una peticion a ONPE).")
             return 1
         try:
-            descargar_geojson(OnpeClient(), args.provincia, ruta_geo)
-        except OnpeError as exc:
+            descargar_geojson(ClienteOnpe(), args.provincia, ruta_geo)
+        except ErrorOnpe as exc:
             print(f"No se pudo descargar el GeoJSON: {exc}")
             return 2
         print("GeoJSON guardado en", ruta_geo)

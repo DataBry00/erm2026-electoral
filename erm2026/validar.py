@@ -44,9 +44,9 @@ from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
+from .cliente_onpe import RUTAS, ClienteOnpe, DesafioDetectado, ErrorOnpe
 from .constantes import CARGOS, MAX_FALLOS_SEGUIDOS
 from .geo import cargar_distritos, cargar_distritos_departamento, resolver_departamento
-from .onpe_client import ROUTES, ChallengeDetected, OnpeClient, OnpeError
 from .snapshots import fecha_compacta, leer_snapshots
 from .ubigeos import ONPE_DEPARTAMENTOS, niveles, normalizar6
 
@@ -97,7 +97,7 @@ def distritos_con_eleccion(client, cargo: str, provincia: str) -> set | None:
     No todos los distritos tienen todos los cargos (en Lima el mapa de calor distrital lista 42 de 43: falta el
     cercado 140101). Devuelve None si ONPE no lista ninguno: entonces se esperan todos los de la provincia."""
     filas = (
-        client.mapa_calor(ROUTES[cargo]["idEleccion"], "ubigeo_nivel_02", n01=niveles(provincia)["n1"], n02=provincia)
+        client.mapa_calor(RUTAS[cargo]["idEleccion"], "ubigeo_nivel_02", n01=niveles(provincia)["n1"], n02=provincia)
         or []
     )
     return {normalizar6(r["ubigeoNivel03"]) for r in filas if r.get("ubigeoNivel03")} or None
@@ -118,7 +118,7 @@ def distritos_esperados(client, cargo: str, grupo: str, cache_dir: Path, excluir
 
 def pedir_oficial(client, cargo: str, grupo: str) -> tuple:
     """(totales, participantes) oficiales del grupo; (None, None) si ONPE responde 204 a los totales."""
-    id_eleccion, nivel = ROUTES[cargo]["idEleccion"], NIVEL[cargo]
+    id_eleccion, nivel = RUTAS[cargo]["idEleccion"], NIVEL[cargo]
     n1 = niveles(grupo)["n1"]
     n2 = grupo if nivel == "ubigeo_nivel_02" else None
     t = client.totales(id_eleccion, nivel, depto=n1, prov=n2)
@@ -260,10 +260,10 @@ def validar_grupos(
             try:
                 fila = validar_grupo(client, cargo, grupo, grupos[grupo], cache_dir, frozenset(excluir.get(cargo, ())))
                 fallos = 0
-            except ChallengeDetected as exc:
+            except DesafioDetectado as exc:
                 log.error("Desafio anti-bots: %s. Validacion detenida; no se reintenta.", exc)
                 return filas, True
-            except OnpeError as exc:
+            except ErrorOnpe as exc:
                 fallos += 1
                 log.error("%s %s: %s", cargo, grupo, exc)
                 fila = {**_fila_base(cargo, grupo, grupos[grupo]), "estado": "FALLO", "detalle": str(exc)[:200]}
@@ -332,11 +332,11 @@ def main(argv=None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
     try:
         deptos = {resolver_departamento(d) for d in args.departamento or []}
-    except OnpeError as exc:
+    except ErrorOnpe as exc:
         log.error("%s", exc)
         return 2
     data = Path(args.data_dir)
-    client = OnpeClient(log=log.info)
+    client = ClienteOnpe(log=log.info)
     filas, interrumpido = validar_grupos(client, data / "snapshots", args.cargos, data / "ubigeos", excluir, deptos)
     if not filas:
         log.error("No hay grupos para validar en %s (revisa --cargos / --departamento).", data / "snapshots")
