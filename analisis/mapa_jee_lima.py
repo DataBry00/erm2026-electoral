@@ -25,7 +25,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from erm2026.constantes import CARGOS
+from erm2026.constantes import CARGOS, DIR_SALIDAS
+from erm2026.geo import descargar_geojson
+from erm2026.onpe_client import OnpeClient, OnpeError
 from erm2026.ubigeos import norm6
 
 # Reutiliza cargar() y ultimo_por_unidad() de avance_actas.py (ya con los nombres por ubigeo). Al ejecutar el
@@ -188,13 +190,24 @@ def main(argv=None) -> int:
     ap.add_argument("--geojson", default=None, help="por defecto data/geo/provincia_<codigo>.geojson")
     ap.add_argument("--cargo", choices=CARGOS, default="distrital")
     ap.add_argument("--top", type=int, default=6, help="cuantos distritos rotular en el mapa")
+    ap.add_argument("--salida", default=str(DIR_SALIDAS),
+                    help="carpeta donde se escriben los CSV y graficos (por defecto analisis/salidas)")
+    ap.add_argument("--descargar-geojson", action="store_true",
+                    help="si falta el GeoJSON de la provincia, lo baja de ONPE (una peticion) y lo guarda")
     args = ap.parse_args(argv)
 
     data = Path(args.data_dir)
     ruta_geo = Path(args.geojson) if args.geojson else data / "geo" / f"provincia_{norm6(args.provincia)}.geojson"
     if not ruta_geo.exists():
-        print(f"Falta el GeoJSON {ruta_geo}: descargalo una vez con la guia (bloque de Python con OnpeClient().geodata).")
-        return 1
+        if not args.descargar_geojson:
+            print(f"Falta el GeoJSON {ruta_geo}: descargalo una vez con --descargar-geojson (una peticion a ONPE).")
+            return 1
+        try:
+            descargar_geojson(OnpeClient(), args.provincia, ruta_geo)
+        except OnpeError as exc:
+            print(f"No se pudo descargar el GeoJSON: {exc}")
+            return 2
+        print("GeoJSON guardado en", ruta_geo)
     geo = json.loads(ruta_geo.read_text(encoding="utf-8"))
 
     df = avance_actas.cargar(data)
@@ -209,7 +222,7 @@ def main(argv=None) -> int:
     ref = datos["visto"].max()
     corte = f"{(ref if pd.notna(ref) else datos['corte'].max()):%Y-%m-%d %H:%M} UTC"
 
-    salida = Path("analisis") / "salidas"
+    salida = Path(args.salida)
     salida.mkdir(parents=True, exist_ok=True)
     csv = salida / f"03_mapa_jee_lima_{args.cargo}.csv"
     png = salida / f"03_mapa_jee_lima_{args.cargo}.png"

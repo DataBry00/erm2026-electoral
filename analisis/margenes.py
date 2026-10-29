@@ -37,7 +37,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from erm2026.constantes import CARGOS, CODIGOS_ESPECIALES
+from erm2026.constantes import CARGOS, CODIGOS_ESPECIALES, DIR_SALIDAS
 from erm2026.snapshots import leer_snapshots
 from erm2026.ubigeos import norm6, tabla_nombres
 
@@ -240,6 +240,8 @@ def main(argv=None) -> int:
                     help="multiplica el promedio de votos validos por acta para el potencial de las actas en JEE")
     ap.add_argument("--top", type=int, default=10)
     ap.add_argument("--sin-graficos", action="store_true")
+    ap.add_argument("--salida", default=str(DIR_SALIDAS),
+                    help="carpeta donde se escriben los CSV y graficos (por defecto analisis/salidas)")
     args = ap.parse_args(argv)
 
     votos, tots = cargar(Path(args.data_dir))
@@ -247,7 +249,7 @@ def main(argv=None) -> int:
         print("No hay snapshots en", Path(args.data_dir) / "snapshots")
         return 1
     votos, tots = votos[votos["cargo"].isin(args.cargos)], tots[tots["cargo"].isin(args.cargos)]
-    salida = Path("analisis") / "salidas"
+    salida = Path(args.salida)
     salida.mkdir(parents=True, exist_ok=True)
     nombres = votos.sort_values("corte").groupby(["cargo", "codigo"])["agrupacion"].last()
 

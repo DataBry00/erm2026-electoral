@@ -18,3 +18,6 @@ MAX_FALLOS_SEGUIDOS = 5
 # Carpeta de datos por defecto y su cache de nombres y codigos de distrito.
 DIR_DATOS = Path("data")
 DIR_UBIGEOS = DIR_DATOS / "ubigeos"
+
+# Carpeta de salida por defecto de los scripts de analisis (CSV y graficos).
+DIR_SALIDAS = Path("analisis") / "salidas"

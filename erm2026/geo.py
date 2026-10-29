@@ -56,6 +56,29 @@ def _indice_catalogo(cache_dir: Path) -> dict[str, str]:
     return indice
 
 
+def _provincia_valida(codigo) -> str:
+    """Codigo de 6 digitos de una provincia (DDPP00); falla con OnpeError si el codigo es de otro nivel."""
+    provincia = norm6(codigo)
+    if level(provincia) != 2:
+        raise OnpeError(f"{provincia} no es una provincia (se esperaba un codigo DDPP00, p. ej. 140100)")
+    return provincia
+
+
+def _geojson_provincia(client: OnpeClient, provincia: str) -> dict:
+    """GeoJSON oficial de ONPE de una provincia; falla con OnpeError si ONPE no lo devuelve."""
+    geo = client.geodata("provincias", provincia)
+    if not geo or "features" not in geo:
+        raise OnpeError(f"No se pudo obtener el GeoJSON de la provincia {provincia}")
+    return geo
+
+
+def descargar_geojson(client: OnpeClient, provincia: str, ruta: Path) -> dict:
+    """Baja el GeoJSON de una provincia (una peticion), lo guarda en `ruta` de forma atomica y lo devuelve."""
+    geo = _geojson_provincia(client, _provincia_valida(provincia))
+    escribir_atomico(Path(ruta), json.dumps(geo, ensure_ascii=False))
+    return geo
+
+
 def _resolver_nombre(provincia: str, ub: str, props: list[dict], catalogo: dict[str, str]) -> tuple[str, str]:
     """Nombre de un distrito y de donde sale: 'geojson' o 'catalogo'. Nunca se adivina.
 
@@ -91,18 +114,14 @@ def cargar_distritos(client: OnpeClient, provincia: str = "140100",
 
     La tabla se guarda en cache_dir y la cache no caduca sola: con `refrescar=True` se ignora la cache,
     se vuelve a leer el GeoJSON de ONPE y se sobrescribe (util si ONPE corrige un nombre o un ID)."""
-    provincia = norm6(provincia)
-    if level(provincia) != 2:
-        raise OnpeError(f"{provincia} no es una provincia (se esperaba un codigo DDPP00, p. ej. 140100)")
+    provincia = _provincia_valida(provincia)
     cache = Path(cache_dir) / f"distritos_{provincia}.json"
     if cache.exists() and not refrescar:
         try:
             return json.loads(cache.read_text(encoding="utf-8"))
         except (OSError, ValueError) as e:
             log.warning("Cache %s ilegible (%s); se vuelve a leer desde ONPE", cache, e)
-    geo = client.geodata("provincias", provincia)
-    if not geo or "features" not in geo:
-        raise OnpeError(f"No se pudo obtener el GeoJSON de la provincia {provincia}")
+    geo = _geojson_provincia(client, provincia)
     n1, n2 = provincia[:2] + "0000", provincia
     por_id = {}
     for f in geo["features"]:

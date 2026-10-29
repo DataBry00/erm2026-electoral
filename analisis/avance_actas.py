@@ -27,6 +27,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from erm2026.constantes import DIR_SALIDAS
 from erm2026.snapshots import leer_snapshots
 from erm2026.ubigeos import norm6, tabla_nombres
 
@@ -180,13 +181,15 @@ def main(argv=None) -> int:
     ap.add_argument("--top", type=int, default=10)
     ap.add_argument("--sin-graficos", action="store_true",
                     help="no genera graficos: escribe solo tablas y CSV")
+    ap.add_argument("--salida", default=str(DIR_SALIDAS),
+                    help="carpeta donde se escriben los CSV y graficos (por defecto analisis/salidas)")
     args = ap.parse_args(argv)
 
     df = cargar(Path(args.data_dir))
     if df.empty:
         print("No hay snapshots en", Path(args.data_dir) / "snapshots")
         return 1
-    salida = Path("analisis") / "salidas"
+    salida = Path(args.salida)
     salida.mkdir(parents=True, exist_ok=True)
     ult = ultimo_por_unidad(df, cargar_vistos(Path(args.data_dir)))
     print(f"Snapshots: {len(df)} | unidades (cargo x distrito): {len(ult)} | "
