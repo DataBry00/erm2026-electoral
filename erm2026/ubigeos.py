@@ -91,11 +91,11 @@ def niveles(codigo) -> dict:
     }
 
 
-def clave_nombre(text: str) -> str:
+def clave_nombre(texto: str) -> str:
     """Clave de comparacion: sin tildes, mayusculas, sin signos, espacios simples."""
-    if text is None:
+    if texto is None:
         return ""
-    t = unicodedata.normalize("NFKD", str(text))
+    t = unicodedata.normalize("NFKD", str(texto))
     t = "".join(ch for ch in t if not unicodedata.combining(ch))
     t = re.sub(r"[^A-Za-z0-9 ]+", " ", t).upper()
     return re.sub(r"\s+", " ", t).strip()

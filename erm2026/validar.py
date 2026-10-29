@@ -91,13 +91,13 @@ def agrupar(ultimos: dict, cargo: str) -> dict:
     return grupos
 
 
-def distritos_con_eleccion(client, cargo: str, provincia: str) -> set | None:
+def distritos_con_eleccion(cliente, cargo: str, provincia: str) -> set | None:
     """Distritos de la provincia que tienen ese cargo, segun el mapa de calor de su eleccion.
 
     No todos los distritos tienen todos los cargos (en Lima el mapa de calor distrital lista 42 de 43: falta el
     cercado 140101). Devuelve None si ONPE no lista ninguno: entonces se esperan todos los de la provincia."""
     filas = (
-        client.mapa_calor(
+        cliente.mapa_calor(
             RUTAS[cargo]["idEleccion"], "ubigeo_nivel_02", nivel1=niveles(provincia)["n1"], nivel2=provincia
         )
         or []
@@ -105,28 +105,28 @@ def distritos_con_eleccion(client, cargo: str, provincia: str) -> set | None:
     return {normalizar6(r["ubigeoNivel03"]) for r in filas if r.get("ubigeoNivel03")} or None
 
 
-def distritos_esperados(client, cargo: str, grupo: str, cache_dir: Path, excluir=frozenset()) -> dict:
+def distritos_esperados(cliente, cargo: str, grupo: str, cache_dir: Path, excluir=frozenset()) -> dict:
     """{ubigeo: nombre} de todos los distritos del grupo segun ONPE, sin las provincias excluidas."""
     if NIVEL[cargo] == "ubigeo_nivel_01":
-        filas = cargar_distritos_departamento(client, grupo, cache_dir)
+        filas = cargar_distritos_departamento(cliente, grupo, cache_dir)
     else:
-        filas = cargar_distritos(client, grupo, cache_dir)
+        filas = cargar_distritos(cliente, grupo, cache_dir)
         if cargo in CARGOS_CON_ELECCION_PARCIAL:
-            con_eleccion = distritos_con_eleccion(client, cargo, grupo)
+            con_eleccion = distritos_con_eleccion(cliente, cargo, grupo)
             if con_eleccion is not None:
                 filas = [f for f in filas if f["ubigeo"] in con_eleccion]
     return {f["ubigeo"]: f["distrito"] for f in filas if f["n2"] not in excluir}
 
 
-def pedir_oficial(client, cargo: str, grupo: str) -> tuple:
+def pedir_oficial(cliente, cargo: str, grupo: str) -> tuple:
     """(totales, participantes) oficiales del grupo; (None, None) si ONPE responde 204 a los totales."""
     id_eleccion, nivel = RUTAS[cargo]["idEleccion"], NIVEL[cargo]
     n1 = niveles(grupo)["n1"]
     n2 = grupo if nivel == "ubigeo_nivel_02" else None
-    t = client.totales(id_eleccion, nivel, nivel1=n1, nivel2=n2)
+    t = cliente.totales(id_eleccion, nivel, nivel1=n1, nivel2=n2)
     if t is None:
         return None, None
-    return t, client.participantes_ubicacion(cargo, nivel, nivel1=n1, nivel2=n2)
+    return t, cliente.participantes_ubicacion(cargo, nivel, nivel1=n1, nivel2=n2)
 
 
 def comparar(snaps: dict, oficial_t: dict, oficial_filas: list | None) -> dict:
@@ -194,12 +194,12 @@ def _fila_base(cargo: str, grupo: str, snaps: dict) -> dict:
     }
 
 
-def validar_grupo(client, cargo: str, grupo: str, snaps: dict, cache_dir: Path, excluir=frozenset()) -> dict:
+def validar_grupo(cliente, cargo: str, grupo: str, snaps: dict, cache_dir: Path, excluir=frozenset()) -> dict:
     snaps = {u: s for u, s in snaps.items() if niveles(u)["n2"] not in excluir}
     fila = _fila_base(cargo, grupo, snaps) if snaps else None
     if fila is None:
         return {}
-    esperados = distritos_esperados(client, cargo, grupo, cache_dir, excluir)
+    esperados = distritos_esperados(cliente, cargo, grupo, cache_dir, excluir)
     faltan = sorted(set(esperados) - set(snaps))
     fila.update(esperados=len(esperados), faltan=len(faltan), distritos=len(snaps))
     if faltan:
@@ -215,7 +215,7 @@ def validar_grupo(client, cargo: str, grupo: str, snaps: dict, cache_dir: Path, 
             )
         fila.update(estado="INCOMPLETO", detalle=detalle)
         return fila
-    t, filas_of = pedir_oficial(client, cargo, grupo)
+    t, filas_of = pedir_oficial(cliente, cargo, grupo)
     if t is None:
         fila.update(estado="SIN_OFICIAL", detalle="ONPE no publica totales de este nivel para el grupo (204)")
         return fila
@@ -243,7 +243,7 @@ def validar_grupo(client, cargo: str, grupo: str, snaps: dict, cache_dir: Path, 
 
 
 def validar_grupos(
-    client,
+    cliente,
     snapshots_dir: Path,
     cargos: list,
     cache_dir: Path,
@@ -260,7 +260,7 @@ def validar_grupos(
                 continue
             log.info("Validando %s %s (%d distritos con snapshot)", cargo, grupo, len(grupos[grupo]))
             try:
-                fila = validar_grupo(client, cargo, grupo, grupos[grupo], cache_dir, frozenset(excluir.get(cargo, ())))
+                fila = validar_grupo(cliente, cargo, grupo, grupos[grupo], cache_dir, frozenset(excluir.get(cargo, ())))
                 fallos = 0
             except DesafioDetectado as exc:
                 log.error("Desafio anti-bots: %s. Validacion detenida; no se reintenta.", exc)
@@ -338,8 +338,8 @@ def main(argv=None) -> int:
         log.error("%s", exc)
         return 2
     data = Path(args.data_dir)
-    client = ClienteOnpe(log=log.info)
-    filas, interrumpido = validar_grupos(client, data / "snapshots", args.cargos, data / "ubigeos", excluir, deptos)
+    cliente = ClienteOnpe(log=log.info)
+    filas, interrumpido = validar_grupos(cliente, data / "snapshots", args.cargos, data / "ubigeos", excluir, deptos)
     if not filas:
         log.error("No hay grupos para validar en %s (revisa --cargos / --departamento).", data / "snapshots")
         return 2

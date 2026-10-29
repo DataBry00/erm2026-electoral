@@ -187,7 +187,7 @@ def estabilidad_entre_cortes(votos: pd.DataFrame, nombres: pd.Series) -> pd.Data
     return pd.DataFrame(filas)
 
 
-def fmt_fechas(df: pd.DataFrame, columnas) -> pd.DataFrame:
+def formatear_fechas(df: pd.DataFrame, columnas) -> pd.DataFrame:
     out = df.copy()
     for c in columnas:
         if c in out.columns:
@@ -385,7 +385,7 @@ def main(argv=None) -> int:
         cam = es[es["cambios_de_primer_lugar"] > 0]
         if not cam.empty:
             print("\nUnidades en las que el primer lugar cambio entre cortes:")
-            t = fmt_fechas(cam, ["desde", "hasta"])[
+            t = formatear_fechas(cam, ["desde", "hasta"])[
                 [
                     "cargo",
                     "unidad",

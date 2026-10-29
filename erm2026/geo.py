@@ -66,17 +66,17 @@ def _provincia_valida(codigo) -> str:
     return provincia
 
 
-def _geojson_provincia(client: ClienteOnpe, provincia: str) -> dict:
+def _geojson_provincia(cliente: ClienteOnpe, provincia: str) -> dict:
     """GeoJSON oficial de ONPE de una provincia; falla con ErrorOnpe si ONPE no lo devuelve."""
-    geo = client.geodatos("provincias", provincia)
+    geo = cliente.geodatos("provincias", provincia)
     if not geo or "features" not in geo:
         raise ErrorOnpe(f"No se pudo obtener el GeoJSON de la provincia {provincia}")
     return geo
 
 
-def descargar_geojson(client: ClienteOnpe, provincia: str, ruta: Path) -> dict:
+def descargar_geojson(cliente: ClienteOnpe, provincia: str, ruta: Path) -> dict:
     """Baja el GeoJSON de una provincia (una peticion), lo guarda en `ruta` de forma atomica y lo devuelve."""
-    geo = _geojson_provincia(client, _provincia_valida(provincia))
+    geo = _geojson_provincia(cliente, _provincia_valida(provincia))
     escribir_atomico(Path(ruta), json.dumps(geo, ensure_ascii=False))
     return geo
 
@@ -111,7 +111,7 @@ def _resolver_nombre(provincia: str, ub: str, props: list[dict], catalogo: dict[
 
 
 def cargar_distritos(
-    client: ClienteOnpe, provincia: str = "140100", cache_dir: Path = DIR_UBIGEOS, refrescar: bool = False
+    cliente: ClienteOnpe, provincia: str = "140100", cache_dir: Path = DIR_UBIGEOS, refrescar: bool = False
 ) -> list[dict]:
     """Distritos de una provincia: union de los codigos de mapa-calor y los IDs del GeoJSON.
 
@@ -129,14 +129,14 @@ def cargar_distritos(
             return json.loads(cache.read_text(encoding="utf-8"))
         except (OSError, ValueError) as e:
             log.warning("Cache %s ilegible (%s); se vuelve a leer desde ONPE", cache, e)
-    geo = _geojson_provincia(client, provincia)
+    geo = _geojson_provincia(cliente, provincia)
     n1, n2 = provincia[:2] + "0000", provincia
     por_id = {}
     for f in geo["features"]:
         p = f["properties"]
         por_id.setdefault(normalizar6(p["ID"]), []).append(p)
     try:
-        mc = client.mapa_calor(3, "ubigeo_nivel_02", nivel1=n1, nivel2=n2) or []
+        mc = cliente.mapa_calor(3, "ubigeo_nivel_02", nivel1=n1, nivel2=n2) or []
     except ErrorOnpe as e:
         log.warning("Provincia %s: no se pudo leer mapa-calor (%s); la lista usa solo el GeoJSON", provincia, e)
         mc = []
@@ -190,14 +190,14 @@ def resolver_departamento(texto) -> str:
 
 
 def cargar_distritos_departamento(
-    client: ClienteOnpe, departamento: str, cache_dir: Path = DIR_UBIGEOS, refrescar: bool = False
+    cliente: ClienteOnpe, departamento: str, cache_dir: Path = DIR_UBIGEOS, refrescar: bool = False
 ) -> list[dict]:
     """Distritos de TODAS las provincias de un departamento (las provincias salen de ubigeos-total).
 
     Cada provincia usa `cargar_distritos` (con su cache en `cache_dir`), asi que los nombres dudosos del
     GeoJSON se marcan igual que alli. Costo: 1 peticion + 2 por provincia que no este en cache."""
     dep = resolver_departamento(departamento)
-    filas = client.participacion_ubigeos_total("ubigeo_nivel_01", nivel1=dep) or []
+    filas = cliente.participacion_ubigeos_total("ubigeo_nivel_01", nivel1=dep) or []
     todas = {normalizar6(r["ubigeoNivel02"]) for r in filas if r.get("ubigeoNivel02")}
     provincias = sorted(p for p in todas if p[:2] == dep[:2])
     if todas - set(provincias):
@@ -211,7 +211,7 @@ def cargar_distritos_departamento(
     log.info("Departamento %s (%s): %d provincias", dep, ONPE_DEPARTAMENTOS[dep], len(provincias))
     distritos: list[dict] = []
     for prov in provincias:
-        distritos.extend(cargar_distritos(client, prov, cache_dir, refrescar))
+        distritos.extend(cargar_distritos(cliente, prov, cache_dir, refrescar))
     return distritos
 
 

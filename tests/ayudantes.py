@@ -29,7 +29,7 @@ def replay(extra_status=None):
         params = {k: str(x) for k, x in fx["request"]["params"].items() if not k.startswith("list")}
         index[(fx["request"]["path"], tuple(sorted(params.items())))] = fx
 
-    def transport(method, url, params, headers):
+    def transporte(method, url, params, headers):
         if "/presentacion-backend" in url:
             path = url.split("/presentacion-backend")[-1]
         else:
@@ -41,11 +41,11 @@ def replay(extra_status=None):
             return 204, {}, b""
         return fx["status"], dict(fx["headers"]), json.dumps(fx["body"]).encode()
 
-    return transport
+    return transporte
 
 
 def cliente(**kw):
-    return oc.ClienteOnpe(transport=replay(**kw), min_interval=0, log=lambda m: None)
+    return oc.ClienteOnpe(transporte=replay(**kw), intervalo_minimo=0, log=lambda m: None)
 
 
 ATE = {
@@ -87,7 +87,7 @@ def _geojson_sintetico(features):
 def _transporte_geo(geojson_por_provincia, mapa_calor_por_provincia, provincias_por_depto=None):
     """Transporte minimo: sirve el GeoJSON de una provincia y su mapa-calor; todo lo demas es 204."""
 
-    def transport(method, url, params, headers):
+    def transporte(method, url, params, headers):
         if "/assets/lib/amcharts5/geodata/json/provincias/" in url:
             cod = url.rsplit("/", 1)[-1].removesuffix(".json")
             gj = geojson_por_provincia.get(cod)
@@ -106,7 +106,7 @@ def _transporte_geo(geojson_por_provincia, mapa_calor_por_provincia, provincias_
             return 200, {}, json.dumps(cuerpo).encode()
         return 204, {}, b""
 
-    return transport
+    return transporte
 
 
 class _Captura(logging.Handler):
@@ -223,7 +223,7 @@ class _ClienteFalso:
     def proceso_activo(self):
         return {"id": 1, "acronimo": "ERM2026"}
 
-    def menu_elecciones(self, process_id):
+    def menu_elecciones(self, id_proceso):
         return [{"idEleccion": 1, "nombre": "REGIONAL"}]
 
     def totales(self, id_eleccion, tipo_filtro, ambito=1, nivel1=None, nivel2=None, nivel3=None):
@@ -270,8 +270,8 @@ class _ClienteDepto(_ClienteFalso):
     def participacion_ubigeos_total(self, tipo_filtro="ambito_geografico", ambito=1, nivel1=None, nivel2=None):
         return [{"ubigeoNivel02": p} for p in self.provs.get(nivel1, [])]
 
-    def geodatos(self, kind, code):
-        return self.geo.get(code)
+    def geodatos(self, tipo, codigo):
+        return self.geo.get(codigo)
 
     def mapa_calor(self, id_eleccion, tipo_filtro, nivel1=None, nivel2=None, nivel3=None, ambito=1):
         return [{"ubigeoNivel03": u} for u in self.mc.get(nivel2, [])]
@@ -338,15 +338,15 @@ class _ClienteValidar:
     def participacion_ubigeos_total(self, tipo_filtro="ambito_geografico", ambito=1, nivel1=None, nivel2=None):
         return [{"ubigeoNivel02": p} for p in self.provs.get(nivel1, [])]
 
-    def geodatos(self, kind, code):
-        return self.geo.get(code)
+    def geodatos(self, tipo, codigo):
+        return self.geo.get(codigo)
 
     def mapa_calor(self, id_eleccion, tipo_filtro, nivel1=None, nivel2=None, nivel3=None, ambito=1):
         return [{"ubigeoNivel03": u} for u in self.mc.get(nivel2, [])]
 
-    def _clave(self, id_eleccion_o_cargo, depto, prov):
+    def _clave(self, id_eleccion_o_cargo, nivel1, nivel2):
         cargo = {3: "provincial", 1: "regional"}.get(id_eleccion_o_cargo, id_eleccion_o_cargo)
-        return cargo, normalizar6(prov) if prov else normalizar6(depto)
+        return cargo, normalizar6(nivel2) if nivel2 else normalizar6(nivel1)
 
     def totales(self, id_eleccion, tipo_filtro, ambito=1, nivel1=None, nivel2=None, nivel3=None):
         cargo, grupo = self._clave(id_eleccion, nivel1, nivel2)
@@ -486,9 +486,9 @@ class _ClienteValidarF4(_ClienteValidar):
         super().__init__(*a, **k)
         self.mc_eleccion = mc_eleccion or {}
 
-    def _clave(self, id_eleccion_o_cargo, depto, prov):
+    def _clave(self, id_eleccion_o_cargo, nivel1, nivel2):
         return super()._clave(
-            {2: "consejero", 4: "distrital"}.get(id_eleccion_o_cargo, id_eleccion_o_cargo), depto, prov
+            {2: "consejero", 4: "distrital"}.get(id_eleccion_o_cargo, id_eleccion_o_cargo), nivel1, nivel2
         )
 
     def mapa_calor(self, id_eleccion, tipo_filtro, nivel1=None, nivel2=None, nivel3=None, ambito=1):
