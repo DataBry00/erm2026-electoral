@@ -1,15 +1,22 @@
 """Pruebas de erm2026.onpe_client y constantes. Sin red: usan las respuestas reales de ONPE guardadas en tests/fixtures."""
+
 from __future__ import annotations
 
 import sys
-from erm2026 import onpe_client as oc, validar
 
-
+from erm2026 import onpe_client as oc
+from erm2026 import validar
 
 
 def test_rutas_consejero_y_distrital():
-    assert oc.ROUTES["consejero"] == {"path": "/eleccion-consejero/participantes-ubicacion-geografica-nombre", "idEleccion": 2}
-    assert oc.ROUTES["distrital"] == {"path": "/eleccion-distrital/participantes-ubicacion-geografica-nombre", "idEleccion": 4}
+    assert oc.ROUTES["consejero"] == {
+        "path": "/eleccion-consejero/participantes-ubicacion-geografica-nombre",
+        "idEleccion": 2,
+    }
+    assert oc.ROUTES["distrital"] == {
+        "path": "/eleccion-distrital/participantes-ubicacion-geografica-nombre",
+        "idEleccion": 4,
+    }
     assert validar.NIVEL["consejero"] == validar.NIVEL["distrital"] == "ubigeo_nivel_02"
     assert validar.grupo_de("consejero", "060601") == "060600" and validar.grupo_de("distrital", "140133") == "140100"
     assert validar.grupo_de("regional", "060601") == "060000" and validar.grupo_de("provincial", "060601") == "060600"
@@ -30,7 +37,7 @@ def test_cliente_retry_after_tiene_tope():
 
 def test_transporte_por_defecto_pide_instalar_curl_cffi():
     guardado = sys.modules.get("curl_cffi")
-    sys.modules["curl_cffi"] = None        # con None en sys.modules, `import curl_cffi` lanza ImportError
+    sys.modules["curl_cffi"] = None  # con None en sys.modules, `import curl_cffi` lanza ImportError
     try:
         oc.default_transport("GET", "https://example.invalid", {}, {})
     except oc.OnpeError as e:
@@ -46,4 +53,5 @@ def test_transporte_por_defecto_pide_instalar_curl_cffi():
 
 def test_cargos_coinciden_con_las_rutas_del_cliente():
     from erm2026.constantes import CARGOS
+
     assert sorted(CARGOS) == sorted(oc.ROUTES), "un cargo nuevo se anade a CARGOS y a ROUTES"

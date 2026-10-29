@@ -1,4 +1,5 @@
 """Snapshots fechados con la hora del SERVIDOR (fechaActualizacion) y estado de checkpoint."""
+
 from __future__ import annotations
 
 import hashlib
@@ -6,7 +7,7 @@ import json
 import os
 import re
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -36,8 +37,18 @@ def huella_contenido(totales: dict, filas: list) -> str:
     Se comparan las FILAS completas, no solo los totales: en un recuento los votos pueden pasar de una agrupacion
     a otra sin que cambie el total."""
     t = {k: v for k, v in totales.items() if k != "fechaActualizacion"}
-    f = sorted(([str(r["codigoAgrupacionPolitica"]), r["totalVotosValidos"], r.get("porcentajeVotosEmitidos"),
-                 r.get("porcentajeVotosValidos")] for r in filas), key=lambda x: x[0])
+    f = sorted(
+        (
+            [
+                str(r["codigoAgrupacionPolitica"]),
+                r["totalVotosValidos"],
+                r.get("porcentajeVotosEmitidos"),
+                r.get("porcentajeVotosValidos"),
+            ]
+            for r in filas
+        ),
+        key=lambda x: x[0],
+    )
     crudo = json.dumps([t, f], sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha1(crudo.encode("utf-8")).hexdigest()
 
@@ -48,8 +59,15 @@ class Estado:
 
     def __init__(self, ruta: Path):
         self.ruta = Path(ruta)
-        self.datos: dict[str, Any] = {"ultima_transmision": None, "proceso_id": None, "menu": [], "unidades": {}, "pendientes": [],
-                                     "transmisiones": {}, "huellas": {}}
+        self.datos: dict[str, Any] = {
+            "ultima_transmision": None,
+            "proceso_id": None,
+            "menu": [],
+            "unidades": {},
+            "pendientes": [],
+            "transmisiones": {},
+            "huellas": {},
+        }
         if self.ruta.exists():
             self.datos.update(json.loads(self.ruta.read_text(encoding="utf-8")))
 
@@ -107,16 +125,15 @@ class Estado:
         return [tuple(x) for x in self.datos["menu"]]
 
     def marcar_menu(self, menu: list[tuple]) -> None:
-        self.datos["menu"] = [list(x) for x in menu]   # JSON no tiene tuplas
+        self.datos["menu"] = [list(x) for x in menu]  # JSON no tiene tuplas
 
 
 def guardar_snapshot(directorio: Path, meta: dict, totales: dict, filas: list, problemas: list) -> Path:
     """Guarda {meta, totales, participantes, problemas}. El nombre usa fechaActualizacion del servidor."""
     nombre = f"{meta['cargo']}_{meta['ubigeo']}_{fecha_compacta(totales['fechaActualizacion'])}.json"
     ruta = Path(directorio) / nombre
-    meta = dict(meta, capturado_en=datetime.now(timezone.utc).isoformat(timespec="seconds"))
-    payload = {"meta": meta, "totales": totales, "participantes": filas,
-               "problemas": [str(p) for p in problemas]}
+    meta = dict(meta, capturado_en=datetime.now(UTC).isoformat(timespec="seconds"))
+    payload = {"meta": meta, "totales": totales, "participantes": filas, "problemas": [str(p) for p in problemas]}
     escribir_atomico(ruta, json.dumps(payload, ensure_ascii=False, indent=1))
     return ruta
 

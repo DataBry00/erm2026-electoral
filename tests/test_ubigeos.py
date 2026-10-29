@@ -1,20 +1,23 @@
 """Pruebas de erm2026.ubigeos. Sin red: usan las respuestas reales de ONPE guardadas en tests/fixtures."""
+
 from __future__ import annotations
 
 import json
 import logging
 import tempfile
 from pathlib import Path
-from erm2026.ubigeos import norm6, tabla_nombres
 
 from ayudantes import _Captura
+from erm2026.ubigeos import norm6, tabla_nombres
 
 
 def test_tabla_nombres_lee_solo_las_caches_de_distritos():
     d = Path(tempfile.mkdtemp())
-    (d / "distritos_070900.json").write_text(json.dumps([
-        {"ubigeo": "070916", "distrito": "KUMPIRUSHIATO"}, {"ubigeo": 70918, "distrito": "MANITEA"}]), encoding="utf-8")
-    (d / "distritos_120100.json").write_text("{roto", encoding="utf-8")          # cache ilegible: se salta con aviso
+    (d / "distritos_070900.json").write_text(
+        json.dumps([{"ubigeo": "070916", "distrito": "KUMPIRUSHIATO"}, {"ubigeo": 70918, "distrito": "MANITEA"}]),
+        encoding="utf-8",
+    )
+    (d / "distritos_120100.json").write_text("{roto", encoding="utf-8")  # cache ilegible: se salta con aviso
     (d / "v1.json").write_text(json.dumps([{"c_ubigeo": "999999", "c_nombre": "NO"}]), encoding="utf-8")  # no es cache
     cap = _Captura()
     logger = logging.getLogger("erm2026.ubigeos")
@@ -43,5 +46,6 @@ def test_norm6_rechaza_departamento_00():
 
 def test_ubigeos_sin_ambiguos_descarta_los_que_tienen_nombres_distintos():
     from erm2026.ubigeos import sin_ambiguos
+
     tabla, dudosos = sin_ambiguos([("070916", "A"), ("070918", "B"), ("070918", "C"), ("070916", "A")])
     assert tabla == {"070916": "A"} and dudosos == {"070918"}, (tabla, dudosos)

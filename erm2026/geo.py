@@ -3,13 +3,14 @@
 Nunca se escriben a mano los pares codigo-nombre: el orden de ONPE no es alfabetico ni coincide con INEI
 (por ejemplo, 140124 = SAN ISIDRO, 140108 = CHORRILLOS, 140113 = LURIN).
 """
+
 from __future__ import annotations
 
 import json
 import logging
 import re
-from pathlib import Path
 from collections.abc import Iterable
+from pathlib import Path
 
 from .constantes import DIR_UBIGEOS
 from .onpe_client import OnpeClient, OnpeError
@@ -19,7 +20,7 @@ from .ubigeos import ONPE_DEPARTAMENTOS, level, name_key, norm6, sin_ambiguos
 log = logging.getLogger(__name__)
 
 
-CATALOGO_UBIGEOS = "v1.json"   # catalogo estatico de ONPE; vive junto a las caches de distritos
+CATALOGO_UBIGEOS = "v1.json"  # catalogo estatico de ONPE; vive junto a las caches de distritos
 
 
 def _indice_catalogo(cache_dir: Path) -> dict[str, str]:
@@ -51,8 +52,9 @@ def _indice_catalogo(cache_dir: Path) -> dict[str, str]:
         pares.append((ub, nombre.strip().upper()))
     indice, dudosos = sin_ambiguos(pares)
     if dudosos:
-        log.warning("Catalogo %s: %d ubigeos con nombres distintos se descartan: %s",
-                    ruta, len(dudosos), sorted(dudosos)[:10])
+        log.warning(
+            "Catalogo %s: %d ubigeos con nombres distintos se descartan: %s", ruta, len(dudosos), sorted(dudosos)[:10]
+        )
     return indice
 
 
@@ -98,13 +100,19 @@ def _resolver_nombre(provincia: str, ub: str, props: list[dict], catalogo: dict[
     if coincide:
         log.info("Provincia %s: ID %s repetido; el catalogo elige %s entre %s", provincia, ub, coincide, nombres)
         return coincide, "catalogo"
-    log.warning("Provincia %s: el ID %s aparece con varios nombres en el GeoJSON: %s (catalogo: %s)",
-                provincia, ub, nombres, oficial)
+    log.warning(
+        "Provincia %s: el ID %s aparece con varios nombres en el GeoJSON: %s (catalogo: %s)",
+        provincia,
+        ub,
+        nombres,
+        oficial,
+    )
     return " | ".join(nombres) + " (AMBIGUO)", "geojson"
 
 
-def cargar_distritos(client: OnpeClient, provincia: str = "140100",
-                     cache_dir: Path = DIR_UBIGEOS, refrescar: bool = False) -> list[dict]:
+def cargar_distritos(
+    client: OnpeClient, provincia: str = "140100", cache_dir: Path = DIR_UBIGEOS, refrescar: bool = False
+) -> list[dict]:
     """Distritos de una provincia: union de los codigos de mapa-calor y los IDs del GeoJSON.
 
     Los nombres salen del GeoJSON. Sin nombre -> se busca en el catalogo estatico de ONPE (`v1.json` en
@@ -135,14 +143,23 @@ def cargar_distritos(client: OnpeClient, provincia: str = "140100",
     codigos = sorted({norm6(r["ubigeoNivel03"]) for r in mc if r.get("ubigeoNivel03")} | set(por_id))
     base = geo["features"][0]["properties"]
     hay_defectuosos = any(len({p["DISTRITO"] for p in por_id.get(ub, [])}) != 1 for ub in codigos)
-    catalogo = _indice_catalogo(cache_dir) if hay_defectuosos else {}   # solo se lee si hace falta
+    catalogo = _indice_catalogo(cache_dir) if hay_defectuosos else {}  # solo se lee si hace falta
     filas = []
     for ub in codigos:
         props = por_id.get(ub, [])
         nombre, fuente = _resolver_nombre(provincia, ub, props, catalogo)
         ref = props[0] if props else base
-        filas.append({"ubigeo": ub, "distrito": nombre, "provincia": ref["PROVINCIA"],
-                      "departamento": ref["DEPARTAMEN"], "n1": n1, "n2": n2, "fuente_nombre": fuente})
+        filas.append(
+            {
+                "ubigeo": ub,
+                "distrito": nombre,
+                "provincia": ref["PROVINCIA"],
+                "departamento": ref["DEPARTAMEN"],
+                "n1": n1,
+                "n2": n2,
+                "fuente_nombre": fuente,
+            }
+        )
     escribir_atomico(cache, json.dumps(filas, ensure_ascii=False, indent=1))
     return filas
 
@@ -166,12 +183,15 @@ def resolver_departamento(texto) -> str:
         cod = por_nombre.get(name_key(t.replace("_", " ")))
         if cod:
             return cod
-    raise OnpeError(f"{texto!r} no es un departamento de ONPE. Validos: "
-                    + ", ".join(f"{n} ({c})" for c, n in sorted(ONPE_DEPARTAMENTOS.items(), key=lambda x: x[1])))
+    raise OnpeError(
+        f"{texto!r} no es un departamento de ONPE. Validos: "
+        + ", ".join(f"{n} ({c})" for c, n in sorted(ONPE_DEPARTAMENTOS.items(), key=lambda x: x[1]))
+    )
 
 
-def cargar_distritos_departamento(client: OnpeClient, departamento: str,
-                                  cache_dir: Path = DIR_UBIGEOS, refrescar: bool = False) -> list[dict]:
+def cargar_distritos_departamento(
+    client: OnpeClient, departamento: str, cache_dir: Path = DIR_UBIGEOS, refrescar: bool = False
+) -> list[dict]:
     """Distritos de TODAS las provincias de un departamento (las provincias salen de ubigeos-total).
 
     Cada provincia usa `cargar_distritos` (con su cache en `cache_dir`), asi que los nombres dudosos del
@@ -181,8 +201,11 @@ def cargar_distritos_departamento(client: OnpeClient, departamento: str,
     todas = {norm6(r["ubigeoNivel02"]) for r in filas if r.get("ubigeoNivel02")}
     provincias = sorted(p for p in todas if p[:2] == dep[:2])
     if todas - set(provincias):
-        log.warning("Departamento %s: ONPE devolvio provincias de otro departamento, se ignoran: %s",
-                    dep, sorted(todas - set(provincias)))
+        log.warning(
+            "Departamento %s: ONPE devolvio provincias de otro departamento, se ignoran: %s",
+            dep,
+            sorted(todas - set(provincias)),
+        )
     if not provincias:
         raise OnpeError(f"ONPE no devolvio provincias para el departamento {dep} ({ONPE_DEPARTAMENTOS[dep]})")
     log.info("Departamento %s (%s): %d provincias", dep, ONPE_DEPARTAMENTOS[dep], len(provincias))
@@ -203,6 +226,5 @@ def filtrar_por_nombre(filas: Iterable[dict], nombres: Iterable[str] | None) -> 
         r = indice.get(name_key(n.replace("_", " ")))
         (elegidos if r else faltan).append(r or n)
     if faltan:
-        raise OnpeError(f"Distritos no encontrados en la provincia: {faltan}. "
-                        f"Disponibles: {sorted(indice)}")
+        raise OnpeError(f"Distritos no encontrados en la provincia: {faltan}. Disponibles: {sorted(indice)}")
     return elegidos
