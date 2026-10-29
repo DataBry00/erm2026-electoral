@@ -38,7 +38,7 @@ import logging
 import time
 from pathlib import Path
 
-from . import validators as v
+from . import validadores as v
 from .constantes import CARGOS, MAX_FALLOS_SEGUIDOS
 from .geo import cargar_distritos, cargar_distritos_departamento, filtrar_por_nombre
 from .onpe_client import ROUTES, ChallengeDetected, OnpeClient, OnpeError
@@ -54,7 +54,7 @@ def lider(filas: list) -> dict | None:
 
     Devuelve None si no hay agrupaciones o si ninguna tiene votos: sin conteo no hay lider (distritos con 0 votos,
     como URPAY y LUCMA); asi no se nombra como lider a la primera agrupacion de la lista."""
-    normales, _ = v.split_especiales(filas)
+    normales, _ = v.separar_especiales(filas)
     top = max(normales, key=lambda r: r["totalVotosValidos"]) if normales else None
     return top if top is not None and top["totalVotosValidos"] > 0 else None
 
@@ -93,7 +93,7 @@ def alcance_de(cargos: list, distritos: list) -> str:
 
 def lectura_partida(problemas: list) -> bool:
     """True si las sumas no cuadran de la forma que delata una lectura partida. Los AVISO nunca cuentan."""
-    return any(p.level == "ERROR" and p.code in CODIGOS_LECTURA_PARTIDA for p in problemas)
+    return any(p.nivel == "ERROR" and p.codigo in CODIGOS_LECTURA_PARTIDA for p in problemas)
 
 
 def leer_unidad(
@@ -108,7 +108,7 @@ def leer_unidad(
         filas = client.participantes_ubicacion(cargo, "ubigeo_nivel_03", n1=d["n1"], n2=d["n2"], n3=d["ubigeo"])
         if not filas:
             return t, filas, []
-        problemas = v.check_totales(t) + v.check_participantes_ubicacion(filas, t)
+        problemas = v.verificar_totales(t) + v.verificar_participantes_ubicacion(filas, t)
         if not lectura_partida(problemas) or intento >= reintentos:
             return t, filas, problemas
         intento += 1

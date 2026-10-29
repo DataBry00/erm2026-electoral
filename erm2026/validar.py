@@ -48,7 +48,7 @@ from .constantes import CARGOS, MAX_FALLOS_SEGUIDOS
 from .geo import cargar_distritos, cargar_distritos_departamento, resolver_departamento
 from .onpe_client import ROUTES, ChallengeDetected, OnpeClient, OnpeError
 from .snapshots import fecha_compacta, leer_snapshots
-from .ubigeos import ONPE_DEPARTAMENTOS, norm6, parents
+from .ubigeos import ONPE_DEPARTAMENTOS, niveles, normalizar6
 
 log = logging.getLogger("erm2026.validar")
 
@@ -69,7 +69,7 @@ COLUMNAS_CSV = (
 
 
 def grupo_de(cargo: str, ubigeo: str) -> str:
-    p = parents(ubigeo)
+    p = niveles(ubigeo)
     return p["n1"] if NIVEL[cargo] == "ubigeo_nivel_01" else p["n2"]
 
 
@@ -77,7 +77,7 @@ def cargar_ultimos(snapshots_dir: Path, cargo: str) -> dict:
     """Ultimo snapshot (por fecha de actualizacion) de cada distrito para un cargo: {ubigeo: snapshot}."""
     ultimos: dict = {}
     for _, s in leer_snapshots(snapshots_dir, cargo):
-        ub, clave = norm6(s["meta"]["ubigeo"]), fecha_compacta(s["meta"]["fecha_actualizacion"])
+        ub, clave = normalizar6(s["meta"]["ubigeo"]), fecha_compacta(s["meta"]["fecha_actualizacion"])
         if ub not in ultimos or clave > ultimos[ub]["_clave"]:
             s["_clave"] = clave
             ultimos[ub] = s
@@ -97,10 +97,10 @@ def distritos_con_eleccion(client, cargo: str, provincia: str) -> set | None:
     No todos los distritos tienen todos los cargos (en Lima el mapa de calor distrital lista 42 de 43: falta el
     cercado 140101). Devuelve None si ONPE no lista ninguno: entonces se esperan todos los de la provincia."""
     filas = (
-        client.mapa_calor(ROUTES[cargo]["idEleccion"], "ubigeo_nivel_02", n01=parents(provincia)["n1"], n02=provincia)
+        client.mapa_calor(ROUTES[cargo]["idEleccion"], "ubigeo_nivel_02", n01=niveles(provincia)["n1"], n02=provincia)
         or []
     )
-    return {norm6(r["ubigeoNivel03"]) for r in filas if r.get("ubigeoNivel03")} or None
+    return {normalizar6(r["ubigeoNivel03"]) for r in filas if r.get("ubigeoNivel03")} or None
 
 
 def distritos_esperados(client, cargo: str, grupo: str, cache_dir: Path, excluir=frozenset()) -> dict:
@@ -119,7 +119,7 @@ def distritos_esperados(client, cargo: str, grupo: str, cache_dir: Path, excluir
 def pedir_oficial(client, cargo: str, grupo: str) -> tuple:
     """(totales, participantes) oficiales del grupo; (None, None) si ONPE responde 204 a los totales."""
     id_eleccion, nivel = ROUTES[cargo]["idEleccion"], NIVEL[cargo]
-    n1 = parents(grupo)["n1"]
+    n1 = niveles(grupo)["n1"]
     n2 = grupo if nivel == "ubigeo_nivel_02" else None
     t = client.totales(id_eleccion, nivel, depto=n1, prov=n2)
     if t is None:
@@ -193,7 +193,7 @@ def _fila_base(cargo: str, grupo: str, snaps: dict) -> dict:
 
 
 def validar_grupo(client, cargo: str, grupo: str, snaps: dict, cache_dir: Path, excluir=frozenset()) -> dict:
-    snaps = {u: s for u, s in snaps.items() if parents(u)["n2"] not in excluir}
+    snaps = {u: s for u, s in snaps.items() if niveles(u)["n2"] not in excluir}
     fila = _fila_base(cargo, grupo, snaps) if snaps else None
     if fila is None:
         return {}
@@ -201,8 +201,8 @@ def validar_grupo(client, cargo: str, grupo: str, snaps: dict, cache_dir: Path, 
     faltan = sorted(set(esperados) - set(snaps))
     fila.update(esperados=len(esperados), faltan=len(faltan), distritos=len(snaps))
     if faltan:
-        con_snapshot = {parents(u)["n2"] for u in snaps}
-        ausentes = sorted({parents(u)["n2"] for u in faltan} - con_snapshot)  # provincias enteras sin snapshot
+        con_snapshot = {niveles(u)["n2"] for u in snaps}
+        ausentes = sorted({niveles(u)["n2"] for u in faltan} - con_snapshot)  # provincias enteras sin snapshot
         detalle = (
             f"faltan {len(faltan)}: " + ", ".join(esperados[u] for u in faltan[:5]) + ("..." if len(faltan) > 5 else "")
         )
@@ -254,7 +254,7 @@ def validar_grupos(
     for cargo in cargos:
         grupos = agrupar(cargar_ultimos(snapshots_dir, cargo), cargo)
         for grupo in sorted(grupos):
-            if departamentos and parents(grupo)["n1"] not in departamentos:
+            if departamentos and niveles(grupo)["n1"] not in departamentos:
                 continue
             log.info("Validando %s %s (%d distritos con snapshot)", cargo, grupo, len(grupos[grupo]))
             try:
@@ -304,7 +304,7 @@ def _parse_excluir(items: list, ap: argparse.ArgumentParser) -> dict:
         cargo, _, prov = it.partition(":")
         if cargo not in NIVEL or not prov.isdigit():
             ap.error(f"--excluir-provincias espera CARGO:PROVINCIA (p. ej. regional:140100), recibi {it!r}")
-        out.setdefault(cargo, set()).add(norm6(prov))
+        out.setdefault(cargo, set()).add(normalizar6(prov))
     return out
 
 

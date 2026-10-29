@@ -12,7 +12,7 @@ from pathlib import Path
 from erm2026 import onpe_client as oc
 from erm2026 import poller, validar
 from erm2026.snapshots import fecha_compacta
-from erm2026.ubigeos import norm6
+from erm2026.ubigeos import normalizar6
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -346,7 +346,7 @@ class _ClienteValidar:
 
     def _clave(self, id_eleccion_o_cargo, depto, prov):
         cargo = {3: "provincial", 1: "regional"}.get(id_eleccion_o_cargo, id_eleccion_o_cargo)
-        return cargo, norm6(prov) if prov else norm6(depto)
+        return cargo, normalizar6(prov) if prov else normalizar6(depto)
 
     def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
         cargo, grupo = self._clave(id_eleccion, depto, prov)

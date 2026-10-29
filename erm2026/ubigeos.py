@@ -51,27 +51,27 @@ ONPE_DEPARTAMENTOS = {
 }
 
 
-def norm6(code) -> str:
+def normalizar6(codigo) -> str:
     """Normaliza un ubigeo a texto de 6 digitos con ceros a la izquierda.
 
     Acepta int, str o float entero. Lanza ValueError si no es un codigo valido.
     """
-    if code is None:
+    if codigo is None:
         raise ValueError("ubigeo vacio")
-    s = str(code).strip()
+    s = str(codigo).strip()
     if re.fullmatch(r"\d+\.0", s):
         s = s[:-2]
     if not re.fullmatch(r"\d{1,6}", s):
-        raise ValueError(f"ubigeo invalido: {code!r}")
+        raise ValueError(f"ubigeo invalido: {codigo!r}")
     s = s.zfill(6)
     if s[:2] == "00":
-        raise ValueError(f"ubigeo invalido (departamento 00): {code!r}")
+        raise ValueError(f"ubigeo invalido (departamento 00): {codigo!r}")
     return s
 
 
-def level(code) -> int:
+def nivel(codigo) -> int:
     """1 = departamento, 2 = provincia, 3 = distrito."""
-    c = norm6(code)
+    c = normalizar6(codigo)
     if c[2:] == "0000":
         return 1
     if c[4:] == "00":
@@ -79,11 +79,11 @@ def level(code) -> int:
     return 3
 
 
-def parents(code) -> dict:
+def niveles(codigo) -> dict:
     """Codigos de cada nivel del ubigeo, incluido el propio:
     {'n1': 'DD0000', 'n2': 'DDPP00' | None, 'n3': 'DDPPDD' | None}."""
-    c = norm6(code)
-    lv = level(c)
+    c = normalizar6(codigo)
+    lv = nivel(c)
     return {
         "n1": c[:2] + "0000",
         "n2": c[:4] + "00" if lv >= 2 else None,
@@ -91,7 +91,7 @@ def parents(code) -> dict:
     }
 
 
-def name_key(text: str) -> str:
+def clave_nombre(text: str) -> str:
     """Clave de comparacion: sin tildes, mayusculas, sin signos, espacios simples."""
     if text is None:
         return ""
@@ -122,7 +122,7 @@ def tabla_nombres(cache_dir: Path = DIR_UBIGEOS) -> dict[str, str]:
     for ruta in sorted(Path(cache_dir).glob("distritos_*.json")):
         try:
             for f in json.loads(ruta.read_text(encoding="utf-8")):
-                pares.append((norm6(f["ubigeo"]), f["distrito"]))
+                pares.append((normalizar6(f["ubigeo"]), f["distrito"]))
         except (OSError, ValueError, KeyError, TypeError) as e:
             log.warning("No se pudo leer la cache %s (%s)", ruta, e)
     return sin_ambiguos(pares)[0]

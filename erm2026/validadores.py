@@ -1,6 +1,6 @@
 """Validadores de consistencia para los endpoints de resultados de ONPE.
 
-Cada funcion devuelve una lista de `Issue`. Lista vacia = todo coherente.
+Cada funcion devuelve una lista de `Hallazgo`. Lista vacia = todo coherente.
 Los invariantes marcados [VERIFICADO] se comprobaron con datos reales de ERM2026
 (capturas del 12-oct-2026).
 """
@@ -19,20 +19,20 @@ TOLERANCIA_EMITIDOS = 2
 
 
 @dataclass(frozen=True)
-class Issue:
-    level: Literal["ERROR", "AVISO"]
-    code: str
-    message: str
+class Hallazgo:
+    nivel: Literal["ERROR", "AVISO"]
+    codigo: str
+    mensaje: str
 
     def __str__(self) -> str:
-        return f"[{self.level}] {self.code}: {self.message}"
+        return f"[{self.nivel}] {self.codigo}: {self.mensaje}"
 
 
-def _close(a: float, b: float, tol: float) -> bool:
+def _casi_iguales(a: float, b: float, tol: float) -> bool:
     return abs(a - b) <= tol
 
 
-def check_totales(t: dict, pct_tol: float = 0.1) -> list[Issue]:
+def verificar_totales(t: dict, pct_tol: float = 0.1) -> list[Hallazgo]:
     """Totales de actas y votos de /resumen-general/totales (campo `data`).
 
     [VERIFICADO] contabilizadas + enviadasJee + pendientesJee == totalActas
@@ -43,7 +43,7 @@ def check_totales(t: dict, pct_tol: float = 0.1) -> list[Issue]:
     suma = t["contabilizadas"] + t["enviadasJee"] + t["pendientesJee"]
     if suma != t["totalActas"]:
         issues.append(
-            Issue(
+            Hallazgo(
                 "ERROR",
                 "actas_no_cuadran",
                 f"contabilizadas+enviadasJee+pendientesJee={suma} != totalActas={t['totalActas']}",
@@ -51,11 +51,13 @@ def check_totales(t: dict, pct_tol: float = 0.1) -> list[Issue]:
         )
     if t["totalActas"]:
         pct = t["contabilizadas"] / t["totalActas"] * 100
-        if not _close(pct, t["actasContabilizadas"], pct_tol):
-            issues.append(Issue("AVISO", "pct_actas", f"% calculado {pct:.3f} vs reportado {t['actasContabilizadas']}"))
+        if not _casi_iguales(pct, t["actasContabilizadas"], pct_tol):
+            issues.append(
+                Hallazgo("AVISO", "pct_actas", f"% calculado {pct:.3f} vs reportado {t['actasContabilizadas']}")
+            )
     if t["totalVotosEmitidos"] < t["totalVotosValidos"]:
         issues.append(
-            Issue(
+            Hallazgo(
                 "ERROR",
                 "emitidos_menor_validos",
                 f"emitidos={t['totalVotosEmitidos']} < validos={t['totalVotosValidos']}",
@@ -64,14 +66,14 @@ def check_totales(t: dict, pct_tol: float = 0.1) -> list[Issue]:
     return issues
 
 
-def split_especiales(rows: list[dict]) -> tuple[list[dict], list[dict]]:
+def separar_especiales(rows: list[dict]) -> tuple[list[dict], list[dict]]:
     """Separa (agrupaciones, [blancos y nulos]) usando los codigos 80/81."""
     normales = [r for r in rows if str(r["codigoAgrupacionPolitica"]) not in CODIGOS_ESPECIALES]
     especiales = [r for r in rows if str(r["codigoAgrupacionPolitica"]) in CODIGOS_ESPECIALES]
     return normales, especiales
 
 
-def check_participantes_ubicacion(rows: list[dict], totales: dict, pct_tol: float = 0.05) -> list[Issue]:
+def verificar_participantes_ubicacion(rows: list[dict], totales: dict, pct_tol: float = 0.05) -> list[Hallazgo]:
     """*/participantes-ubicacion-geografica-nombre (cualquier cargo).
 
     Aqui `totalVotosValidos` es en realidad el conteo de votos de cada fila, e incluye
@@ -83,13 +85,13 @@ def check_participantes_ubicacion(rows: list[dict], totales: dict, pct_tol: floa
     [VERIFICADO] suma(porcentajeVotosValidos sin 80/81) ~= 100
     """
     issues = []
-    normales, especiales = split_especiales(rows)
+    normales, especiales = separar_especiales(rows)
     total_filas = sum(r["totalVotosValidos"] for r in rows)
     validos = sum(r["totalVotosValidos"] for r in normales)
     dif_emitidos = total_filas - totales["totalVotosEmitidos"]
     if dif_emitidos and validos == totales["totalVotosValidos"] and abs(dif_emitidos) <= TOLERANCIA_EMITIDOS:
         issues.append(
-            Issue(
+            Hallazgo(
                 "AVISO",
                 "emitidos_dentro_de_tolerancia",
                 f"suma de todas las filas={total_filas} difiere en {dif_emitidos:+d} de "
@@ -98,7 +100,7 @@ def check_participantes_ubicacion(rows: list[dict], totales: dict, pct_tol: floa
         )
     elif dif_emitidos:
         issues.append(
-            Issue(
+            Hallazgo(
                 "ERROR",
                 "suma_emitidos",
                 f"suma de todas las filas={total_filas} != totalVotosEmitidos={totales['totalVotosEmitidos']}",
@@ -106,15 +108,15 @@ def check_participantes_ubicacion(rows: list[dict], totales: dict, pct_tol: floa
         )
     if validos != totales["totalVotosValidos"]:
         issues.append(
-            Issue(
+            Hallazgo(
                 "ERROR",
                 "suma_validos",
                 f"suma sin blancos/nulos={validos} != totalVotosValidos={totales['totalVotosValidos']}",
             )
         )
     pct = sum(r.get("porcentajeVotosValidos", 0) for r in normales)
-    if not _close(pct, 100.0, pct_tol):
-        issues.append(Issue("AVISO", "suma_pct_validos", f"suma % validos={pct:.3f}"))
+    if not _casi_iguales(pct, 100.0, pct_tol):
+        issues.append(Hallazgo("AVISO", "suma_pct_validos", f"suma % validos={pct:.3f}"))
     if len(especiales) != 2:
-        issues.append(Issue("AVISO", "filas_especiales", f"se esperaban 2 filas (80 y 81) y hay {len(especiales)}"))
+        issues.append(Hallazgo("AVISO", "filas_especiales", f"se esperaban 2 filas (80 y 81) y hay {len(especiales)}"))
     return issues

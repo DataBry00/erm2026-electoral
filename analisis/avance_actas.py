@@ -30,7 +30,7 @@ import pandas as pd
 
 from erm2026.constantes import DIR_SALIDAS
 from erm2026.snapshots import leer_snapshots
-from erm2026.ubigeos import norm6, tabla_nombres
+from erm2026.ubigeos import normalizar6, tabla_nombres
 
 
 def cargar(data_dir: Path) -> pd.DataFrame:
@@ -42,7 +42,7 @@ def cargar(data_dir: Path) -> pd.DataFrame:
             {
                 "cargo": m["cargo"],
                 "ubigeo": m["ubigeo"],
-                "distrito": nombres.get(norm6(m["ubigeo"]), m["distrito"]),
+                "distrito": nombres.get(normalizar6(m["ubigeo"]), m["distrito"]),
                 "provincia": m["provincia"],
                 "departamento": m["departamento"],
                 "corte": pd.Timestamp(m["fecha_actualizacion"]),

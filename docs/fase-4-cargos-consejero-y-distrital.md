@@ -30,7 +30,7 @@ Añade ambos cargos en `ROUTES`, `validar` y `analytics`. Fuente de los endpoint
 
 | Archivo | Cambio |
 |---|---|
-| `validators.py` | `TOLERANCIA_EMITIDOS = 2`. Si los votos válidos cuadran exactamente y las filas difieren de `totalVotosEmitidos` en 2 votos o menos, se emite el AVISO `emitidos_dentro_de_tolerancia` en lugar del ERROR `suma_emitidos`. Fuera de esa condición sigue siendo ERROR. |
+| `validadores.py` | `TOLERANCIA_EMITIDOS = 2`. Si los votos válidos cuadran exactamente y las filas difieren de `totalVotosEmitidos` en 2 votos o menos, se emite el AVISO `emitidos_dentro_de_tolerancia` en lugar del ERROR `suma_emitidos`. Fuera de esa condición sigue siendo ERROR. |
 | `validar.py` | `clasificar` compara contra el corte del snapshot **más viejo** del grupo: si alguno es anterior al oficial, DESFASE (recapturar). Columna nueva `rezagados` (en pantalla y en el CSV) con los distritos que tienen snapshot anterior al oficial. |
 | `tests/test_offline.py` | 4 pruebas nuevas: `test_clasificar_con_el_corte_mas_viejo_del_grupo`, `test_validar_snapshot_rezagado_es_desfase_y_se_nombra`, `test_emitidos_fuera_por_poco_es_aviso_solo_si_los_validos_cuadran` y `test_poller_emitidos_fuera_por_poco_se_guarda_con_aviso_y_sin_reintentos`. |
 
@@ -46,7 +46,7 @@ Decisión del proyecto: si un distrito tiene 0 votos porque ONPE no tiene conteo
 | `analytics.py` | Función nueva `distritos_sin_votos` y bloque `Distritos sin votos contabilizados en <cargo>` en la salida, con ubigeo, distrito, votos (0) y actas contabilizadas. Siguen contando en la columna `distritos` del ranking, con 0 votos. |
 | `tests/test_offline.py` | 3 pruebas nuevas (`test_lider_sin_votos_es_none`, `test_poller_distrito_sin_votos_se_muestra_tal_cual_sin_lider`, `test_analytics_distritos_sin_votos_se_listan_tal_cual`) y parámetro opcional `actas` en `_snap`. |
 
-No cambian `validar` ni `validators.py`: el AVISO `suma_pct_validos=0.000` de esos distritos sigue apareciendo en cada ciclo.
+No cambian `validar` ni `validadores.py`: el AVISO `suma_pct_validos=0.000` de esos distritos sigue apareciendo en cada ciclo.
 
 ---
 
@@ -69,7 +69,7 @@ No cambian `validar` ni `validators.py`: el AVISO `suma_pct_validos=0.000` de es
 
 Detalle de las validaciones: `validacion_20261019T052040Z.csv`, `...T052416Z.csv`, `...T052845Z.csv`, `...T053448Z.csv`, `validacion_20261020T000146Z.csv`, `...T004201Z.csv`, `...T074330Z.csv`, `...T170144Z.csv` (Cusco provincial y regional) y `...T170657Z.csv` (Cusco consejero y distrital).
 
-Invariantes comprobados con cifras (HAR del 18-oct, `validators.py`): 8 de 8 pares participantes/totales/mesa sin incidencias, incluido distrital 140133 (95,076 emitidos, 89,307 válidos).
+Invariantes comprobados con cifras (HAR del 18-oct, `validadores.py`): 8 de 8 pares participantes/totales/mesa sin incidencias, incluido distrital 140133 (95,076 emitidos, 89,307 válidos).
 
 ---
 

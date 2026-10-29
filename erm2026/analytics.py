@@ -22,7 +22,7 @@ import pandas as pd
 
 from .constantes import CARGOS, CODIGO_BLANCO, CODIGO_NULO
 from .snapshots import leer_snapshots
-from .ubigeos import norm6, tabla_nombres
+from .ubigeos import normalizar6, tabla_nombres
 
 
 def cargar_snapshots(directorio: Path, nombres: dict | None = None) -> pd.DataFrame:
@@ -42,7 +42,7 @@ def cargar_snapshots(directorio: Path, nombres: dict | None = None) -> pd.DataFr
                     "cargo": meta["cargo"],
                     "id_eleccion": meta["id_eleccion"],
                     "ubigeo": meta["ubigeo"],
-                    "distrito": nombres.get(norm6(meta["ubigeo"]), meta["distrito"]),
+                    "distrito": nombres.get(normalizar6(meta["ubigeo"]), meta["distrito"]),
                     "codigo_agrupacion": codigo,
                     "agrupacion": fila["nombreAgrupacionPolitica"],
                     "votos": fila["totalVotosValidos"],  # en esta API es el conteo de la fila

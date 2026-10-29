@@ -15,7 +15,7 @@ from pathlib import Path
 from .constantes import DIR_UBIGEOS
 from .onpe_client import OnpeClient, OnpeError
 from .snapshots import escribir_atomico
-from .ubigeos import ONPE_DEPARTAMENTOS, level, name_key, norm6, sin_ambiguos
+from .ubigeos import ONPE_DEPARTAMENTOS, clave_nombre, nivel, normalizar6, sin_ambiguos
 
 log = logging.getLogger(__name__)
 
@@ -43,7 +43,7 @@ def _indice_catalogo(cache_dir: Path) -> dict[str, str]:
     pares: list[tuple[str, str]] = []
     for item in datos:
         try:
-            ub = norm6(item["c_ubigeo"])
+            ub = normalizar6(item["c_ubigeo"])
         except (KeyError, TypeError, ValueError):
             continue
         nombre = item.get("c_nombre")
@@ -60,8 +60,8 @@ def _indice_catalogo(cache_dir: Path) -> dict[str, str]:
 
 def _provincia_valida(codigo) -> str:
     """Codigo de 6 digitos de una provincia (DDPP00); falla con OnpeError si el codigo es de otro nivel."""
-    provincia = norm6(codigo)
-    if level(provincia) != 2:
+    provincia = normalizar6(codigo)
+    if nivel(provincia) != 2:
         raise OnpeError(f"{provincia} no es una provincia (se esperaba un codigo DDPP00, p. ej. 140100)")
     return provincia
 
@@ -96,7 +96,7 @@ def _resolver_nombre(provincia: str, ub: str, props: list[dict], catalogo: dict[
             return oficial, "catalogo"
         log.warning("Provincia %s: el distrito %s no tiene nombre en el GeoJSON de ONPE", provincia, ub)
         return f"SIN NOMBRE {ub}", "geojson"
-    coincide = next((n for n in nombres if oficial and name_key(n) == name_key(oficial)), None)
+    coincide = next((n for n in nombres if oficial and clave_nombre(n) == clave_nombre(oficial)), None)
     if coincide:
         log.info("Provincia %s: ID %s repetido; el catalogo elige %s entre %s", provincia, ub, coincide, nombres)
         return coincide, "catalogo"
@@ -134,13 +134,13 @@ def cargar_distritos(
     por_id = {}
     for f in geo["features"]:
         p = f["properties"]
-        por_id.setdefault(norm6(p["ID"]), []).append(p)
+        por_id.setdefault(normalizar6(p["ID"]), []).append(p)
     try:
         mc = client.mapa_calor(3, "ubigeo_nivel_02", n01=n1, n02=n2) or []
     except OnpeError as e:
         log.warning("Provincia %s: no se pudo leer mapa-calor (%s); la lista usa solo el GeoJSON", provincia, e)
         mc = []
-    codigos = sorted({norm6(r["ubigeoNivel03"]) for r in mc if r.get("ubigeoNivel03")} | set(por_id))
+    codigos = sorted({normalizar6(r["ubigeoNivel03"]) for r in mc if r.get("ubigeoNivel03")} | set(por_id))
     base = geo["features"][0]["properties"]
     hay_defectuosos = any(len({p["DISTRITO"] for p in por_id.get(ub, [])}) != 1 for ub in codigos)
     catalogo = _indice_catalogo(cache_dir) if hay_defectuosos else {}  # solo se lee si hace falta
@@ -173,14 +173,14 @@ def resolver_departamento(texto) -> str:
     if re.fullmatch(r"\d+(\.0)?", t):
         digitos = t.split(".")[0]
         try:
-            cod = digitos.zfill(2) + "0000" if len(digitos) <= 2 else norm6(digitos)
+            cod = digitos.zfill(2) + "0000" if len(digitos) <= 2 else normalizar6(digitos)
         except ValueError:  # mas de 6 digitos: no es un codigo de ubigeo
             cod = None
         if cod in ONPE_DEPARTAMENTOS:
             return cod
     else:
-        por_nombre = {name_key(n): c for c, n in ONPE_DEPARTAMENTOS.items()}
-        cod = por_nombre.get(name_key(t.replace("_", " ")))
+        por_nombre = {clave_nombre(n): c for c, n in ONPE_DEPARTAMENTOS.items()}
+        cod = por_nombre.get(clave_nombre(t.replace("_", " ")))
         if cod:
             return cod
     raise OnpeError(
@@ -198,7 +198,7 @@ def cargar_distritos_departamento(
     GeoJSON se marcan igual que alli. Costo: 1 peticion + 2 por provincia que no este en cache."""
     dep = resolver_departamento(departamento)
     filas = client.participacion_ubigeos_total("ubigeo_nivel_01", n01=dep) or []
-    todas = {norm6(r["ubigeoNivel02"]) for r in filas if r.get("ubigeoNivel02")}
+    todas = {normalizar6(r["ubigeoNivel02"]) for r in filas if r.get("ubigeoNivel02")}
     provincias = sorted(p for p in todas if p[:2] == dep[:2])
     if todas - set(provincias):
         log.warning(
@@ -220,10 +220,10 @@ def filtrar_por_nombre(filas: Iterable[dict], nombres: Iterable[str] | None) -> 
     filas = list(filas)
     if not nombres:
         return filas
-    indice = {name_key(r["distrito"]): r for r in filas}
+    indice = {clave_nombre(r["distrito"]): r for r in filas}
     elegidos, faltan = [], []
     for n in nombres:
-        r = indice.get(name_key(n.replace("_", " ")))
+        r = indice.get(clave_nombre(n.replace("_", " ")))
         (elegidos if r else faltan).append(r or n)
     if faltan:
         raise OnpeError(f"Distritos no encontrados en la provincia: {faltan}. Disponibles: {sorted(indice)}")
