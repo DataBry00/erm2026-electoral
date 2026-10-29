@@ -226,11 +226,11 @@ class _ClienteFalso:
     def menu_elecciones(self, process_id):
         return [{"idEleccion": 1, "nombre": "REGIONAL"}]
 
-    def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
-        return self._sig(self.t[dist], self.n_t, dist)
+    def totales(self, id_eleccion, tipo_filtro, ambito=1, nivel1=None, nivel2=None, nivel3=None):
+        return self._sig(self.t[nivel3], self.n_t, nivel3)
 
-    def participantes_ubicacion(self, cargo, tipo_filtro, n1=None, n2=None, n3=None, ambito=1):
-        return self._sig(self.v[n3], self.n_v, n3)
+    def participantes_ubicacion(self, cargo, tipo_filtro, nivel1=None, nivel2=None, nivel3=None, ambito=1):
+        return self._sig(self.v[nivel3], self.n_v, nivel3)
 
 
 def _dist(ubigeo, nombre):
@@ -267,14 +267,14 @@ class _ClienteDepto(_ClienteFalso):
         gj, mc = _geo_depto()
         self.geo, self.mc, self.provs = gj, mc, {"070000": ["070100", "070200"]}
 
-    def participacion_ubigeos_total(self, tipo_filtro="ambito_geografico", ambito=1, n01=None, n02=None):
-        return [{"ubigeoNivel02": p} for p in self.provs.get(n01, [])]
+    def participacion_ubigeos_total(self, tipo_filtro="ambito_geografico", ambito=1, nivel1=None, nivel2=None):
+        return [{"ubigeoNivel02": p} for p in self.provs.get(nivel1, [])]
 
     def geodatos(self, kind, code):
         return self.geo.get(code)
 
-    def mapa_calor(self, id_eleccion, tipo_filtro, n01=None, n02=None, n03=None, ambito=1):
-        return [{"ubigeoNivel03": u} for u in self.mc.get(n02, [])]
+    def mapa_calor(self, id_eleccion, tipo_filtro, nivel1=None, nivel2=None, nivel3=None, ambito=1):
+        return [{"ubigeoNivel03": u} for u in self.mc.get(nivel2, [])]
 
 
 def _main(argv, cliente):
@@ -335,26 +335,26 @@ class _ClienteValidar:
     def __init__(self, oficial, provs, geo_, mc):
         self.oficial, self.provs, self.geo, self.mc, self.pedidos = oficial, provs, geo_, mc, []
 
-    def participacion_ubigeos_total(self, tipo_filtro="ambito_geografico", ambito=1, n01=None, n02=None):
-        return [{"ubigeoNivel02": p} for p in self.provs.get(n01, [])]
+    def participacion_ubigeos_total(self, tipo_filtro="ambito_geografico", ambito=1, nivel1=None, nivel2=None):
+        return [{"ubigeoNivel02": p} for p in self.provs.get(nivel1, [])]
 
     def geodatos(self, kind, code):
         return self.geo.get(code)
 
-    def mapa_calor(self, id_eleccion, tipo_filtro, n01=None, n02=None, n03=None, ambito=1):
-        return [{"ubigeoNivel03": u} for u in self.mc.get(n02, [])]
+    def mapa_calor(self, id_eleccion, tipo_filtro, nivel1=None, nivel2=None, nivel3=None, ambito=1):
+        return [{"ubigeoNivel03": u} for u in self.mc.get(nivel2, [])]
 
     def _clave(self, id_eleccion_o_cargo, depto, prov):
         cargo = {3: "provincial", 1: "regional"}.get(id_eleccion_o_cargo, id_eleccion_o_cargo)
         return cargo, normalizar6(prov) if prov else normalizar6(depto)
 
-    def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
-        cargo, grupo = self._clave(id_eleccion, depto, prov)
+    def totales(self, id_eleccion, tipo_filtro, ambito=1, nivel1=None, nivel2=None, nivel3=None):
+        cargo, grupo = self._clave(id_eleccion, nivel1, nivel2)
         self.pedidos.append(("totales", cargo, grupo, tipo_filtro))
         return self.oficial[(cargo, grupo)][0]
 
-    def participantes_ubicacion(self, cargo, tipo_filtro, n1=None, n2=None, n3=None, ambito=1):
-        _, grupo = self._clave(cargo, n1, n2)
+    def participantes_ubicacion(self, cargo, tipo_filtro, nivel1=None, nivel2=None, nivel3=None, ambito=1):
+        _, grupo = self._clave(cargo, nivel1, nivel2)
         self.pedidos.append(("participantes", cargo, grupo, tipo_filtro))
         return self.oficial[(cargo, grupo)][1]
 
@@ -491,10 +491,10 @@ class _ClienteValidarF4(_ClienteValidar):
             {2: "consejero", 4: "distrital"}.get(id_eleccion_o_cargo, id_eleccion_o_cargo), depto, prov
         )
 
-    def mapa_calor(self, id_eleccion, tipo_filtro, n01=None, n02=None, n03=None, ambito=1):
+    def mapa_calor(self, id_eleccion, tipo_filtro, nivel1=None, nivel2=None, nivel3=None, ambito=1):
         if id_eleccion in self.mc_eleccion:
-            return [{"ubigeoNivel03": u} for u in self.mc_eleccion[id_eleccion].get(n02, [])]
-        return super().mapa_calor(id_eleccion, tipo_filtro, n01, n02, n03, ambito)
+            return [{"ubigeoNivel03": u} for u in self.mc_eleccion[id_eleccion].get(nivel2, [])]
+        return super().mapa_calor(id_eleccion, tipo_filtro, nivel1, nivel2, nivel3, ambito)
 
 
 def _armar_validacion_consejero():
@@ -521,10 +521,10 @@ class _Intermitente(_ClienteFalso):
 
     fallar = True
 
-    def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
-        if dist == "990101" and self.fallar:
+    def totales(self, id_eleccion, tipo_filtro, ambito=1, nivel1=None, nivel2=None, nivel3=None):
+        if nivel3 == "990101" and self.fallar:
             raise oc.RespuestaNoJson("html")
-        return super().totales(id_eleccion, tipo_filtro, ambito, depto, prov, dist)
+        return super().totales(id_eleccion, tipo_filtro, ambito, nivel1, nivel2, nivel3)
 
 
 class _FallaSalvo(_ClienteFalso):
@@ -535,11 +535,11 @@ class _FallaSalvo(_ClienteFalso):
         self.bien = set(bien)
         self.llamadas = 0
 
-    def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
+    def totales(self, id_eleccion, tipo_filtro, ambito=1, nivel1=None, nivel2=None, nivel3=None):
         self.llamadas += 1
-        if dist not in self.bien:
+        if nivel3 not in self.bien:
             raise oc.RespuestaNoJson("html")
-        return super().totales(id_eleccion, tipo_filtro, ambito, depto, prov, dist)
+        return super().totales(id_eleccion, tipo_filtro, ambito, nivel1, nivel2, nivel3)
 
 
 def _distritos(n):

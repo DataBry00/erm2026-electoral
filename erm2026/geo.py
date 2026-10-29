@@ -136,7 +136,7 @@ def cargar_distritos(
         p = f["properties"]
         por_id.setdefault(normalizar6(p["ID"]), []).append(p)
     try:
-        mc = client.mapa_calor(3, "ubigeo_nivel_02", n01=n1, n02=n2) or []
+        mc = client.mapa_calor(3, "ubigeo_nivel_02", nivel1=n1, nivel2=n2) or []
     except ErrorOnpe as e:
         log.warning("Provincia %s: no se pudo leer mapa-calor (%s); la lista usa solo el GeoJSON", provincia, e)
         mc = []
@@ -197,7 +197,7 @@ def cargar_distritos_departamento(
     Cada provincia usa `cargar_distritos` (con su cache en `cache_dir`), asi que los nombres dudosos del
     GeoJSON se marcan igual que alli. Costo: 1 peticion + 2 por provincia que no este en cache."""
     dep = resolver_departamento(departamento)
-    filas = client.participacion_ubigeos_total("ubigeo_nivel_01", n01=dep) or []
+    filas = client.participacion_ubigeos_total("ubigeo_nivel_01", nivel1=dep) or []
     todas = {normalizar6(r["ubigeoNivel02"]) for r in filas if r.get("ubigeoNivel02")}
     provincias = sorted(p for p in todas if p[:2] == dep[:2])
     if todas - set(provincias):

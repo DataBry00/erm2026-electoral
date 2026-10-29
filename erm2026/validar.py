@@ -97,7 +97,9 @@ def distritos_con_eleccion(client, cargo: str, provincia: str) -> set | None:
     No todos los distritos tienen todos los cargos (en Lima el mapa de calor distrital lista 42 de 43: falta el
     cercado 140101). Devuelve None si ONPE no lista ninguno: entonces se esperan todos los de la provincia."""
     filas = (
-        client.mapa_calor(RUTAS[cargo]["idEleccion"], "ubigeo_nivel_02", n01=niveles(provincia)["n1"], n02=provincia)
+        client.mapa_calor(
+            RUTAS[cargo]["idEleccion"], "ubigeo_nivel_02", nivel1=niveles(provincia)["n1"], nivel2=provincia
+        )
         or []
     )
     return {normalizar6(r["ubigeoNivel03"]) for r in filas if r.get("ubigeoNivel03")} or None
@@ -121,10 +123,10 @@ def pedir_oficial(client, cargo: str, grupo: str) -> tuple:
     id_eleccion, nivel = RUTAS[cargo]["idEleccion"], NIVEL[cargo]
     n1 = niveles(grupo)["n1"]
     n2 = grupo if nivel == "ubigeo_nivel_02" else None
-    t = client.totales(id_eleccion, nivel, depto=n1, prov=n2)
+    t = client.totales(id_eleccion, nivel, nivel1=n1, nivel2=n2)
     if t is None:
         return None, None
-    return t, client.participantes_ubicacion(cargo, nivel, n1=n1, n2=n2)
+    return t, client.participantes_ubicacion(cargo, nivel, nivel1=n1, nivel2=n2)
 
 
 def comparar(snaps: dict, oficial_t: dict, oficial_filas: list | None) -> dict:
