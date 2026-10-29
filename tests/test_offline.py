@@ -1523,6 +1523,45 @@ def test_el_paquete_se_importa_desde_cualquier_carpeta():
     assert r.returncode == 0 and r.stdout.strip(), r.stderr
 
 
+def test_geo_descargar_geojson_guarda_el_archivo_de_la_provincia():
+    c = cliente()
+    ruta = Path(tempfile.mkdtemp()) / "geo" / "provincia_140100.geojson"
+    gj = geo.descargar_geojson(c, "140100", ruta)
+    guardado = json.loads(ruta.read_text(encoding="utf-8"))
+    assert guardado == gj and guardado["features"], "se guarda lo mismo que se devuelve"
+    assert not list(ruta.parent.glob("*.tmp"))
+    try:
+        geo.descargar_geojson(c, "140103", ruta.parent / "otro.geojson")
+    except oc.OnpeError as e:
+        assert "no es una provincia" in str(e), e
+    else:
+        raise AssertionError("un distrito no es una provincia")
+
+
+def test_avance_actas_escribe_en_la_carpeta_de_salida_indicada():
+    import subprocess
+    from erm2026.snapshots import guardar_snapshot
+    d = Path(tempfile.mkdtemp())
+    meta = {"cargo": "regional", "ubigeo": "990101", "distrito": "DIST UNO", "provincia": "PROV",
+            "departamento": "DEP", "fecha_actualizacion": T1}
+    tot = {"fechaActualizacion": T1, "totalActas": 10, "contabilizadas": 8, "enviadasJee": 1, "pendientesJee": 1}
+    guardar_snapshot(d / "data" / "snapshots", meta, tot, [], [])
+    salida = d / "salidas"
+    r = subprocess.run([sys.executable, str(ROOT / "analisis" / "avance_actas.py"), "--data-dir", str(d / "data"),
+                        "--sin-graficos", "--salida", str(salida)], capture_output=True, text=True, cwd=d)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (salida / "01_avance_por_cargo_departamento.csv").exists()
+    assert not (d / "analisis").exists(), "no debe escribir en analisis/ de la carpeta actual"
+
+
+def test_mapa_jee_lima_sugiere_descargar_el_geojson_si_falta():
+    import subprocess
+    d = tempfile.mkdtemp()
+    r = subprocess.run([sys.executable, str(ROOT / "analisis" / "mapa_jee_lima.py"), "--data-dir", d],
+                       capture_output=True, text=True, cwd=d)
+    assert r.returncode == 1 and "--descargar-geojson" in r.stdout, r.stdout + r.stderr
+
+
 if __name__ == "__main__":
     pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for f in pruebas:
