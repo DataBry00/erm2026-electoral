@@ -24,7 +24,7 @@ Convención de estados (skill `gov-open-data-finder-peru`, regla 1): CONFIRMADO,
 ## 2. Qué se cambió
 
 ### 2.1 Parche de la Fase 4 (aplicado el 18/19-oct-2026)
-Añade ambos cargos en `ROUTES`, `validar` y `analytics`. Fuente de los endpoints: tres HAR del 18-oct-2026 (`autoridades.har`, `autoridades_reg.har`, `autoridades_mun.har`), todos desde la página de resumen de ONPE. Seis fixtures `f4_` en `tests/fixtures`. Resultado: 29 pruebas OK.
+Añade ambos cargos en `RUTAS`, `validar` y `analytics`. Fuente de los endpoints: tres HAR del 18-oct-2026 (`autoridades.har`, `autoridades_reg.har`, `autoridades_mun.har`), todos desde la página de resumen de ONPE. Seis fixtures `f4_` en `tests/fixtures`. Resultado: 29 pruebas OK.
 
 ### 2.2 Parche `fase4b-erm2026.patch` (aplicado el 20-oct-2026)
 

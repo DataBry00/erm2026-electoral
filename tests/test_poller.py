@@ -27,7 +27,7 @@ from ayudantes import (
     _votos,
     cliente,
 )
-from erm2026 import onpe_client as oc
+from erm2026 import cliente_onpe as oc
 from erm2026 import poller
 from erm2026.snapshots import Estado
 
@@ -328,10 +328,10 @@ def test_poller_contenido_igual_no_guarda_otro_snapshot_aunque_cambie_el_corte()
 
 def test_poller_errores_de_onpe_no_matan_el_ciclo():
     d = Path(tempfile.mkdtemp())
-    for exc in (oc.NotJsonError("html de la SPA"), oc.ApiError("HTTP 503"), oc.ChallengeDetected("waf")):
+    for exc in (oc.RespuestaNoJson("html de la SPA"), oc.ErrorApi("HTTP 503"), oc.DesafioDetectado("waf")):
 
         class Roto(_ClienteFalso):
-            def last_update(self):
+            def ultima_actualizacion(self):
                 raise exc
 
         estado = Estado(d / "estado.json")
@@ -344,7 +344,7 @@ def test_poller_unidad_con_respuesta_no_json_no_detiene_a_las_demas():
     class Roto(_ClienteFalso):
         def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
             if dist == "990101":
-                raise oc.NotJsonError("html")
+                raise oc.RespuestaNoJson("html")
             return super().totales(id_eleccion, tipo_filtro, ambito, depto, prov, dist)
 
     c = Roto()
@@ -360,8 +360,8 @@ def test_poller_unidad_con_respuesta_no_json_no_detiene_a_las_demas():
 
 def test_poller_falla_el_chequeo_del_proceso_pero_sigue_descargando():
     class Roto(_ClienteFalso):
-        def active_process(self):
-            raise oc.NotJsonError("html")
+        def proceso_activo(self):
+            raise oc.RespuestaNoJson("html")
 
     c = Roto()
     c.poner("990101", [_totales(1000, T2)], [_votos(600, 300)])
@@ -406,10 +406,10 @@ def test_poller_pendiente_se_limpia_si_el_corte_ya_estaba_guardado():
 
 def test_poller_ciclo_marca_bloqueado_solo_ante_desafio():
     d = Path(tempfile.mkdtemp())
-    for exc, esperado in ((oc.ChallengeDetected("waf"), True), (oc.NotJsonError("html"), False)):
+    for exc, esperado in ((oc.DesafioDetectado("waf"), True), (oc.RespuestaNoJson("html"), False)):
 
         class Roto(_ClienteFalso):
-            def last_update(self):
+            def ultima_actualizacion(self):
                 raise exc
 
         r = poller.ejecutar_ciclo(Roto(), [D1], ["regional"], Estado(d / "estado.json"), d / "snapshots")
@@ -418,15 +418,15 @@ def test_poller_ciclo_marca_bloqueado_solo_ante_desafio():
 
 def test_poller_main_termina_con_codigo_2_ante_desafio_anti_bots():
     class Bloqueado(_ClienteFalso):
-        def last_update(self):
-            raise oc.ChallengeDetected("waf")
+        def ultima_actualizacion(self):
+            raise oc.DesafioDetectado("waf")
 
     def no_dormir(segundos):
         raise AssertionError("el poller no debia esperar al siguiente ciclo tras un desafio anti-bots")
 
     d = tempfile.mkdtemp()
-    guardados = (poller.OnpeClient, poller.cargar_distritos, poller.time.sleep)
-    poller.OnpeClient = lambda log=None: Bloqueado()
+    guardados = (poller.ClienteOnpe, poller.cargar_distritos, poller.time.sleep)
+    poller.ClienteOnpe = lambda log=None: Bloqueado()
     poller.cargar_distritos = lambda client, provincia, cache_dir, refrescar=False: [D1]
     poller.time.sleep = no_dormir
     raiz = logging.getLogger()
@@ -435,7 +435,7 @@ def test_poller_main_termina_con_codigo_2_ante_desafio_anti_bots():
         assert poller.main(["--data-dir", d, "--cargos", "regional"]) == 2  # modo continuo
         assert poller.main(["--data-dir", d, "--cargos", "regional", "--una-vez"]) == 2
     finally:
-        poller.OnpeClient, poller.cargar_distritos, poller.time.sleep = guardados
+        poller.ClienteOnpe, poller.cargar_distritos, poller.time.sleep = guardados
         for h in list(raiz.handlers):  # main() anade un FileHandler al logger raiz
             if h not in antes:
                 raiz.removeHandler(h)

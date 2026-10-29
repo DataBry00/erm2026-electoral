@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-# Cargos que el proyecto sabe descargar. Deben coincidir con las claves de onpe_client.ROUTES (lo vigila una prueba).
+# Cargos que el proyecto sabe descargar. Deben coincidir con las claves de cliente_onpe.RUTAS (lo vigila una prueba).
 CARGOS = ("provincial", "regional", "consejero", "distrital")
 
 # En los endpoints *-participantes-ubicacion-geografica-nombre las filas de votos en blanco y nulos
