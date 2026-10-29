@@ -9,7 +9,7 @@ requires-python = ">=3.12"
 dynamic = ["version", "dependencies"]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff"]
+dev = ["pytest>=8", "ruff==0.17.3"]
 
 [project.scripts]
 erm2026-poller = "erm2026.poller:main"
