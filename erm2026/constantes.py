@@ -1,4 +1,5 @@
 """Constantes compartidas por el paquete: un solo lugar para no repetirlas en cada modulo."""
+
 from __future__ import annotations
 
 from pathlib import Path

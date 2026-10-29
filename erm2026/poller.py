@@ -29,6 +29,7 @@ Si una unidad falla por un error de red o de API (no por el desafio), queda pend
 siguiente ciclo aunque no haya transmision nueva.
 Un desafio anti-bots (ChallengeDetected) detiene el ciclo y el proceso termina con codigo 2: no se reintenta ni se evade.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -65,8 +66,12 @@ def revisar_proceso(client: OnpeClient, estado: Estado) -> None:
         log.warning("No se pudo leer el proceso activo")
         return
     if estado.proceso_visto() not in (None, proceso["id"]):
-        log.warning("El proceso activo cambio: %s -> %s (%s). Revisa rutas e idEleccion.",
-                    estado.proceso_visto(), proceso["id"], proceso["acronimo"])
+        log.warning(
+            "El proceso activo cambio: %s -> %s (%s). Revisa rutas e idEleccion.",
+            estado.proceso_visto(),
+            proceso["id"],
+            proceso["acronimo"],
+        )
     estado.marcar_proceso(proceso["id"])
     menu = client.elections_menu(proceso["id"]) or []
     actual = sorted({(m["idEleccion"], m["nombre"]) for m in menu if m.get("idEleccion")})
@@ -91,8 +96,9 @@ def lectura_partida(problemas: list) -> bool:
     return any(p.level == "ERROR" and p.code in CODIGOS_LECTURA_PARTIDA for p in problemas)
 
 
-def leer_unidad(client: OnpeClient, cargo: str, id_eleccion: int, d: dict, t: dict,
-                reintentos: int = MAX_REINTENTOS_PARTIDA) -> tuple:
+def leer_unidad(
+    client: OnpeClient, cargo: str, id_eleccion: int, d: dict, t: dict, reintentos: int = MAX_REINTENTOS_PARTIDA
+) -> tuple:
     """Pide los votos de una unidad y los valida contra `t`. Devuelve (t, filas, problemas).
 
     Si las sumas no cuadran, vuelve a pedir totales y votos (hasta `reintentos` veces) y adopta el corte nuevo
@@ -106,8 +112,13 @@ def leer_unidad(client: OnpeClient, cargo: str, id_eleccion: int, d: dict, t: di
         if not lectura_partida(problemas) or intento >= reintentos:
             return t, filas, problemas
         intento += 1
-        log.info("%s %s: las sumas no cuadran (posible lectura partida); reintento %d/%d",
-                 cargo, d["distrito"], intento, reintentos)
+        log.info(
+            "%s %s: las sumas no cuadran (posible lectura partida); reintento %d/%d",
+            cargo,
+            d["distrito"],
+            intento,
+            reintentos,
+        )
         nuevo = client.totales(id_eleccion, "ubigeo_nivel_03", depto=d["n1"], prov=d["n2"], dist=d["ubigeo"])
         if nuevo is None:
             return t, filas, problemas
@@ -120,14 +131,28 @@ def _clave(cargo: str, d: dict) -> str:
 
 
 # Que contador del resumen suma cada resultado de `_procesar_unidad`.
-CONTADOR_DE = {"vacio": "vacios", "sin_cambios": "sin_cambios", "cuarentena": "cuarentena", "igual": "iguales",
-               "guardado": "guardados", "guardado_con_problemas": "guardados"}
+CONTADOR_DE = {
+    "vacio": "vacios",
+    "sin_cambios": "sin_cambios",
+    "cuarentena": "cuarentena",
+    "igual": "iguales",
+    "guardado": "guardados",
+    "guardado_con_problemas": "guardados",
+}
 # Resultados que reinician la cuenta de fallos seguidos.
 REINICIAN_FALLOS = frozenset({"cuarentena", "igual", "guardado", "guardado_con_problemas"})
 
 
-def _procesar_unidad(client: OnpeClient, cargo: str, d: dict, clave: str, estado: Estado,
-                     directorio: Path, cuarentena: Path, forzar: bool) -> str:
+def _procesar_unidad(
+    client: OnpeClient,
+    cargo: str,
+    d: dict,
+    clave: str,
+    estado: Estado,
+    directorio: Path,
+    cuarentena: Path,
+    forzar: bool,
+) -> str:
     """Pide, valida y guarda una unidad (cargo x distrito). Devuelve que paso, para que el ciclo lo cuente:
     'vacio', 'sin_cambios', 'cuarentena', 'igual', 'guardado' o 'guardado_con_problemas'.
 
@@ -146,17 +171,27 @@ def _procesar_unidad(client: OnpeClient, cargo: str, d: dict, clave: str, estado
         log.info("%s %s: totales sin votos publicados", cargo, d["distrito"])
         estado.quitar_pendiente(clave)
         return "vacio"
-    meta = {"cargo": cargo, "id_eleccion": id_eleccion, "ubigeo": d["ubigeo"],
-            "distrito": d["distrito"], "provincia": d["provincia"],
-            "departamento": d["departamento"], "tipo_filtro": "ubigeo_nivel_03",
-            "fecha_actualizacion": t["fechaActualizacion"]}
+    meta = {
+        "cargo": cargo,
+        "id_eleccion": id_eleccion,
+        "ubigeo": d["ubigeo"],
+        "distrito": d["distrito"],
+        "provincia": d["provincia"],
+        "departamento": d["departamento"],
+        "tipo_filtro": "ubigeo_nivel_03",
+        "fecha_actualizacion": t["fechaActualizacion"],
+    }
     if lectura_partida(problemas):
         ruta = guardar_snapshot(cuarentena, meta, t, filas, problemas)
         estado.marcar_pendiente(clave)
         estado.guardar()
-        log.warning("%s %s: lectura partida tras %d reintentos; en cuarentena (%s), "
-                    "se vuelve a pedir en el siguiente ciclo", cargo, d["distrito"],
-                    MAX_REINTENTOS_PARTIDA, ruta.name)
+        log.warning(
+            "%s %s: lectura partida tras %d reintentos; en cuarentena (%s), se vuelve a pedir en el siguiente ciclo",
+            cargo,
+            d["distrito"],
+            MAX_REINTENTOS_PARTIDA,
+            ruta.name,
+        )
         for p in problemas:
             log.warning("   %s %s -> %s", cargo, d["distrito"], p)
         return "cuarentena"
@@ -174,12 +209,23 @@ def _procesar_unidad(client: OnpeClient, cargo: str, d: dict, clave: str, estado
     estado.guardar()
     top = lider(filas)
     if top is None:
-        log.info("%s %s: sin votos contabilizados (0 votos, actas %.1f%%) | %s", cargo, d["distrito"],
-                 t["actasContabilizadas"], ruta.name)
+        log.info(
+            "%s %s: sin votos contabilizados (0 votos, actas %.1f%%) | %s",
+            cargo,
+            d["distrito"],
+            t["actasContabilizadas"],
+            ruta.name,
+        )
     else:
-        log.info("%s %s: %s %.2f%% | actas %.1f%% | %s", cargo, d["distrito"],
-                 top["nombreAgrupacionPolitica"], top.get("porcentajeVotosValidos", 0),
-                 t["actasContabilizadas"], ruta.name)
+        log.info(
+            "%s %s: %s %.2f%% | actas %.1f%% | %s",
+            cargo,
+            d["distrito"],
+            top["nombreAgrupacionPolitica"],
+            top.get("porcentajeVotosValidos", 0),
+            t["actasContabilizadas"],
+            ruta.name,
+        )
     if not problemas:
         return "guardado"
     for p in problemas:
@@ -187,17 +233,32 @@ def _procesar_unidad(client: OnpeClient, cargo: str, d: dict, clave: str, estado
     return "guardado_con_problemas"
 
 
-def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Estado,
-                   directorio: Path, forzar: bool = False, cuarentena: Path | None = None,
-                   alcance: str | None = None) -> dict:
+def ejecutar_ciclo(
+    client: OnpeClient,
+    distritos: list,
+    cargos: list,
+    estado: Estado,
+    directorio: Path,
+    forzar: bool = False,
+    cuarentena: Path | None = None,
+    alcance: str | None = None,
+) -> dict:
     """Un ciclo. `cuarentena` (por defecto la carpeta hermana `cuarentena` de `directorio`) recibe las lecturas
     que siguen partidas tras los reintentos; no cuentan como corte visto y quedan pendientes en `estado`.
 
     `alcance` (ver `alcance_de`) separa la marca de transmision vista por conjunto de unidades; sin alcance se
     usa la marca global de siempre."""
     cuarentena = Path(cuarentena) if cuarentena else Path(directorio).parent / "cuarentena"
-    resumen = {"guardados": 0, "sin_cambios": 0, "iguales": 0, "vacios": 0, "con_problemas": 0, "cuarentena": 0,
-               "omitido": False, "bloqueado": False}
+    resumen = {
+        "guardados": 0,
+        "sin_cambios": 0,
+        "iguales": 0,
+        "vacios": 0,
+        "con_problemas": 0,
+        "cuarentena": 0,
+        "omitido": False,
+        "bloqueado": False,
+    }
     try:
         fecha = (client.last_update() or {}).get("fechaProceso")
     except ChallengeDetected as exc:
@@ -215,8 +276,7 @@ def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Es
         resumen["omitido"] = True
         return resumen
     if ya_vista:
-        log.info("Sin transmision nueva (%s): se reintentan %d unidad(es) pendientes.",
-                 fecha, len(propias))
+        log.info("Sin transmision nueva (%s): se reintentan %d unidad(es) pendientes.", fecha, len(propias))
     else:
         try:
             revisar_proceso(client, estado)
@@ -261,17 +321,24 @@ def ejecutar_ciclo(client: OnpeClient, distritos: list, cargos: list, estado: Es
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--provincia", default=None, help="ubigeo ONPE de la provincia (por defecto Lima: 140100)")
-    ap.add_argument("--departamento", nargs="+", metavar="DEP",
-                    help="uno o varios departamentos (nombre o codigo ONPE, p. ej. cusco o 070000): recorre todas "
-                         "sus provincias en un solo ciclo; no se combina con --provincia ni --distritos")
+    ap.add_argument(
+        "--departamento",
+        nargs="+",
+        metavar="DEP",
+        help="uno o varios departamentos (nombre o codigo ONPE, p. ej. cusco o 070000): recorre todas "
+        "sus provincias en un solo ciclo; no se combina con --provincia ni --distritos",
+    )
     ap.add_argument("--distritos", nargs="*", help="nombres de distritos; por defecto todos los de la provincia")
     ap.add_argument("--cargos", nargs="+", default=["provincial", "regional"], choices=CARGOS)
     ap.add_argument("--intervalo", type=int, default=300, help="segundos entre ciclos (por defecto 300)")
     ap.add_argument("--una-vez", action="store_true", help="ejecuta un ciclo y termina")
     ap.add_argument("--forzar", action="store_true", help="ignora el checkpoint y vuelve a descargar")
     ap.add_argument("--data-dir", default="data", help="carpeta de salida (por defecto data)")
-    ap.add_argument("--refrescar-ubigeos", action="store_true",
-                    help="ignora la cache data/ubigeos y vuelve a leer nombres y codigos de distrito desde ONPE")
+    ap.add_argument(
+        "--refrescar-ubigeos",
+        action="store_true",
+        help="ignora la cache data/ubigeos y vuelve a leer nombres y codigos de distrito desde ONPE",
+    )
     args = ap.parse_args(argv)
     if args.departamento and (args.provincia or args.distritos):
         ap.error("--departamento no se combina con --provincia ni --distritos")
@@ -286,14 +353,15 @@ def main(argv=None) -> int:
         if args.departamento:
             distritos = []
             for dep in args.departamento:
-                distritos += cargar_distritos_departamento(client, dep, data / "ubigeos",
-                                                           refrescar=args.refrescar_ubigeos)
+                distritos += cargar_distritos_departamento(
+                    client, dep, data / "ubigeos", refrescar=args.refrescar_ubigeos
+                )
             ambito = f"Departamento(s) {', '.join(args.departamento)}"
         else:
             provincia = args.provincia or "140100"
             distritos = filtrar_por_nombre(
-                cargar_distritos(client, provincia, data / "ubigeos", refrescar=args.refrescar_ubigeos),
-                args.distritos)
+                cargar_distritos(client, provincia, data / "ubigeos", refrescar=args.refrescar_ubigeos), args.distritos
+            )
             ambito = f"Provincia {provincia}"
     except OnpeError as exc:
         log.error("%s", exc)
@@ -303,8 +371,16 @@ def main(argv=None) -> int:
     estado = Estado(data / "estado.json")
     try:
         while True:
-            r = ejecutar_ciclo(client, distritos, args.cargos, estado, data / "snapshots", args.forzar,
-                               cuarentena=data / "cuarentena", alcance=alcance)
+            r = ejecutar_ciclo(
+                client,
+                distritos,
+                args.cargos,
+                estado,
+                data / "snapshots",
+                args.forzar,
+                cuarentena=data / "cuarentena",
+                alcance=alcance,
+            )
             log.info("Ciclo: %s", r)
             if r["bloqueado"]:
                 log.error("ONPE exige resolver un desafio anti-bots: el poller se detiene y no lo evade.")

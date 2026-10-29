@@ -1,23 +1,25 @@
 """Pruebas de erm2026.validar. Sin red: usan las respuestas reales de ONPE guardadas en tests/fixtures."""
+
 from __future__ import annotations
 
 import json
 import tempfile
 from pathlib import Path
-from erm2026 import onpe_client as oc, validar
-from erm2026.snapshots import fecha_compacta
 
 from ayudantes import (
     FIXTURES,
-    _ClienteValidarF4,
     _armar_validacion,
     _armar_validacion_consejero,
+    _ClienteValidarF4,
     _escribir_snapshot,
     _geojson_sintetico,
     _main_validar,
     _oficial_real,
     _validar,
 )
+from erm2026 import onpe_client as oc
+from erm2026 import validar
+from erm2026.snapshots import fecha_compacta
 
 
 def test_validar_ok_con_totales_reales_de_onpe():
@@ -27,17 +29,21 @@ def test_validar_ok_con_totales_reales_de_onpe():
     f = r[("provincial", "140100")]
     assert (f["distritos"], f["esperados"], f["faltan"]) == (3, 3, 0) and f["fecha_oficial"].startswith("2026-10-12")
     assert all(f[f"dif_{x}"] == 0 for x in validar.CAMPOS) and f["agrupaciones_con_dif"] == 0
-    assert sorted(c.pedidos) == [("participantes", "provincial", "140100", "ubigeo_nivel_02"),
-                                 ("participantes", "regional", "040000", "ubigeo_nivel_01"),
-                                 ("totales", "provincial", "140100", "ubigeo_nivel_02"),
-                                 ("totales", "regional", "040000", "ubigeo_nivel_01")], "2 peticiones por grupo, en su nivel"
+    assert sorted(c.pedidos) == [
+        ("participantes", "provincial", "140100", "ubigeo_nivel_02"),
+        ("participantes", "regional", "040000", "ubigeo_nivel_01"),
+        ("totales", "provincial", "140100", "ubigeo_nivel_02"),
+        ("totales", "regional", "040000", "ubigeo_nivel_01"),
+    ], "2 peticiones por grupo, en su nivel"
 
 
 def test_validar_clasifica_desfase_error_aviso():
     fecha_of = _oficial_real()[("provincial", "140100")][0]["fechaActualizacion"]
-    casos = {"DESFASE": "2026-10-12T20:00:00.000Z",   # snapshots mas viejos que el oficial: hay que recapturar
-             "ERROR": fecha_of,                       # mismo corte y no cuadra: inconsistencia real
-             "AVISO": "2026-10-12T22:00:00.000Z"}     # oficial anterior a los snapshots: no comparable ahora
+    casos = {
+        "DESFASE": "2026-10-12T20:00:00.000Z",  # snapshots mas viejos que el oficial: hay que recapturar
+        "ERROR": fecha_of,  # mismo corte y no cuadra: inconsistencia real
+        "AVISO": "2026-10-12T22:00:00.000Z",
+    }  # oficial anterior a los snapshots: no comparable ahora
     for esperado, fecha in casos.items():
         d, c = _armar_validacion(fecha_snaps=fecha, restar=5)
         r = _validar(d, c)
@@ -108,6 +114,7 @@ def test_validar_main_csv_filtros_y_codigos_de_salida():
         if id_eleccion == 1:
             raise oc.ChallengeDetected("prueba")
         return original(id_eleccion, *a, **k)
+
     c.totales = totales
     codigo, salida = _main_validar(["--data-dir", str(d)], c)
     assert codigo == 2 and "[ERROR]" not in salida and "1 grupo(s)" in salida
@@ -128,10 +135,14 @@ def test_validar_consejero_por_provincia_con_oficial_real():
     assert not interrumpido and len(filas) == 1
     f = filas[0]
     assert (f["cargo"], f["grupo"], f["estado"]) == ("consejero", "060600", "OK")
-    assert (f["distritos"], f["esperados"], f["faltan"]) == (3, 3, 0) and f["nombre"] == "PROV", "el grupo es la provincia"
+    assert (f["distritos"], f["esperados"], f["faltan"]) == (3, 3, 0) and f["nombre"] == "PROV", (
+        "el grupo es la provincia"
+    )
     assert all(f[f"dif_{x}"] == 0 for x in validar.CAMPOS) and f["agrupaciones_con_dif"] == 0
-    assert sorted(c.pedidos) == [("participantes", "consejero", "060600", "ubigeo_nivel_02"),
-                                 ("totales", "consejero", "060600", "ubigeo_nivel_02")]
+    assert sorted(c.pedidos) == [
+        ("participantes", "consejero", "060600", "ubigeo_nivel_02"),
+        ("totales", "consejero", "060600", "ubigeo_nivel_02"),
+    ]
     # si falta un distrito: INCOMPLETO y no se pide el oficial
     d, c = _armar_validacion_consejero()
     next((d / "snapshots").glob("consejero_060603_*.json")).unlink()
@@ -142,18 +153,25 @@ def test_validar_consejero_por_provincia_con_oficial_real():
 def test_validar_distrital_sin_oficial_y_sin_distrito_cercado():
     t = FIXTURES["f4_totales_distrital_dist_140133"]["body"]["data"]
     filas = FIXTURES["f4_participantes_ubic_distrital_dist_140133"]["body"]["data"]
-    ubs = ["140101", "140102", "140103"]           # 140101 hace de cercado: sin eleccion distrital ni snapshot
+    ubs = ["140101", "140102", "140103"]  # 140101 hace de cercado: sin eleccion distrital ni snapshot
 
     def armar(mc_eleccion):
         d = Path(tempfile.mkdtemp())
         (d / "snapshots").mkdir()
         for ub in ubs[1:]:
-            _escribir_snapshot(d / "snapshots", "distrital", ub, f"DIST {ub[-2:]}", "PROV", "DEP",
-                               t["fechaActualizacion"], t, filas)
+            _escribir_snapshot(
+                d / "snapshots", "distrital", ub, f"DIST {ub[-2:]}", "PROV", "DEP", t["fechaActualizacion"], t, filas
+            )
         geo_ = {"140100": _geojson_sintetico([(u, f"DIST {u[-2:]}") for u in ubs])}
         # ONPE responde 204 a los totales distritales a nivel provincia (visto en Lima)
-        return d, _ClienteValidarF4({("distrital", "140100"): (None, None)}, {"140000": ["140100"]}, geo_,
-                                    {"140100": ubs}, mc_eleccion=mc_eleccion)
+        return d, _ClienteValidarF4(
+            {("distrital", "140100"): (None, None)},
+            {"140000": ["140100"]},
+            geo_,
+            {"140100": ubs},
+            mc_eleccion=mc_eleccion,
+        )
+
     # con el mapa de calor de la eleccion distrital (sin el cercado) el grupo esta completo: SIN_OFICIAL
     d, c = armar({4: {"140100": ubs[1:]}})
     f = validar.validar_grupos(c, d / "snapshots", ["distrital"], d / "ubigeos")[0][0]
@@ -176,7 +194,10 @@ def test_validar_main_cargos_fase_4():
     d, c = _armar_validacion_consejero()
     assert _main_validar(["--data-dir", str(d)], c)[0] == 2
     # --excluir-provincias acepta los cargos nuevos
-    assert _main_validar(["--data-dir", str(d), "--cargos", "consejero", "--excluir-provincias", "consejero:060600"], c)[0] == 2
+    assert (
+        _main_validar(["--data-dir", str(d), "--cargos", "consejero", "--excluir-provincias", "consejero:060600"], c)[0]
+        == 2
+    )
 
 
 # --- parche del 20-oct-2026: clasificar con el corte mas viejo y tolerancia de emitidos ------------------------
@@ -199,7 +220,7 @@ def test_clasificar_con_el_corte_mas_viejo_del_grupo():
 def test_validar_snapshot_rezagado_es_desfase_y_se_nombra():
     fecha_of = _oficial_real()[("provincial", "140100")][0]["fechaActualizacion"]
     viejo = "2026-10-12T20:00:00.000Z"
-    d, c = _armar_validacion(restar=5)           # todos en el corte oficial y no cuadra
+    d, c = _armar_validacion(restar=5)  # todos en el corte oficial y no cuadra
     f0 = _validar(d, c)[("provincial", "140100")]
     assert f0["estado"] == "ERROR" and f0["rezagados"] == ""
     ruta = next((d / "snapshots").glob("provincial_140101_*.json"))

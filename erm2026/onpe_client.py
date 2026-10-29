@@ -12,6 +12,7 @@ Principios:
   * Los ubigeos se normalizan a texto de 6 digitos.
   * El transporte es intercambiable: en pruebas se usa un transporte que reproduce fixtures.
 """
+
 from __future__ import annotations
 
 import json
@@ -22,7 +23,7 @@ from collections.abc import Callable
 from .ubigeos import norm6
 
 BASE_URL = "https://resultadoelectoral.onpe.gob.pe/presentacion-backend"
-ESPERA_MAXIMA = 60.0   # segundos: tope de cualquier espera entre reintentos (backoff o Retry-After)
+ESPERA_MAXIMA = 60.0  # segundos: tope de cualquier espera entre reintentos (backoff o Retry-After)
 DEFAULT_HEADERS = {
     "accept": "*/*",
     "content-type": "application/json",
@@ -31,7 +32,10 @@ DEFAULT_HEADERS = {
 
 # Ruta por cargo (CONFIRMADAS en ERM2026). Anadir aqui las que se confirmen con HAR.
 ROUTES = {
-    "regional": {"path": "/eleccion-gobernador-vicegobernador/participantes-ubicacion-geografica-nombre", "idEleccion": 1},
+    "regional": {
+        "path": "/eleccion-gobernador-vicegobernador/participantes-ubicacion-geografica-nombre",
+        "idEleccion": 1,
+    },
     "provincial": {"path": "/eleccion-provincial/participantes-ubicacion-geografica-nombre", "idEleccion": 3},
     # Fase 4 (HAR del 18-oct-2026): la ruta lleva el cargo en su nombre y el idEleccion sale de la misma peticion.
     "consejero": {"path": "/eleccion-consejero/participantes-ubicacion-geografica-nombre", "idEleccion": 2},
@@ -68,8 +72,14 @@ def default_transport(method: str, url: str, params: dict, headers: dict, timeou
 
 
 class OnpeClient:
-    def __init__(self, transport: Transport | None = None, min_interval: float = 0.6,
-                 max_retries: int = 4, base_url: str = BASE_URL, log: Callable[[str], None] = print):
+    def __init__(
+        self,
+        transport: Transport | None = None,
+        min_interval: float = 0.6,
+        max_retries: int = 4,
+        base_url: str = BASE_URL,
+        log: Callable[[str], None] = print,
+    ):
         self.transport = transport or default_transport
         self.min_interval = min_interval
         self.max_retries = max_retries
@@ -118,9 +128,7 @@ class OnpeClient:
             try:
                 payload = json.loads(body)
             except (ValueError, TypeError) as exc:
-                raise NotJsonError(
-                    f"{path} devolvio 200 pero no es JSON (posible HTML de la SPA o bloqueo)."
-                ) from exc
+                raise NotJsonError(f"{path} devolvio 200 pero no es JSON (posible HTML de la SPA o bloqueo).") from exc
             if isinstance(payload, dict) and payload.get("success") is False:
                 raise ApiError(f"{path}: success=false, message={payload.get('message')!r}")
             return payload
@@ -135,7 +143,7 @@ class OnpeClient:
         if retry_after and str(retry_after).isdigit():
             delay = min(ESPERA_MAXIMA, float(retry_after))
         else:
-            delay = min(ESPERA_MAXIMA, 2.0 ** attempt) + random.uniform(0, 0.5)
+            delay = min(ESPERA_MAXIMA, 2.0**attempt) + random.uniform(0, 0.5)
         self.log(f"  reintento {attempt + 1}/{self.max_retries} en {delay:.1f}s ({reason})")
         time.sleep(delay)
 
@@ -154,7 +162,9 @@ class OnpeClient:
     @staticmethod
     def _resumen_params(id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
         return {
-            "idEleccion": id_eleccion, "tipoFiltro": tipo_filtro, "idAmbitoGeografico": ambito,
+            "idEleccion": id_eleccion,
+            "tipoFiltro": tipo_filtro,
+            "idAmbitoGeografico": ambito,
             "idUbigeoDepartamento": norm6(depto) if depto else None,
             "idUbigeoProvincia": norm6(prov) if prov else None,
             "idUbigeoDistrito": norm6(dist) if dist else None,
@@ -162,49 +172,76 @@ class OnpeClient:
 
     def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
         """tipo_filtro: eleccion | ambito_geografico | ubigeo_nivel_01 | ubigeo_nivel_02 | ubigeo_nivel_03."""
-        return self.data("/resumen-general/totales",
-                         self._resumen_params(id_eleccion, tipo_filtro, ambito, depto, prov, dist))
+        return self.data(
+            "/resumen-general/totales", self._resumen_params(id_eleccion, tipo_filtro, ambito, depto, prov, dist)
+        )
 
     def participantes(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
         """Votos por agrupacion (con nombre y DNI del candidato). Sin filas de blancos/nulos."""
-        return self.data("/resumen-general/participantes",
-                         self._resumen_params(id_eleccion, tipo_filtro, ambito, depto, prov, dist))
+        return self.data(
+            "/resumen-general/participantes", self._resumen_params(id_eleccion, tipo_filtro, ambito, depto, prov, dist)
+        )
 
     def resumen_elecciones(self, id_proceso, tipo_filtro, n01=None, n02=None, ambito=1, activo=1):
-        return self.data("/resumen-general/elecciones", {
-            "activo": activo, "idProceso": id_proceso, "tipoFiltro": tipo_filtro, "idAmbitoGeografico": ambito,
-            "ubigeoNivel01": norm6(n01) if n01 else None, "ubigeoNivel02": norm6(n02) if n02 else None,
-        })
+        return self.data(
+            "/resumen-general/elecciones",
+            {
+                "activo": activo,
+                "idProceso": id_proceso,
+                "tipoFiltro": tipo_filtro,
+                "idAmbitoGeografico": ambito,
+                "ubigeoNivel01": norm6(n01) if n01 else None,
+                "ubigeoNivel02": norm6(n02) if n02 else None,
+            },
+        )
 
     def mapa_calor(self, id_eleccion, tipo_filtro, n01=None, n02=None, n03=None, ambito=1):
         """Lista las unidades hijas con actas contabilizadas. Con nivel_02 devuelve los distritos."""
-        return self.data("/resumen-general/mapa-calor", {
-            "idAmbitoGeografico": ambito, "idEleccion": id_eleccion, "tipoFiltro": tipo_filtro,
-            "ubigeoNivel01": norm6(n01) if n01 else None,
-            "ubigeoNivel02": norm6(n02) if n02 else None,
-            "ubigeoNivel03": norm6(n03) if n03 else None,
-        })
+        return self.data(
+            "/resumen-general/mapa-calor",
+            {
+                "idAmbitoGeografico": ambito,
+                "idEleccion": id_eleccion,
+                "tipoFiltro": tipo_filtro,
+                "ubigeoNivel01": norm6(n01) if n01 else None,
+                "ubigeoNivel02": norm6(n02) if n02 else None,
+                "ubigeoNivel03": norm6(n03) if n03 else None,
+            },
+        )
 
     # ----------------------------------------- votos por cargo (ubigeoNivel1/2/3)
     def participantes_ubicacion(self, cargo: str, tipo_filtro, n1=None, n2=None, n3=None, ambito=1):
         """Votos por agrupacion de un cargo. INCLUYE filas de votos en blanco (80) y nulos (81)."""
         if cargo not in ROUTES:
-            raise OnpeError(f"cargo {cargo!r} sin ruta confirmada. Conocidos: {sorted(ROUTES)}. "
-                            "Captura un HAR de ese cargo y anade la ruta a ROUTES.")
+            raise OnpeError(
+                f"cargo {cargo!r} sin ruta confirmada. Conocidos: {sorted(ROUTES)}. "
+                "Captura un HAR de ese cargo y anade la ruta a ROUTES."
+            )
         route = ROUTES[cargo]
-        return self.data(route["path"], {
-            "idEleccion": route["idEleccion"], "idAmbitoGeografico": ambito, "tipoFiltro": tipo_filtro,
-            "ubigeoNivel1": norm6(n1) if n1 else None, "ubigeoNivel2": norm6(n2) if n2 else None,
-            "ubigeoNivel3": norm6(n3) if n3 else None,
-        })
+        return self.data(
+            route["path"],
+            {
+                "idEleccion": route["idEleccion"],
+                "idAmbitoGeografico": ambito,
+                "tipoFiltro": tipo_filtro,
+                "ubigeoNivel1": norm6(n1) if n1 else None,
+                "ubigeoNivel2": norm6(n2) if n2 else None,
+                "ubigeoNivel3": norm6(n3) if n3 else None,
+            },
+        )
 
     def mesa_totales(self, tipo_filtro, n1=None, n2=None, n3=None, ambito=1):
         """Mesas instaladas/no instaladas/pendientes. Funciona sin los parametros listRegiones/listDepartamento."""
-        return self.data("/mesa/totales", {
-            "ambitoGeografico": ambito, "tipoFiltro": tipo_filtro,
-            "ubigeoNivel1": norm6(n1) if n1 else None, "ubigeoNivel2": norm6(n2) if n2 else None,
-            "ubigeoNivel3": norm6(n3) if n3 else None,
-        })
+        return self.data(
+            "/mesa/totales",
+            {
+                "ambitoGeografico": ambito,
+                "tipoFiltro": tipo_filtro,
+                "ubigeoNivel1": norm6(n1) if n1 else None,
+                "ubigeoNivel2": norm6(n2) if n2 else None,
+                "ubigeoNivel3": norm6(n3) if n3 else None,
+            },
+        )
 
     # --------------------------------------------------------------- ubigeos
     def departamentos(self, id_eleccion=3, ambito=1):
@@ -225,15 +262,25 @@ class OnpeClient:
 
     # ---------------------------------------------------- participacion ciudadana
     def participacion_totales(self, tipo_filtro="ambito_geografico", ambito=1, n01=None, n02=None, n03=None):
-        return self.data("/participacion-ciudadana/totales", {
-            "tipoFiltro": tipo_filtro, "idAmbitoGeografico": ambito,
-            "ubigeoNivel01": norm6(n01) if n01 else None, "ubigeoNivel02": norm6(n02) if n02 else None,
-            "ubigeoNivel03": norm6(n03) if n03 else None,
-        })
+        return self.data(
+            "/participacion-ciudadana/totales",
+            {
+                "tipoFiltro": tipo_filtro,
+                "idAmbitoGeografico": ambito,
+                "ubigeoNivel01": norm6(n01) if n01 else None,
+                "ubigeoNivel02": norm6(n02) if n02 else None,
+                "ubigeoNivel03": norm6(n03) if n03 else None,
+            },
+        )
 
     def participacion_ubigeos_total(self, tipo_filtro="ambito_geografico", ambito=1, n01=None, n02=None):
         """Con ambito_geografico lista los departamentos; con ubigeo_nivel_01, sus provincias."""
-        return self.data("/participacion-ciudadana/ubigeos-total", {
-            "idAmbitoGeografico": ambito, "tipoFiltro": tipo_filtro,
-            "ubigeoNivel01": norm6(n01) if n01 else None, "ubigeoNivel02": norm6(n02) if n02 else None,
-        })
+        return self.data(
+            "/participacion-ciudadana/ubigeos-total",
+            {
+                "idAmbitoGeografico": ambito,
+                "tipoFiltro": tipo_filtro,
+                "ubigeoNivel01": norm6(n01) if n01 else None,
+                "ubigeoNivel02": norm6(n02) if n02 else None,
+            },
+        )

@@ -7,6 +7,7 @@ Hechos verificados con capturas de ONPE (ERM2026, 12-oct-2026):
     (ONPE: Lima 140000, Callao 240000; INEI: Lima 150000, Callao 070000). Por eso no se
     cruzan por sufijo de codigo.
 """
+
 from __future__ import annotations
 
 import json
@@ -22,14 +23,33 @@ log = logging.getLogger(__name__)
 
 # Departamentos tal como los devuelve ONPE (/ubigeos/departamentos), 12-oct-2026.
 ONPE_DEPARTAMENTOS = {
-    "010000": "AMAZONAS", "020000": "ANCASH", "030000": "APURIMAC", "040000": "AREQUIPA",
-    "050000": "AYACUCHO", "060000": "CAJAMARCA", "240000": "CALLAO", "070000": "CUSCO",
-    "080000": "HUANCAVELICA", "090000": "HUANUCO", "100000": "ICA", "110000": "JUNIN",
-    "120000": "LA LIBERTAD", "130000": "LAMBAYEQUE", "140000": "LIMA", "150000": "LORETO",
-    "160000": "MADRE DE DIOS", "170000": "MOQUEGUA", "180000": "PASCO", "190000": "PIURA",
-    "200000": "PUNO", "210000": "SAN MARTIN", "220000": "TACNA", "230000": "TUMBES",
+    "010000": "AMAZONAS",
+    "020000": "ANCASH",
+    "030000": "APURIMAC",
+    "040000": "AREQUIPA",
+    "050000": "AYACUCHO",
+    "060000": "CAJAMARCA",
+    "240000": "CALLAO",
+    "070000": "CUSCO",
+    "080000": "HUANCAVELICA",
+    "090000": "HUANUCO",
+    "100000": "ICA",
+    "110000": "JUNIN",
+    "120000": "LA LIBERTAD",
+    "130000": "LAMBAYEQUE",
+    "140000": "LIMA",
+    "150000": "LORETO",
+    "160000": "MADRE DE DIOS",
+    "170000": "MOQUEGUA",
+    "180000": "PASCO",
+    "190000": "PIURA",
+    "200000": "PUNO",
+    "210000": "SAN MARTIN",
+    "220000": "TACNA",
+    "230000": "TUMBES",
     "250000": "UCAYALI",
 }
+
 
 def norm6(code) -> str:
     """Normaliza un ubigeo a texto de 6 digitos con ceros a la izquierda.

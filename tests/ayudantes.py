@@ -1,4 +1,5 @@
 """Ayudantes compartidos de las pruebas: respuestas reales de ONPE guardadas, clientes falsos y datos de ejemplo."""
+
 from __future__ import annotations
 
 import contextlib
@@ -7,10 +8,11 @@ import json
 import logging
 import tempfile
 from pathlib import Path
-from erm2026 import onpe_client as oc, poller, validar
+
+from erm2026 import onpe_client as oc
+from erm2026 import poller, validar
 from erm2026.snapshots import fecha_compacta
 from erm2026.ubigeos import norm6
-
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,24 +48,45 @@ def cliente(**kw):
     return oc.OnpeClient(transport=replay(**kw), min_interval=0, log=lambda m: None)
 
 
-ATE = {"ubigeo": "140103", "distrito": "ATE", "provincia": "LIMA", "departamento": "LIMA", "n1": "140000", "n2": "140100"}
+ATE = {
+    "ubigeo": "140103",
+    "distrito": "ATE",
+    "provincia": "LIMA",
+    "departamento": "LIMA",
+    "n1": "140000",
+    "n2": "140100",
+}
 
 
-AREQ = {"ubigeo": "040405", "distrito": "(distrito 040405)", "provincia": "(prov 040400)", "departamento": "(dep 040000)",
-        "n1": "040000", "n2": "040400"}
+AREQ = {
+    "ubigeo": "040405",
+    "distrito": "(distrito 040405)",
+    "provincia": "(prov 040400)",
+    "departamento": "(dep 040000)",
+    "n1": "040000",
+    "n2": "040400",
+}
 
 
 # --- Casos de ubigeo con problemas en el GeoJSON de ONPE (fase 3) -----------------------------------------
 # DATOS SINTETICOS: reproducen la forma del problema, no los nombres reales. Nombres inventados a proposito.
 def _geojson_sintetico(features):
-    return {"type": "FeatureCollection", "features": [
-        {"type": "Feature", "properties": {"ID": i, "DISTRITO": d, "PROVINCIA": "PROV PRUEBA",
-                                           "DEPARTAMEN": "DEP PRUEBA"}, "geometry": None}
-        for i, d in features]}
+    return {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {"ID": i, "DISTRITO": d, "PROVINCIA": "PROV PRUEBA", "DEPARTAMEN": "DEP PRUEBA"},
+                "geometry": None,
+            }
+            for i, d in features
+        ],
+    }
 
 
 def _transporte_geo(geojson_por_provincia, mapa_calor_por_provincia, provincias_por_depto=None):
     """Transporte minimo: sirve el GeoJSON de una provincia y su mapa-calor; todo lo demas es 204."""
+
     def transport(method, url, params, headers):
         if "/assets/lib/amcharts5/geodata/json/provincias/" in url:
             cod = url.rsplit("/", 1)[-1].removesuffix(".json")
@@ -82,6 +105,7 @@ def _transporte_geo(geojson_por_provincia, mapa_calor_por_provincia, provincias_
             cuerpo = {"success": True, "data": [{"ubigeoNivel03": c} for c in cods]}
             return 200, {}, json.dumps(cuerpo).encode()
         return 204, {}, b""
+
     return transport
 
 
@@ -101,13 +125,16 @@ class _Captura(logging.Handler):
 def _snap(directorio, ubigeo, distrito, fecha, filas, emitidos, problemas=(), actas=100.0):
     meta = {"cargo": "regional", "id_eleccion": 1, "ubigeo": ubigeo, "distrito": distrito, "fecha_actualizacion": fecha}
     tot = {"actasContabilizadas": actas, "totalActas": 10, "totalVotosEmitidos": emitidos}
-    part = [{"codigoAgrupacionPolitica": c, "nombreAgrupacionPolitica": n, "totalVotosValidos": votos}
-            for c, n, votos in filas]
+    part = [
+        {"codigoAgrupacionPolitica": c, "nombreAgrupacionPolitica": n, "totalVotosValidos": votos}
+        for c, n, votos in filas
+    ]
     assert sum(votos for _, _, votos in filas) == emitidos, "el fixture debe cuadrar"
     nombre = f"regional_{ubigeo}_{fecha.replace('-', '').replace(':', '').replace('.', '')}.json"
     (Path(directorio) / nombre).write_text(
         json.dumps({"meta": meta, "totales": tot, "participantes": part, "problemas": list(problemas)}),
-        encoding="utf-8")
+        encoding="utf-8",
+    )
 
 
 def _snapshots_con_ruptura():
@@ -115,9 +142,16 @@ def _snapshots_con_ruptura():
     snaps = d / "snapshots"
     snaps.mkdir()
     c1, c2 = "2026-10-15T05:10:36.119Z", "2026-10-16T22:16:00.685Z"
-    prog, otras, blanco, nulo = ("10", "PROGRESEMOS"), ("11", "OTRAS (sintetico)"), ("80", "VOTOS EN BLANCO"), ("81", "VOTOS NULOS")
+    prog, otras, blanco, nulo = (
+        ("10", "PROGRESEMOS"),
+        ("11", "OTRAS (sintetico)"),
+        ("80", "VOTOS EN BLANCO"),
+        ("81", "VOTOS NULOS"),
+    )
     # 070101: ruptura real (la fila de PROGRESEMOS sigue con 0 votos)
-    _snap(snaps, "070101", "DISTRITO REAL 1", c1, [(*prog, 8782), (*otras, 55451), (*blanco, 2375), (*nulo, 8081)], 74689)
+    _snap(
+        snaps, "070101", "DISTRITO REAL 1", c1, [(*prog, 8782), (*otras, 55451), (*blanco, 2375), (*nulo, 8081)], 74689
+    )
     _snap(snaps, "070101", "DISTRITO REAL 1", c2, [(*prog, 0), (*otras, 55451), (*blanco, 2375), (*nulo, 16863)], 74689)
     # 070104: ruptura con la fila de PROGRESEMOS AUSENTE en el corte final
     _snap(snaps, "070104", "DISTRITO SINT 4", c1, [(*prog, 500), (*otras, 1000), (*blanco, 10), (*nulo, 5)], 1515)
@@ -133,20 +167,37 @@ def _snapshots_con_ruptura():
 # --- Lectura partida, reintentos y cuarentena (paso 3) -------------------------------------------------------
 # Cliente falso (sin HTTP): sirve guiones de respuestas por distrito; la ultima respuesta se repite. Datos sinteticos.
 def _totales(emitidos, fecha, validos=None):
-    return {"contabilizadas": 10, "enviadasJee": 0, "pendientesJee": 0, "totalActas": 10, "actasContabilizadas": 100.0,
-            "totalVotosEmitidos": emitidos, "totalVotosValidos": emitidos - 100 if validos is None else validos,
-            "fechaActualizacion": fecha}
+    return {
+        "contabilizadas": 10,
+        "enviadasJee": 0,
+        "pendientesJee": 0,
+        "totalActas": 10,
+        "actasContabilizadas": 100.0,
+        "totalVotosEmitidos": emitidos,
+        "totalVotosValidos": emitidos - 100 if validos is None else validos,
+        "fechaActualizacion": fecha,
+    }
 
 
 def _votos(a, b, blanco=60, nulo=40, pct=True):
     """Filas como las de ONPE: dos agrupaciones + blancos (80) + nulos (81). Con pct=False el % valido sale en 0."""
     va = a + b
-    return [{"codigoAgrupacionPolitica": "10", "nombreAgrupacionPolitica": "AAA", "totalVotosValidos": a,
-             "porcentajeVotosValidos": a / va * 100 if pct else 0},
-            {"codigoAgrupacionPolitica": "11", "nombreAgrupacionPolitica": "BBB", "totalVotosValidos": b,
-             "porcentajeVotosValidos": b / va * 100 if pct else 0},
-            {"codigoAgrupacionPolitica": "80", "nombreAgrupacionPolitica": "VOTOS EN BLANCO", "totalVotosValidos": blanco},
-            {"codigoAgrupacionPolitica": "81", "nombreAgrupacionPolitica": "VOTOS NULOS", "totalVotosValidos": nulo}]
+    return [
+        {
+            "codigoAgrupacionPolitica": "10",
+            "nombreAgrupacionPolitica": "AAA",
+            "totalVotosValidos": a,
+            "porcentajeVotosValidos": a / va * 100 if pct else 0,
+        },
+        {
+            "codigoAgrupacionPolitica": "11",
+            "nombreAgrupacionPolitica": "BBB",
+            "totalVotosValidos": b,
+            "porcentajeVotosValidos": b / va * 100 if pct else 0,
+        },
+        {"codigoAgrupacionPolitica": "80", "nombreAgrupacionPolitica": "VOTOS EN BLANCO", "totalVotosValidos": blanco},
+        {"codigoAgrupacionPolitica": "81", "nombreAgrupacionPolitica": "VOTOS NULOS", "totalVotosValidos": nulo},
+    ]
 
 
 class _ClienteFalso:
@@ -183,7 +234,14 @@ class _ClienteFalso:
 
 
 def _dist(ubigeo, nombre):
-    return {"ubigeo": ubigeo, "distrito": nombre, "provincia": "PROV", "departamento": "DEP", "n1": "990000", "n2": "990100"}
+    return {
+        "ubigeo": ubigeo,
+        "distrito": nombre,
+        "provincia": "PROV",
+        "departamento": "DEP",
+        "n1": "990000",
+        "n2": "990100",
+    }
 
 
 T1, T2 = "2026-10-17T16:50:00.000Z", "2026-10-17T17:00:00.000Z"
@@ -193,14 +251,17 @@ D1, D2 = _dist("990101", "DIST UNO"), _dist("990102", "DIST DOS")
 
 
 def _geo_depto():
-    gj = {"070100": _geojson_sintetico([("070101", "UNO"), ("070102", "DOS")]),
-          "070200": _geojson_sintetico([("070201", "TRES")])}
+    gj = {
+        "070100": _geojson_sintetico([("070101", "UNO"), ("070102", "DOS")]),
+        "070200": _geojson_sintetico([("070201", "TRES")]),
+    }
     mc = {"070100": ["070101", "070102"], "070200": ["070201"]}
     return gj, mc
 
 
 class _ClienteDepto(_ClienteFalso):
     """Agrega lo que main() usa para descubrir provincias y distritos de un departamento."""
+
     def __init__(self):
         super().__init__()
         gj, mc = _geo_depto()
@@ -240,22 +301,37 @@ def _partir(x, n=3):
 
 
 def _oficial_real():
-    pt, pp = FIXTURES["totales_municipal_prov"]["body"]["data"], FIXTURES["participantes_ubic_municipal_prov"]["body"]["data"]
-    rt, rp = FIXTURES["totales_regional_depto"]["body"]["data"], FIXTURES["participantes_ubic_regional_depto"]["body"]["data"]
+    pt, pp = (
+        FIXTURES["totales_municipal_prov"]["body"]["data"],
+        FIXTURES["participantes_ubic_municipal_prov"]["body"]["data"],
+    )
+    rt, rp = (
+        FIXTURES["totales_regional_depto"]["body"]["data"],
+        FIXTURES["participantes_ubic_regional_depto"]["body"]["data"],
+    )
     return {("provincial", "140100"): (pt, pp), ("regional", "040000"): (rt, rp)}
 
 
 def _escribir_snapshot(directorio, cargo, ubigeo, distrito, provincia, departamento, fecha, totales, filas):
-    meta = {"cargo": cargo, "id_eleccion": oc.ROUTES[cargo]["idEleccion"], "ubigeo": ubigeo, "distrito": distrito,
-            "provincia": provincia, "departamento": departamento, "tipo_filtro": "ubigeo_nivel_03",
-            "fecha_actualizacion": fecha}
+    meta = {
+        "cargo": cargo,
+        "id_eleccion": oc.ROUTES[cargo]["idEleccion"],
+        "ubigeo": ubigeo,
+        "distrito": distrito,
+        "provincia": provincia,
+        "departamento": departamento,
+        "tipo_filtro": "ubigeo_nivel_03",
+        "fecha_actualizacion": fecha,
+    }
     nombre = f"{cargo}_{ubigeo}_{fecha_compacta(fecha)}.json"
-    (Path(directorio) / nombre).write_text(json.dumps(
-        {"meta": meta, "totales": totales, "participantes": filas, "problemas": []}), encoding="utf-8")
+    (Path(directorio) / nombre).write_text(
+        json.dumps({"meta": meta, "totales": totales, "participantes": filas, "problemas": []}), encoding="utf-8"
+    )
 
 
 class _ClienteValidar:
     """Cliente falso: ubigeos/geodata para los distritos esperados y respuestas oficiales por (cargo, grupo)."""
+
     def __init__(self, oficial, provs, geo_, mc):
         self.oficial, self.provs, self.geo, self.mc, self.pedidos = oficial, provs, geo_, mc, []
 
@@ -283,8 +359,15 @@ class _ClienteValidar:
         return self.oficial[(cargo, grupo)][1]
 
 
-def _armar_validacion(fecha_snaps=None, restar=0, omitir=(), provincia_extra=False, oficial_none=(), votos_oficial_extra=0,
-                      snapshots_extra=False):
+def _armar_validacion(
+    fecha_snaps=None,
+    restar=0,
+    omitir=(),
+    provincia_extra=False,
+    oficial_none=(),
+    votos_oficial_extra=0,
+    snapshots_extra=False,
+):
     """Escribe snapshots de 3 distritos por grupo que suman el oficial (menos `restar` en el distrito 1) y devuelve
     (carpeta_datos, cliente_falso). `fecha_snaps` por defecto = fecha del oficial (mismo corte)."""
     oficial = _oficial_real()
@@ -313,9 +396,13 @@ def _armar_validacion(fecha_snaps=None, restar=0, omitir=(), provincia_extra=Fal
             tot["fechaActualizacion"] = fecha_snaps
             _escribir_snapshot(d / "snapshots", cargo, ub, f"DIST {ub[-2:]}", "PROV", "DEP", fecha_snaps, tot, part)
     if votos_oficial_extra:
-        oficial[("provincial", "140100")] = (oficial[("provincial", "140100")][0], [
-            dict(r, totalVotosValidos=r["totalVotosValidos"] + (votos_oficial_extra if k == 0 else 0))
-            for k, r in enumerate(oficial[("provincial", "140100")][1])])
+        oficial[("provincial", "140100")] = (
+            oficial[("provincial", "140100")][0],
+            [
+                dict(r, totalVotosValidos=r["totalVotosValidos"] + (votos_oficial_extra if k == 0 else 0))
+                for k, r in enumerate(oficial[("provincial", "140100")][1])
+            ],
+        )
     for clave in oficial_none:
         oficial[clave] = (None, None)
     provs = {"040000": ["040100"]}
@@ -324,15 +411,21 @@ def _armar_validacion(fecha_snaps=None, restar=0, omitir=(), provincia_extra=Fal
         geo_["040200"] = _geojson_sintetico([("040201", "OTRO UNO"), ("040202", "OTRO DOS")])
         mc["040200"] = ["040201", "040202"]
         if snapshots_extra:  # la provincia "extra" SI tiene snapshots, con votos que no estan en el oficial del grupo
-            t_reg = dict(oficial[("regional", "040000")][0], **{c: 100 for c in validar.CAMPOS}, fechaActualizacion=fecha_snaps)
+            t_reg = dict(
+                oficial[("regional", "040000")][0], **{c: 100 for c in validar.CAMPOS}, fechaActualizacion=fecha_snaps
+            )
             fila = [{"codigoAgrupacionPolitica": "143", "nombreAgrupacionPolitica": "EXTRA", "totalVotosValidos": 100}]
             for ub in ("040201", "040202"):
-                _escribir_snapshot(d / "snapshots", "regional", ub, f"OTRO {ub[-2:]}", "PROV", "DEP", fecha_snaps, t_reg, fila)
+                _escribir_snapshot(
+                    d / "snapshots", "regional", ub, f"OTRO {ub[-2:]}", "PROV", "DEP", fecha_snaps, t_reg, fila
+                )
     return d, _ClienteValidar(oficial, provs, geo_, mc)
 
 
 def _validar(d, cliente, **kw):
-    filas, interrumpido = validar.validar_grupos(cliente, d / "snapshots", ["provincial", "regional"], d / "ubigeos", **kw)
+    filas, interrumpido = validar.validar_grupos(
+        cliente, d / "snapshots", ["provincial", "regional"], d / "ubigeos", **kw
+    )
     assert not interrumpido
     return {(f["cargo"], f["grupo"]): f for f in filas}
 
@@ -356,26 +449,47 @@ def _main_validar(argv, cliente):
 # --- Fase 4: consejero regional (idEleccion 2) y municipal distrital (idEleccion 4) ---------------------------
 # Fixtures f4_*: respuestas REALES de ONPE del 18-oct-2026 (consejero: provincia 060600 y distrito 060601;
 # distrital: distrito 140133). Los distritos de las pruebas de validar son sinteticos y suman el oficial real.
-D_CONSEJERO = {"ubigeo": "060601", "distrito": "CHOTA", "provincia": "CHOTA", "departamento": "CAJAMARCA",
-               "n1": "060000", "n2": "060600"}
+D_CONSEJERO = {
+    "ubigeo": "060601",
+    "distrito": "CHOTA",
+    "provincia": "CHOTA",
+    "departamento": "CAJAMARCA",
+    "n1": "060000",
+    "n2": "060600",
+}
 
 
-D_DISTRITAL = {"ubigeo": "140133", "distrito": "JESUS MARIA", "provincia": "LIMA", "departamento": "LIMA",
-               "n1": "140000", "n2": "140100"}
+D_DISTRITAL = {
+    "ubigeo": "140133",
+    "distrito": "JESUS MARIA",
+    "provincia": "LIMA",
+    "departamento": "LIMA",
+    "n1": "140000",
+    "n2": "140100",
+}
 
 
-D_CERCADO = {"ubigeo": "140101", "distrito": "LIMA", "provincia": "LIMA", "departamento": "LIMA",
-             "n1": "140000", "n2": "140100"}
+D_CERCADO = {
+    "ubigeo": "140101",
+    "distrito": "LIMA",
+    "provincia": "LIMA",
+    "departamento": "LIMA",
+    "n1": "140000",
+    "n2": "140100",
+}
 
 
 class _ClienteValidarF4(_ClienteValidar):
     """_ClienteValidar con las claves de consejero (2) y distrital (4) y mapa de calor propio por eleccion."""
+
     def __init__(self, *a, mc_eleccion=None, **k):
         super().__init__(*a, **k)
         self.mc_eleccion = mc_eleccion or {}
 
     def _clave(self, id_eleccion_o_cargo, depto, prov):
-        return super()._clave({2: "consejero", 4: "distrital"}.get(id_eleccion_o_cargo, id_eleccion_o_cargo), depto, prov)
+        return super()._clave(
+            {2: "consejero", 4: "distrital"}.get(id_eleccion_o_cargo, id_eleccion_o_cargo), depto, prov
+        )
 
     def mapa_calor(self, id_eleccion, tipo_filtro, n01=None, n02=None, n03=None, ambito=1):
         if id_eleccion in self.mc_eleccion:
@@ -395,14 +509,16 @@ def _armar_validacion_consejero():
         for campo in validar.CAMPOS:
             tot[campo] = _partir(t[campo])[i]
         part = [dict(r, totalVotosValidos=_partir(r["totalVotosValidos"])[i]) for r in filas]
-        _escribir_snapshot(d / "snapshots", "consejero", ub, f"DIST {ub[-2:]}", "PROV", "DEP",
-                           t["fechaActualizacion"], tot, part)
+        _escribir_snapshot(
+            d / "snapshots", "consejero", ub, f"DIST {ub[-2:]}", "PROV", "DEP", t["fechaActualizacion"], tot, part
+        )
     geo_ = {"060600": _geojson_sintetico([(u, f"DIST {u[-2:]}") for u in ubs])}
     return d, _ClienteValidarF4({("consejero", "060600"): (t, filas)}, {"060000": ["060600"]}, geo_, {"060600": ubs})
 
 
 class _Intermitente(_ClienteFalso):
     """Falla con NotJsonError en la unidad 990101 mientras `fallar` sea True."""
+
     fallar = True
 
     def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):

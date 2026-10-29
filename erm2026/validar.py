@@ -33,6 +33,7 @@ Uso:
 Salida: tabla en pantalla y data/validacion/validacion_<fecha>.csv. Codigo de salida: 0 sin ERROR, 1 con ERROR,
 2 si no se pudo completar (desafio anti-bots, fallos seguidos o sin snapshots). El desafio no se evade.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -40,7 +41,7 @@ import csv
 import logging
 import sys
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from .constantes import CARGOS, MAX_FALLOS_SEGUIDOS
@@ -52,13 +53,19 @@ from .ubigeos import ONPE_DEPARTAMENTOS, norm6, parents
 log = logging.getLogger("erm2026.validar")
 
 CAMPOS = ("totalActas", "contabilizadas", "enviadasJee", "pendientesJee", "totalVotosEmitidos", "totalVotosValidos")
-NIVEL = {"provincial": "ubigeo_nivel_02", "regional": "ubigeo_nivel_01",
-         "consejero": "ubigeo_nivel_02", "distrital": "ubigeo_nivel_02"}
+NIVEL = {
+    "provincial": "ubigeo_nivel_02",
+    "regional": "ubigeo_nivel_01",
+    "consejero": "ubigeo_nivel_02",
+    "distrital": "ubigeo_nivel_02",
+}
 # Cargos que no cubren todos los distritos de la provincia: los esperados salen del mapa de calor de su eleccion.
 CARGOS_CON_ELECCION_PARCIAL = frozenset({"consejero", "distrital"})
-COLUMNAS_CSV = (["cargo", "grupo", "nombre", "distritos", "esperados", "faltan", "estado", "fecha_oficial",
-                 "fecha_ultimo_snapshot"] + [f"dif_{c}" for c in CAMPOS]
-                + ["agrupaciones_con_dif", "max_abs_dif_votos", "detalle", "rezagados"])
+COLUMNAS_CSV = (
+    ["cargo", "grupo", "nombre", "distritos", "esperados", "faltan", "estado", "fecha_oficial", "fecha_ultimo_snapshot"]
+    + [f"dif_{c}" for c in CAMPOS]
+    + ["agrupaciones_con_dif", "max_abs_dif_votos", "detalle", "rezagados"]
+)
 
 
 def grupo_de(cargo: str, ubigeo: str) -> str:
@@ -89,8 +96,10 @@ def distritos_con_eleccion(client, cargo: str, provincia: str) -> set | None:
 
     No todos los distritos tienen todos los cargos (en Lima el mapa de calor distrital lista 42 de 43: falta el
     cercado 140101). Devuelve None si ONPE no lista ninguno: entonces se esperan todos los de la provincia."""
-    filas = client.mapa_calor(ROUTES[cargo]["idEleccion"], "ubigeo_nivel_02",
-                              n01=parents(provincia)["n1"], n02=provincia) or []
+    filas = (
+        client.mapa_calor(ROUTES[cargo]["idEleccion"], "ubigeo_nivel_02", n01=parents(provincia)["n1"], n02=provincia)
+        or []
+    )
     return {norm6(r["ubigeoNivel03"]) for r in filas if r.get("ubigeoNivel03")} or None
 
 
@@ -120,8 +129,9 @@ def pedir_oficial(client, cargo: str, grupo: str) -> tuple:
 
 def comparar(snaps: dict, oficial_t: dict, oficial_filas: list | None) -> dict:
     """Diferencias (snapshots - oficial) en totales y en votos por agrupacion. dif_votos=None si no hay filas oficiales."""
-    dif_tot = {c: sum(int(s["totales"].get(c) or 0) for s in snaps.values()) - int(oficial_t.get(c) or 0)
-               for c in CAMPOS}
+    dif_tot = {
+        c: sum(int(s["totales"].get(c) or 0) for s in snaps.values()) - int(oficial_t.get(c) or 0) for c in CAMPOS
+    }
     if oficial_filas is None:
         return {"dif_tot": dif_tot, "dif_votos": None, "nombres": {}}
     propios: Counter = Counter()
@@ -136,8 +146,11 @@ def comparar(snaps: dict, oficial_t: dict, oficial_filas: list | None) -> dict:
         cod = str(r["codigoAgrupacionPolitica"])
         oficial[cod] = int(r["totalVotosValidos"])
         nombres.setdefault(cod, r.get("nombreAgrupacionPolitica", ""))
-    dif_votos = {c: propios.get(c, 0) - oficial.get(c, 0) for c in set(propios) | set(oficial)
-                 if propios.get(c, 0) != oficial.get(c, 0)}
+    dif_votos = {
+        c: propios.get(c, 0) - oficial.get(c, 0)
+        for c in set(propios) | set(oficial)
+        if propios.get(c, 0) != oficial.get(c, 0)
+    }
     return {"dif_tot": dif_tot, "dif_votos": dif_votos, "nombres": nombres}
 
 
@@ -156,13 +169,27 @@ def clasificar(comp: dict, fecha_oficial: str, fecha_ultimo: str, fecha_primero:
 
 def _fila_base(cargo: str, grupo: str, snaps: dict) -> dict:
     primero = next(iter(snaps.values()))["meta"]
-    nombre = (primero.get("provincia") if NIVEL[cargo] == "ubigeo_nivel_02"
-              else ONPE_DEPARTAMENTOS.get(grupo, primero.get("departamento")))
-    return {"cargo": cargo, "grupo": grupo, "nombre": nombre or "", "distritos": len(snaps), "esperados": None,
-            "faltan": None, "estado": None, "fecha_oficial": "",
-            "fecha_ultimo_snapshot": max((s["meta"]["fecha_actualizacion"] for s in snaps.values()), key=fecha_compacta),
-            **{f"dif_{c}": None for c in CAMPOS}, "agrupaciones_con_dif": None, "max_abs_dif_votos": None,
-            "detalle": "", "rezagados": ""}
+    nombre = (
+        primero.get("provincia")
+        if NIVEL[cargo] == "ubigeo_nivel_02"
+        else ONPE_DEPARTAMENTOS.get(grupo, primero.get("departamento"))
+    )
+    return {
+        "cargo": cargo,
+        "grupo": grupo,
+        "nombre": nombre or "",
+        "distritos": len(snaps),
+        "esperados": None,
+        "faltan": None,
+        "estado": None,
+        "fecha_oficial": "",
+        "fecha_ultimo_snapshot": max((s["meta"]["fecha_actualizacion"] for s in snaps.values()), key=fecha_compacta),
+        **{f"dif_{c}": None for c in CAMPOS},
+        "agrupaciones_con_dif": None,
+        "max_abs_dif_votos": None,
+        "detalle": "",
+        "rezagados": "",
+    }
 
 
 def validar_grupo(client, cargo: str, grupo: str, snaps: dict, cache_dir: Path, excluir=frozenset()) -> dict:
@@ -176,10 +203,14 @@ def validar_grupo(client, cargo: str, grupo: str, snaps: dict, cache_dir: Path, 
     if faltan:
         con_snapshot = {parents(u)["n2"] for u in snaps}
         ausentes = sorted({parents(u)["n2"] for u in faltan} - con_snapshot)  # provincias enteras sin snapshot
-        detalle = f"faltan {len(faltan)}: " + ", ".join(esperados[u] for u in faltan[:5]) + ("..." if len(faltan) > 5 else "")
+        detalle = (
+            f"faltan {len(faltan)}: " + ", ".join(esperados[u] for u in faltan[:5]) + ("..." if len(faltan) > 5 else "")
+        )
         if ausentes:
-            detalle += (f" | provincias sin ningun snapshot: {', '.join(ausentes)}; si no participan en este cargo "
-                        f"usa --excluir-provincias {cargo}:{ausentes[0]}")
+            detalle += (
+                f" | provincias sin ningun snapshot: {', '.join(ausentes)}; si no participan en este cargo "
+                f"usa --excluir-provincias {cargo}:{ausentes[0]}"
+            )
         fila.update(estado="INCOMPLETO", detalle=detalle)
         return fila
     t, filas_of = pedir_oficial(client, cargo, grupo)
@@ -192,8 +223,11 @@ def validar_grupo(client, cargo: str, grupo: str, snaps: dict, cache_dir: Path, 
     fila["estado"] = clasificar(comp, t["fechaActualizacion"], fila["fecha_ultimo_snapshot"], fecha_primero)
     if fila["estado"] == "DESFASE":
         f_of = fecha_compacta(t["fechaActualizacion"])
-        fila["rezagados"] = ", ".join(f"{s['meta']['distrito']} ({u})" for u, s in sorted(snaps.items())
-                                      if fecha_compacta(s["meta"]["fecha_actualizacion"]) < f_of)
+        fila["rezagados"] = ", ".join(
+            f"{s['meta']['distrito']} ({u})"
+            for u, s in sorted(snaps.items())
+            if fecha_compacta(s["meta"]["fecha_actualizacion"]) < f_of
+        )
     for c in CAMPOS:
         fila[f"dif_{c}"] = comp["dif_tot"][c]
     if comp["dif_votos"] is None:
@@ -206,8 +240,14 @@ def validar_grupo(client, cargo: str, grupo: str, snaps: dict, cache_dir: Path, 
     return fila
 
 
-def validar_grupos(client, snapshots_dir: Path, cargos: list, cache_dir: Path, excluir: dict | None = None,
-                   departamentos: set | None = None) -> tuple:
+def validar_grupos(
+    client,
+    snapshots_dir: Path,
+    cargos: list,
+    cache_dir: Path,
+    excluir: dict | None = None,
+    departamentos: set | None = None,
+) -> tuple:
     """Valida todos los grupos con snapshots. Devuelve (filas, interrumpido)."""
     excluir = excluir or {}
     filas, fallos = [], 0
@@ -271,11 +311,21 @@ def _parse_excluir(items: list, ap: argparse.ArgumentParser) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Valida los snapshots contra los totales oficiales agregados de ONPE.")
     ap.add_argument("--data-dir", default="data", help="carpeta de datos (por defecto data)")
-    ap.add_argument("--cargos", nargs="+", default=["provincial", "regional"], choices=CARGOS,
-                    help="cargos a validar (por defecto provincial y regional; consejero y distrital son opcionales)")
+    ap.add_argument(
+        "--cargos",
+        nargs="+",
+        default=["provincial", "regional"],
+        choices=CARGOS,
+        help="cargos a validar (por defecto provincial y regional; consejero y distrital son opcionales)",
+    )
     ap.add_argument("--departamento", nargs="+", metavar="DEP", help="solo los grupos de estos departamentos")
-    ap.add_argument("--excluir-provincias", nargs="+", metavar="CARGO:PROVINCIA", default=[],
-                    help="provincias que no participan en ese cargo, p. ej. regional:140100")
+    ap.add_argument(
+        "--excluir-provincias",
+        nargs="+",
+        metavar="CARGO:PROVINCIA",
+        default=[],
+        help="provincias que no participan en ese cargo, p. ej. regional:140100",
+    )
     ap.add_argument("--detalle", action="store_true", help="muestra todas las diferencias por agrupacion")
     args = ap.parse_args(argv)
     excluir = _parse_excluir(args.excluir_provincias, ap)
@@ -291,7 +341,7 @@ def main(argv=None) -> int:
     if not filas:
         log.error("No hay grupos para validar en %s (revisa --cargos / --departamento).", data / "snapshots")
         return 2
-    ruta = data / "validacion" / f"validacion_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.csv"
+    ruta = data / "validacion" / f"validacion_{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}.csv"
     escribir_csv(ruta, filas)
     conteo = Counter(f["estado"] for f in filas)
     print(f"\nValidacion contra totales oficiales: {len(filas)} grupo(s)")
@@ -308,11 +358,15 @@ def main(argv=None) -> int:
             elif f["detalle"]:
                 print(f"      mayores diferencias: {'; '.join(f['detalle'].split('; ')[:3])}")
     if conteo["DESFASE"]:
-        print(f"\n{conteo['DESFASE']} grupo(s) desfasados: ONPE publico un corte mas nuevo o hay snapshots rezagados. Recaptura con el poller "
-              "(p. ej. --departamento <dep>) y vuelve a validar.")
+        print(
+            f"\n{conteo['DESFASE']} grupo(s) desfasados: ONPE publico un corte mas nuevo o hay snapshots rezagados. Recaptura con el poller "
+            "(p. ej. --departamento <dep>) y vuelve a validar."
+        )
     print(f"Detalle: {ruta}")
     if interrumpido:
-        print("AVISO: la validacion se detuvo antes de terminar (desafio anti-bots o fallos seguidos).", file=sys.stderr)
+        print(
+            "AVISO: la validacion se detuvo antes de terminar (desafio anti-bots o fallos seguidos).", file=sys.stderr
+        )
         return 2
     return 1 if conteo["ERROR"] else 0
 

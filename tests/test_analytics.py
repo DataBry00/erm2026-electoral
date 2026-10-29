@@ -1,4 +1,5 @@
 """Pruebas de erm2026.analytics. Sin red: usan las respuestas reales de ONPE guardadas en tests/fixtures."""
+
 from __future__ import annotations
 
 import contextlib
@@ -6,8 +7,6 @@ import io
 import sys
 import tempfile
 from pathlib import Path
-from erm2026 import analytics, poller
-from erm2026.snapshots import Estado
 
 from ayudantes import (
     AREQ,
@@ -21,6 +20,8 @@ from ayudantes import (
     _snapshots_con_ruptura,
     cliente,
 )
+from erm2026 import analytics, poller
+from erm2026.snapshots import Estado
 
 
 def test_rupturas_deteccion_y_marcas():
@@ -37,7 +38,11 @@ def test_rupturas_deteccion_y_marcas():
     # marca de serie: TODAS las filas de la serie rota (070101: 2 cortes; 070104: solo el corte donde existia la fila)
     m = analytics.marcar_rupturas(df, rup)
     marcadas = m[m["ruptura_serie"]]
-    assert sorted(zip(marcadas["ubigeo"], marcadas["codigo_agrupacion"])) == [("070101", "10"), ("070101", "10"), ("070104", "10")]
+    assert sorted(zip(marcadas["ubigeo"], marcadas["codigo_agrupacion"])) == [
+        ("070101", "10"),
+        ("070101", "10"),
+        ("070104", "10"),
+    ]
     assert not m.loc[m["ubigeo"].isin(["070102", "070103"]), "ruptura_serie"].any()
     # sin datos: DataFrame vacio con las columnas esperadas
     vacio = analytics.detectar_rupturas(analytics.pd.DataFrame())
@@ -67,17 +72,35 @@ def test_analytics_separa_error_de_aviso():
     snaps = d / "snapshots"
     snaps.mkdir()
     f = [("10", "AAA", 600), ("11", "BBB", 300), ("80", "VOTOS EN BLANCO", 60), ("81", "VOTOS NULOS", 40)]
-    _snap(snaps, "070201", "CON ERROR", "2026-10-17T17:00:00.000Z", f, 1000,
-          problemas=["[ERROR] suma_emitidos: suma de todas las filas=1010 != totalVotosEmitidos=1000"])
-    _snap(snaps, "070202", "SOLO AVISO", "2026-10-17T17:00:00.000Z", f, 1000,
-          problemas=["[AVISO] suma_pct_validos: suma % validos=0.000"])
+    _snap(
+        snaps,
+        "070201",
+        "CON ERROR",
+        "2026-10-17T17:00:00.000Z",
+        f,
+        1000,
+        problemas=["[ERROR] suma_emitidos: suma de todas las filas=1010 != totalVotosEmitidos=1000"],
+    )
+    _snap(
+        snaps,
+        "070202",
+        "SOLO AVISO",
+        "2026-10-17T17:00:00.000Z",
+        f,
+        1000,
+        problemas=["[AVISO] suma_pct_validos: suma % validos=0.000"],
+    )
     _snap(snaps, "070203", "LIMPIO", "2026-10-17T17:00:00.000Z", f, 1000)
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         assert analytics.main(["--data-dir", str(d)]) == 0
     assert "1 snapshot(s) con ERROR de validacion y 1 solo con AVISO" in buf.getvalue(), buf.getvalue()[:400]
     df = analytics.cargar_snapshots(snaps)
-    assert df.groupby("distrito")["con_error"].any().to_dict() == {"CON ERROR": True, "SOLO AVISO": False, "LIMPIO": False}
+    assert df.groupby("distrito")["con_error"].any().to_dict() == {
+        "CON ERROR": True,
+        "SOLO AVISO": False,
+        "LIMPIO": False,
+    }
 
 
 def test_regional_y_analytics():
@@ -102,8 +125,9 @@ def test_analytics_cargos_fase_4():
     (d / "snapshots").mkdir()
     t = FIXTURES["f4_totales_consejero_dist_060601"]["body"]["data"]
     filas = FIXTURES["f4_participantes_ubic_consejero_dist_060601"]["body"]["data"]
-    _escribir_snapshot(d / "snapshots", "consejero", "060601", "CHOTA", "CHOTA", "CAJAMARCA",
-                       t["fechaActualizacion"], t, filas)
+    _escribir_snapshot(
+        d / "snapshots", "consejero", "060601", "CHOTA", "CHOTA", "CAJAMARCA", t["fechaActualizacion"], t, filas
+    )
     with contextlib.redirect_stdout(io.StringIO()):
         assert analytics.main(["--data-dir", str(d), "--cargo", "consejero"]) == 0
     df = analytics.cargar_snapshots(d / "snapshots")
@@ -147,14 +171,29 @@ def test_evolucion_no_parte_un_distrito_cuyo_nombre_cambia_entre_cortes():
     import pandas as pd
 
     def fila(corte, nombre, cod, ag, votos):
-        return {"fecha_actualizacion": pd.Timestamp(corte), "cargo": "provincial", "ubigeo": "990101",
-                "distrito": nombre, "codigo_agrupacion": cod, "agrupacion": ag, "votos": votos,
-                "pct_validos": 50.0, "es_blanco": False, "es_nulo": False}
-    df = pd.DataFrame([
-        fila(T1, "(sin nombre 990101)", "1", "PARTIDO A", 100), fila(T1, "(sin nombre 990101)", "2", "PARTIDO B", 50),
-        fila(T1, "(sin nombre 990101)", "3", "PARTIDO C", 20),
-        fila(T2, "DIST UNO", "1", "PARTIDO A", 130), fila(T2, "DIST UNO", "2", "PARTIDO B", 60),
-        fila(T2, "DIST UNO", "3", "PARTIDO C", pd.NA)])
+        return {
+            "fecha_actualizacion": pd.Timestamp(corte),
+            "cargo": "provincial",
+            "ubigeo": "990101",
+            "distrito": nombre,
+            "codigo_agrupacion": cod,
+            "agrupacion": ag,
+            "votos": votos,
+            "pct_validos": 50.0,
+            "es_blanco": False,
+            "es_nulo": False,
+        }
+
+    df = pd.DataFrame(
+        [
+            fila(T1, "(sin nombre 990101)", "1", "PARTIDO A", 100),
+            fila(T1, "(sin nombre 990101)", "2", "PARTIDO B", 50),
+            fila(T1, "(sin nombre 990101)", "3", "PARTIDO C", 20),
+            fila(T2, "DIST UNO", "1", "PARTIDO A", 130),
+            fila(T2, "DIST UNO", "2", "PARTIDO B", 60),
+            fila(T2, "DIST UNO", "3", "PARTIDO C", pd.NA),
+        ]
+    )
     df["votos"] = df["votos"].astype("Int64")
     vacio = pd.DataFrame(columns=analytics.COLUMNAS_RUPTURA)
     ev = analytics.evolucion_por_distrito(df, "provincial", rupturas=vacio)
@@ -165,7 +204,10 @@ def test_evolucion_no_parte_un_distrito_cuyo_nombre_cambia_entre_cortes():
 
 def test_analytics_no_arrastra_la_capa_de_red():
     import subprocess
-    codigo = ("import sys, erm2026.analytics; "
-              "assert 'erm2026.onpe_client' not in sys.modules, sorted(m for m in sys.modules if m.startswith('erm2026'))")
+
+    codigo = (
+        "import sys, erm2026.analytics; "
+        "assert 'erm2026.onpe_client' not in sys.modules, sorted(m for m in sys.modules if m.startswith('erm2026'))"
+    )
     r = subprocess.run([sys.executable, "-c", codigo], cwd=ROOT, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr

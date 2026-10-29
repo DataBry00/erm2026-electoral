@@ -4,6 +4,7 @@ Cada funcion devuelve una lista de `Issue`. Lista vacia = todo coherente.
 Los invariantes marcados [VERIFICADO] se comprobaron con datos reales de ERM2026
 (capturas del 12-oct-2026).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -41,16 +42,25 @@ def check_totales(t: dict, pct_tol: float = 0.1) -> list[Issue]:
     issues = []
     suma = t["contabilizadas"] + t["enviadasJee"] + t["pendientesJee"]
     if suma != t["totalActas"]:
-        issues.append(Issue("ERROR", "actas_no_cuadran",
-                            f"contabilizadas+enviadasJee+pendientesJee={suma} != totalActas={t['totalActas']}"))
+        issues.append(
+            Issue(
+                "ERROR",
+                "actas_no_cuadran",
+                f"contabilizadas+enviadasJee+pendientesJee={suma} != totalActas={t['totalActas']}",
+            )
+        )
     if t["totalActas"]:
         pct = t["contabilizadas"] / t["totalActas"] * 100
         if not _close(pct, t["actasContabilizadas"], pct_tol):
-            issues.append(Issue("AVISO", "pct_actas",
-                                f"% calculado {pct:.3f} vs reportado {t['actasContabilizadas']}"))
+            issues.append(Issue("AVISO", "pct_actas", f"% calculado {pct:.3f} vs reportado {t['actasContabilizadas']}"))
     if t["totalVotosEmitidos"] < t["totalVotosValidos"]:
-        issues.append(Issue("ERROR", "emitidos_menor_validos",
-                            f"emitidos={t['totalVotosEmitidos']} < validos={t['totalVotosValidos']}"))
+        issues.append(
+            Issue(
+                "ERROR",
+                "emitidos_menor_validos",
+                f"emitidos={t['totalVotosEmitidos']} < validos={t['totalVotosValidos']}",
+            )
+        )
     return issues
 
 
@@ -78,19 +88,33 @@ def check_participantes_ubicacion(rows: list[dict], totales: dict, pct_tol: floa
     validos = sum(r["totalVotosValidos"] for r in normales)
     dif_emitidos = total_filas - totales["totalVotosEmitidos"]
     if dif_emitidos and validos == totales["totalVotosValidos"] and abs(dif_emitidos) <= TOLERANCIA_EMITIDOS:
-        issues.append(Issue("AVISO", "emitidos_dentro_de_tolerancia",
-                            f"suma de todas las filas={total_filas} difiere en {dif_emitidos:+d} de "
-                            f"totalVotosEmitidos={totales['totalVotosEmitidos']}; los validos cuadran"))
+        issues.append(
+            Issue(
+                "AVISO",
+                "emitidos_dentro_de_tolerancia",
+                f"suma de todas las filas={total_filas} difiere en {dif_emitidos:+d} de "
+                f"totalVotosEmitidos={totales['totalVotosEmitidos']}; los validos cuadran",
+            )
+        )
     elif dif_emitidos:
-        issues.append(Issue("ERROR", "suma_emitidos",
-                            f"suma de todas las filas={total_filas} != totalVotosEmitidos={totales['totalVotosEmitidos']}"))
+        issues.append(
+            Issue(
+                "ERROR",
+                "suma_emitidos",
+                f"suma de todas las filas={total_filas} != totalVotosEmitidos={totales['totalVotosEmitidos']}",
+            )
+        )
     if validos != totales["totalVotosValidos"]:
-        issues.append(Issue("ERROR", "suma_validos",
-                            f"suma sin blancos/nulos={validos} != totalVotosValidos={totales['totalVotosValidos']}"))
+        issues.append(
+            Issue(
+                "ERROR",
+                "suma_validos",
+                f"suma sin blancos/nulos={validos} != totalVotosValidos={totales['totalVotosValidos']}",
+            )
+        )
     pct = sum(r.get("porcentajeVotosValidos", 0) for r in normales)
     if not _close(pct, 100.0, pct_tol):
         issues.append(Issue("AVISO", "suma_pct_validos", f"suma % validos={pct:.3f}"))
     if len(especiales) != 2:
-        issues.append(Issue("AVISO", "filas_especiales",
-                            f"se esperaban 2 filas (80 y 81) y hay {len(especiales)}"))
+        issues.append(Issue("AVISO", "filas_especiales", f"se esperaban 2 filas (80 y 81) y hay {len(especiales)}"))
     return issues
