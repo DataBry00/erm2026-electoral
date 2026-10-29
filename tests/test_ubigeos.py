@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 from ayudantes import _Captura
-from erm2026.ubigeos import norm6, tabla_nombres
+from erm2026.ubigeos import normalizar6, tabla_nombres
 
 
 def test_tabla_nombres_lee_solo_las_caches_de_distritos():
@@ -37,11 +37,11 @@ def test_tabla_nombres_lee_solo_las_caches_de_distritos():
 def test_norm6_rechaza_departamento_00():
     for malo in ("0", "00", "000000", 0):
         try:
-            norm6(malo)
+            normalizar6(malo)
         except ValueError:
             continue
         raise AssertionError(f"norm6({malo!r}) debio fallar")
-    assert norm6(40000) == "040000" and norm6("140113") == "140113"
+    assert normalizar6(40000) == "040000" and normalizar6("140113") == "140113"
 
 
 def test_ubigeos_sin_ambiguos_descarta_los_que_tienen_nombres_distintos():

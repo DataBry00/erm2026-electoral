@@ -61,7 +61,7 @@ Medido en `resumen-general/totales`. El 204 de `idEleccion=4` a nivel provincia 
 - **Lima provincia no tiene consejero:** los 43 distritos de 140100 respondieron 204 (igual que el regional). `validar` no crea grupo para esa provincia porque no hay snapshots, así que no hace falta `--excluir-provincias` con consejero. Si a nivel provincia (`ubigeo_nivel_02`) también es 204 no se consultó: PENDIENTE.
 - **Cortes:** consejero en Cajamarca `051031Z` → `051532Z` en CELENDIN (060301) y en Lima `052531Z` → `053024Z` en SAN BARTOLOME (140616), ambos sin registros rezagados. Distrital `051532Z` → `052031Z` en AZANGARO (140705), con 6 de los 49 registros posteriores todavía en `051532Z`: CHANCAY (140805), IHUARI (140806), PATIVILCA (140903), SUPE (140904), SUPE PUERTO (140905) y CAUJUL (141003). Mismo patrón de corte rezagado que en Cajamarca; en distrital `validar` no puede detectarlo porque no hay total oficial con el que comparar.
 
-### Invariantes comprobados (`validators.py`, 18-oct-2026)
+### Invariantes comprobados (`validadores.py`, 18-oct-2026)
 
 8 de 8 pares participantes/totales/mesa sin ninguna incidencia:
 

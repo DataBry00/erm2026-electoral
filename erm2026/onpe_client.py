@@ -20,7 +20,7 @@ import random
 import time
 from collections.abc import Callable
 
-from .ubigeos import norm6
+from .ubigeos import normalizar6
 
 BASE_URL = "https://resultadoelectoral.onpe.gob.pe/presentacion-backend"
 ESPERA_MAXIMA = 60.0  # segundos: tope de cualquier espera entre reintentos (backoff o Retry-After)
@@ -165,9 +165,9 @@ class OnpeClient:
             "idEleccion": id_eleccion,
             "tipoFiltro": tipo_filtro,
             "idAmbitoGeografico": ambito,
-            "idUbigeoDepartamento": norm6(depto) if depto else None,
-            "idUbigeoProvincia": norm6(prov) if prov else None,
-            "idUbigeoDistrito": norm6(dist) if dist else None,
+            "idUbigeoDepartamento": normalizar6(depto) if depto else None,
+            "idUbigeoProvincia": normalizar6(prov) if prov else None,
+            "idUbigeoDistrito": normalizar6(dist) if dist else None,
         }
 
     def totales(self, id_eleccion, tipo_filtro, ambito=1, depto=None, prov=None, dist=None):
@@ -190,8 +190,8 @@ class OnpeClient:
                 "idProceso": id_proceso,
                 "tipoFiltro": tipo_filtro,
                 "idAmbitoGeografico": ambito,
-                "ubigeoNivel01": norm6(n01) if n01 else None,
-                "ubigeoNivel02": norm6(n02) if n02 else None,
+                "ubigeoNivel01": normalizar6(n01) if n01 else None,
+                "ubigeoNivel02": normalizar6(n02) if n02 else None,
             },
         )
 
@@ -203,9 +203,9 @@ class OnpeClient:
                 "idAmbitoGeografico": ambito,
                 "idEleccion": id_eleccion,
                 "tipoFiltro": tipo_filtro,
-                "ubigeoNivel01": norm6(n01) if n01 else None,
-                "ubigeoNivel02": norm6(n02) if n02 else None,
-                "ubigeoNivel03": norm6(n03) if n03 else None,
+                "ubigeoNivel01": normalizar6(n01) if n01 else None,
+                "ubigeoNivel02": normalizar6(n02) if n02 else None,
+                "ubigeoNivel03": normalizar6(n03) if n03 else None,
             },
         )
 
@@ -224,9 +224,9 @@ class OnpeClient:
                 "idEleccion": route["idEleccion"],
                 "idAmbitoGeografico": ambito,
                 "tipoFiltro": tipo_filtro,
-                "ubigeoNivel1": norm6(n1) if n1 else None,
-                "ubigeoNivel2": norm6(n2) if n2 else None,
-                "ubigeoNivel3": norm6(n3) if n3 else None,
+                "ubigeoNivel1": normalizar6(n1) if n1 else None,
+                "ubigeoNivel2": normalizar6(n2) if n2 else None,
+                "ubigeoNivel3": normalizar6(n3) if n3 else None,
             },
         )
 
@@ -237,9 +237,9 @@ class OnpeClient:
             {
                 "ambitoGeografico": ambito,
                 "tipoFiltro": tipo_filtro,
-                "ubigeoNivel1": norm6(n1) if n1 else None,
-                "ubigeoNivel2": norm6(n2) if n2 else None,
-                "ubigeoNivel3": norm6(n3) if n3 else None,
+                "ubigeoNivel1": normalizar6(n1) if n1 else None,
+                "ubigeoNivel2": normalizar6(n2) if n2 else None,
+                "ubigeoNivel3": normalizar6(n3) if n3 else None,
             },
         )
 
@@ -248,7 +248,7 @@ class OnpeClient:
         return self.data("/ubigeos/departamentos", {"idEleccion": id_eleccion, "idAmbitoGeografico": ambito})
 
     def locales(self, id_ubigeo):
-        return self.data("/ubigeos/locales", {"idUbigeo": norm6(id_ubigeo)})
+        return self.data("/ubigeos/locales", {"idUbigeo": normalizar6(id_ubigeo)})
 
     def geodata(self, kind: str, code):
         """GeoJSON estatico con nombres y codigos ONPE. kind: 'departamentos' | 'provincias'.
@@ -258,7 +258,7 @@ class OnpeClient:
         """
         if kind not in ("departamentos", "provincias"):
             raise OnpeError(f"kind invalido: {kind!r}")
-        return self.get(f"/assets/lib/amcharts5/geodata/json/{kind}/{norm6(code)}.json", root=True)
+        return self.get(f"/assets/lib/amcharts5/geodata/json/{kind}/{normalizar6(code)}.json", root=True)
 
     # ---------------------------------------------------- participacion ciudadana
     def participacion_totales(self, tipo_filtro="ambito_geografico", ambito=1, n01=None, n02=None, n03=None):
@@ -267,9 +267,9 @@ class OnpeClient:
             {
                 "tipoFiltro": tipo_filtro,
                 "idAmbitoGeografico": ambito,
-                "ubigeoNivel01": norm6(n01) if n01 else None,
-                "ubigeoNivel02": norm6(n02) if n02 else None,
-                "ubigeoNivel03": norm6(n03) if n03 else None,
+                "ubigeoNivel01": normalizar6(n01) if n01 else None,
+                "ubigeoNivel02": normalizar6(n02) if n02 else None,
+                "ubigeoNivel03": normalizar6(n03) if n03 else None,
             },
         )
 
@@ -280,7 +280,7 @@ class OnpeClient:
             {
                 "idAmbitoGeografico": ambito,
                 "tipoFiltro": tipo_filtro,
-                "ubigeoNivel01": norm6(n01) if n01 else None,
-                "ubigeoNivel02": norm6(n02) if n02 else None,
+                "ubigeoNivel01": normalizar6(n01) if n01 else None,
+                "ubigeoNivel02": normalizar6(n02) if n02 else None,
             },
         )

@@ -32,7 +32,7 @@ import avance_actas
 from erm2026.constantes import CARGOS, DIR_SALIDAS
 from erm2026.geo import descargar_geojson
 from erm2026.onpe_client import OnpeClient, OnpeError
-from erm2026.ubigeos import norm6
+from erm2026.ubigeos import normalizar6
 
 COLOR_CERO = "#eeeeee"
 COLOR_SIN_DATO = "#bdbdbd"
@@ -110,7 +110,7 @@ def separar(ys, minimo: float) -> np.ndarray:
 def tabla_distritos(ult: pd.DataFrame, cargo: str, provincia: str) -> pd.DataFrame:
     """Un renglon por distrito de la provincia, con su ultimo corte, actas, actas en JEE y % en JEE."""
     d = ult[ult["cargo"] == cargo].copy()
-    d["ubigeo"] = d["ubigeo"].astype(str).map(norm6)
+    d["ubigeo"] = d["ubigeo"].astype(str).map(normalizar6)
     d = d[d["ubigeo"].str.startswith(provincia[:4])]
     d["pct_jee"] = np.where(d["actas"] > 0, d["jee"] / d["actas"].where(d["actas"] > 0) * 100, np.nan).round(2)
     cols = ["ubigeo", "distrito", "actas", "jee", "pend", "pct_jee", "corte", "visto"]
@@ -129,7 +129,7 @@ def dibujar(geo: dict, datos: pd.DataFrame, cargo: str, corte: str, top: int, ru
     por_ub = datos.set_index("ubigeo")
     con, cero, sin_dato, valores, etiquetas, todos = [], [], [], [], [], []
     for f in geo["features"]:
-        ub = norm6(f["properties"]["ID"])
+        ub = normalizar6(f["properties"]["ID"])
         parche = PathPatch(camino(f["geometry"]))
         todos.append(parche.get_path().vertices)
         if ub not in por_ub.index or pd.isna(por_ub.loc[ub, "pct_jee"]):
@@ -243,7 +243,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     data = Path(args.data_dir)
-    ruta_geo = Path(args.geojson) if args.geojson else data / "geo" / f"provincia_{norm6(args.provincia)}.geojson"
+    ruta_geo = Path(args.geojson) if args.geojson else data / "geo" / f"provincia_{normalizar6(args.provincia)}.geojson"
     if not ruta_geo.exists():
         if not args.descargar_geojson:
             print(f"Falta el GeoJSON {ruta_geo}: descargalo una vez con --descargar-geojson (una peticion a ONPE).")
@@ -261,7 +261,7 @@ def main(argv=None) -> int:
         print("No hay snapshots en", data / "snapshots")
         return 1
     ult = avance_actas.ultimo_por_unidad(df, avance_actas.cargar_vistos(data))
-    datos = tabla_distritos(ult, args.cargo, norm6(args.provincia))
+    datos = tabla_distritos(ult, args.cargo, normalizar6(args.provincia))
     if datos.empty:
         print(f"No hay snapshots de {args.cargo} para la provincia {args.provincia}")
         return 1
@@ -273,7 +273,7 @@ def main(argv=None) -> int:
     csv = salida / f"03_mapa_jee_lima_{args.cargo}.csv"
     png = salida / f"03_mapa_jee_lima_{args.cargo}.png"
     datos.to_csv(csv, index=False, encoding="utf-8")
-    ids_geo = {norm6(f["properties"]["ID"]) for f in geo["features"]}
+    ids_geo = {normalizar6(f["properties"]["ID"]) for f in geo["features"]}
     print(
         f"Provincia {args.provincia} | cargo {args.cargo} | distritos con snapshot: {len(datos)} de {len(ids_geo)} "
         f"| verificados hasta {corte} (resultados parciales)"
