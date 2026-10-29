@@ -66,14 +66,14 @@ def verificar_totales(t: dict, pct_tol: float = 0.1) -> list[Hallazgo]:
     return issues
 
 
-def separar_especiales(rows: list[dict]) -> tuple[list[dict], list[dict]]:
+def separar_especiales(filas: list[dict]) -> tuple[list[dict], list[dict]]:
     """Separa (agrupaciones, [blancos y nulos]) usando los codigos 80/81."""
-    normales = [r for r in rows if str(r["codigoAgrupacionPolitica"]) not in CODIGOS_ESPECIALES]
-    especiales = [r for r in rows if str(r["codigoAgrupacionPolitica"]) in CODIGOS_ESPECIALES]
+    normales = [r for r in filas if str(r["codigoAgrupacionPolitica"]) not in CODIGOS_ESPECIALES]
+    especiales = [r for r in filas if str(r["codigoAgrupacionPolitica"]) in CODIGOS_ESPECIALES]
     return normales, especiales
 
 
-def verificar_participantes_ubicacion(rows: list[dict], totales: dict, pct_tol: float = 0.05) -> list[Hallazgo]:
+def verificar_participantes_ubicacion(filas: list[dict], totales: dict, pct_tol: float = 0.05) -> list[Hallazgo]:
     """*/participantes-ubicacion-geografica-nombre (cualquier cargo).
 
     Aqui `totalVotosValidos` es en realidad el conteo de votos de cada fila, e incluye
@@ -85,8 +85,8 @@ def verificar_participantes_ubicacion(rows: list[dict], totales: dict, pct_tol: 
     [VERIFICADO] suma(porcentajeVotosValidos sin 80/81) ~= 100
     """
     issues = []
-    normales, especiales = separar_especiales(rows)
-    total_filas = sum(r["totalVotosValidos"] for r in rows)
+    normales, especiales = separar_especiales(filas)
+    total_filas = sum(r["totalVotosValidos"] for r in filas)
     validos = sum(r["totalVotosValidos"] for r in normales)
     dif_emitidos = total_filas - totales["totalVotosEmitidos"]
     if dif_emitidos and validos == totales["totalVotosValidos"] and abs(dif_emitidos) <= TOLERANCIA_EMITIDOS:

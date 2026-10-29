@@ -25,11 +25,11 @@ def test_rutas_consejero_y_distrital():
 def test_cliente_retry_after_tiene_tope():
     pausas = []
     respuestas = iter([(429, {"retry-after": "3600"}, b""), (200, {}, b'{"success": true, "data": 1}')])
-    c = oc.ClienteOnpe(transport=lambda *a: next(respuestas), min_interval=0, log=lambda m: None)
+    c = oc.ClienteOnpe(transporte=lambda *a: next(respuestas), intervalo_minimo=0, log=lambda m: None)
     original = oc.time.sleep
     oc.time.sleep = pausas.append
     try:
-        assert c.data("/x") == 1
+        assert c.datos("/x") == 1
     finally:
         oc.time.sleep = original
     assert pausas and max(pausas) <= oc.ESPERA_MAXIMA, pausas

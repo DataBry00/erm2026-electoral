@@ -74,7 +74,7 @@ def ultimo_por_unidad(df: pd.DataFrame, vistos: dict | None = None) -> pd.DataFr
     return ult
 
 
-def fmt(df: pd.DataFrame, columnas: list) -> pd.DataFrame:
+def formatear_fechas(df: pd.DataFrame, columnas: list) -> pd.DataFrame:
     """Copia para imprimir con las fechas como 'MM-DD HH:MM' (UTC)."""
     out = df.copy()
     for c in columnas:
@@ -254,7 +254,7 @@ def main(argv=None) -> int:
     av.to_csv(salida / "01_avance_por_cargo_departamento.csv", index=False, encoding="utf-8")
     print("\n== Pregunta 1: avance de actas (ultimo corte de cada distrito; resultados parciales) ==")
     cols_f = ["ultimo_cambio_mas_viejo", "ultimo_cambio_mas_nuevo", "verificado_mas_viejo", "verificado_mas_nuevo"]
-    print(fmt(av, cols_f).to_string(index=False))
+    print(formatear_fechas(av, cols_f).to_string(index=False))
     print("(fechas en UTC; `verificado_*` viene de data/estado.json: si esta vacio, ese checkpoint no existe)")
 
     sin_ninguna = ult[(ult["contab"] == 0) & (ult["actas"] > 0)]
@@ -273,7 +273,7 @@ def main(argv=None) -> int:
     for cargo, g in top.groupby("cargo"):
         print(f"\n== Distritos con mas actas en JEE - {cargo} ==")
         print(
-            fmt(g.head(args.top), ["corte", "visto"])[
+            formatear_fechas(g.head(args.top), ["corte", "visto"])[
                 ["departamento", "provincia", "distrito", "actas", "contab", "jee", "pend", "corte", "visto"]
             ].to_string(index=False)
         )
@@ -288,11 +288,11 @@ def main(argv=None) -> int:
         print("(no hay cortes con cobertura completa del grupo)")
     else:
         rs = resumen_serie(serie)
-        print(fmt(rs, ["desde", "hasta"]).to_string(index=False))
+        print(formatear_fechas(rs, ["desde", "hasta"]).to_string(index=False))
         if not eventos.empty:
             print("\n== Eventos de cambio del total en JEE (el cambio ocurrio entre las dos capturas indicadas) ==")
             print(
-                fmt(eventos, ["corte_previo", "corte_nuevo"])
+                formatear_fechas(eventos, ["corte_previo", "corte_nuevo"])
                 .sort_values("delta_jee")
                 .head(args.top * 2)
                 .to_string(index=False)

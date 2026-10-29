@@ -59,9 +59,9 @@ def lider(filas: list) -> dict | None:
     return top if top is not None and top["totalVotosValidos"] > 0 else None
 
 
-def revisar_proceso(client: ClienteOnpe, estado: Estado) -> None:
+def revisar_proceso(cliente: ClienteOnpe, estado: Estado) -> None:
     """Avisa si cambio el proceso activo o aparecieron elecciones nuevas en el menu."""
-    proceso = client.proceso_activo()
+    proceso = cliente.proceso_activo()
     if not proceso:
         log.warning("No se pudo leer el proceso activo")
         return
@@ -73,7 +73,7 @@ def revisar_proceso(client: ClienteOnpe, estado: Estado) -> None:
             proceso["acronimo"],
         )
     estado.marcar_proceso(proceso["id"])
-    menu = client.menu_elecciones(proceso["id"]) or []
+    menu = cliente.menu_elecciones(proceso["id"]) or []
     actual = sorted({(m["idEleccion"], m["nombre"]) for m in menu if m.get("idEleccion")})
     previo = estado.menu_visto()
     if previo and actual != previo:
@@ -97,7 +97,7 @@ def lectura_partida(problemas: list) -> bool:
 
 
 def leer_unidad(
-    client: ClienteOnpe, cargo: str, id_eleccion: int, d: dict, t: dict, reintentos: int = MAX_REINTENTOS_PARTIDA
+    cliente: ClienteOnpe, cargo: str, id_eleccion: int, d: dict, t: dict, reintentos: int = MAX_REINTENTOS_PARTIDA
 ) -> tuple:
     """Pide los votos de una unidad y los valida contra `t`. Devuelve (t, filas, problemas).
 
@@ -105,7 +105,7 @@ def leer_unidad(
     si cambio. Si tras los reintentos sigue sin cuadrar, devuelve los problemas para que el ciclo decida."""
     intento = 0
     while True:
-        filas = client.participantes_ubicacion(
+        filas = cliente.participantes_ubicacion(
             cargo, "ubigeo_nivel_03", nivel1=d["n1"], nivel2=d["n2"], nivel3=d["ubigeo"]
         )
         if not filas:
@@ -121,7 +121,7 @@ def leer_unidad(
             intento,
             reintentos,
         )
-        nuevo = client.totales(id_eleccion, "ubigeo_nivel_03", nivel1=d["n1"], nivel2=d["n2"], nivel3=d["ubigeo"])
+        nuevo = cliente.totales(id_eleccion, "ubigeo_nivel_03", nivel1=d["n1"], nivel2=d["n2"], nivel3=d["ubigeo"])
         if nuevo is None:
             return t, filas, problemas
         t = nuevo
@@ -146,7 +146,7 @@ REINICIAN_FALLOS = frozenset({"cuarentena", "igual", "guardado", "guardado_con_p
 
 
 def _procesar_unidad(
-    client: ClienteOnpe,
+    cliente: ClienteOnpe,
     cargo: str,
     d: dict,
     clave: str,
@@ -160,7 +160,7 @@ def _procesar_unidad(
 
     Los errores de ONPE (ErrorOnpe) no se capturan aqui: los maneja `ejecutar_ciclo`."""
     id_eleccion = RUTAS[cargo]["idEleccion"]
-    t = client.totales(id_eleccion, "ubigeo_nivel_03", nivel1=d["n1"], nivel2=d["n2"], nivel3=d["ubigeo"])
+    t = cliente.totales(id_eleccion, "ubigeo_nivel_03", nivel1=d["n1"], nivel2=d["n2"], nivel3=d["ubigeo"])
     if t is None:
         log.info("%s %s: sin datos (204)", cargo, d["distrito"])
         estado.quitar_pendiente(clave)
@@ -168,7 +168,7 @@ def _procesar_unidad(
     if estado.ultimo_corte(clave) == t["fechaActualizacion"] and not forzar:
         estado.quitar_pendiente(clave)
         return "sin_cambios"
-    t, filas, problemas = leer_unidad(client, cargo, id_eleccion, d, t)
+    t, filas, problemas = leer_unidad(cliente, cargo, id_eleccion, d, t)
     if not filas:
         log.info("%s %s: totales sin votos publicados", cargo, d["distrito"])
         estado.quitar_pendiente(clave)
@@ -236,7 +236,7 @@ def _procesar_unidad(
 
 
 def ejecutar_ciclo(
-    client: ClienteOnpe,
+    cliente: ClienteOnpe,
     distritos: list,
     cargos: list,
     estado: Estado,
@@ -262,7 +262,7 @@ def ejecutar_ciclo(
         "bloqueado": False,
     }
     try:
-        fecha = (client.ultima_actualizacion() or {}).get("fechaProceso")
+        fecha = (cliente.ultima_actualizacion() or {}).get("fechaProceso")
     except DesafioDetectado as exc:
         log.error("Desafio anti-bots: %s. Ciclo detenido; no se reintenta.", exc)
         resumen["bloqueado"] = True
@@ -281,7 +281,7 @@ def ejecutar_ciclo(
         log.info("Sin transmision nueva (%s): se reintentan %d unidad(es) pendientes.", fecha, len(propias))
     else:
         try:
-            revisar_proceso(client, estado)
+            revisar_proceso(cliente, estado)
         except DesafioDetectado as exc:
             log.error("Desafio anti-bots: %s. Ciclo detenido; no se reintenta.", exc)
             resumen["bloqueado"] = True
@@ -295,7 +295,7 @@ def ejecutar_ciclo(
             if ya_vista and not estado.es_pendiente(clave):
                 continue  # transmision ya vista: solo se reintentan las pendientes
             try:
-                resultado = _procesar_unidad(client, cargo, d, clave, estado, directorio, cuarentena, forzar)
+                resultado = _procesar_unidad(cliente, cargo, d, clave, estado, directorio, cuarentena, forzar)
             except DesafioDetectado as exc:
                 log.error("Desafio anti-bots: %s. Ciclo detenido; no se reintenta.", exc)
                 resumen["bloqueado"] = True
@@ -350,19 +350,19 @@ def main(argv=None) -> int:
     (data / "logs").mkdir(parents=True, exist_ok=True)
     logging.getLogger().addHandler(logging.FileHandler(data / "logs" / "poller.log", encoding="utf-8"))
 
-    client = ClienteOnpe(log=log.info)
+    cliente = ClienteOnpe(log=log.info)
     try:
         if args.departamento:
             distritos = []
             for dep in args.departamento:
                 distritos += cargar_distritos_departamento(
-                    client, dep, data / "ubigeos", refrescar=args.refrescar_ubigeos
+                    cliente, dep, data / "ubigeos", refrescar=args.refrescar_ubigeos
                 )
             ambito = f"Departamento(s) {', '.join(args.departamento)}"
         else:
             provincia = args.provincia or "140100"
             distritos = filtrar_por_nombre(
-                cargar_distritos(client, provincia, data / "ubigeos", refrescar=args.refrescar_ubigeos), args.distritos
+                cargar_distritos(cliente, provincia, data / "ubigeos", refrescar=args.refrescar_ubigeos), args.distritos
             )
             ambito = f"Provincia {provincia}"
     except ErrorOnpe as exc:
@@ -374,7 +374,7 @@ def main(argv=None) -> int:
     try:
         while True:
             r = ejecutar_ciclo(
-                client,
+                cliente,
                 distritos,
                 args.cargos,
                 estado,

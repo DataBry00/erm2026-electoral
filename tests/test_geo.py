@@ -33,7 +33,7 @@ def test_geo_distrito_sin_nombre_y_id_repetido():
         "070900": _geojson_sintetico([("070901", "TRES"), ("070918", "CUATRO"), ("070918", "CINCO")]),
     }
     mc = {"120100": ["120101", "120102", "120113"], "070900": ["070901", "070916", "070918"]}
-    c = oc.ClienteOnpe(transport=_transporte_geo(gj, mc), min_interval=0, log=lambda m: None)
+    c = oc.ClienteOnpe(transporte=_transporte_geo(gj, mc), intervalo_minimo=0, log=lambda m: None)
     cap = _Captura()
     logger = logging.getLogger("erm2026.geo")
     logger.addHandler(cap)
@@ -62,8 +62,8 @@ def test_geo_refrescar_cache():
     mc = {"120100": ["120101", "120113"]}
     viejo = {"120100": _geojson_sintetico([("120101", "UNO")])}  # falta 120113
     nuevo = {"120100": _geojson_sintetico([("120101", "UNO"), ("120113", "SEIS")])}  # ONPE lo corrige
-    c1 = oc.ClienteOnpe(transport=_transporte_geo(viejo, mc), min_interval=0, log=lambda m: None)
-    c2 = oc.ClienteOnpe(transport=_transporte_geo(nuevo, mc), min_interval=0, log=lambda m: None)
+    c1 = oc.ClienteOnpe(transporte=_transporte_geo(viejo, mc), intervalo_minimo=0, log=lambda m: None)
+    c2 = oc.ClienteOnpe(transporte=_transporte_geo(nuevo, mc), intervalo_minimo=0, log=lambda m: None)
     assert {f["ubigeo"]: f["distrito"] for f in geo.cargar_distritos(c1, "120100", d)}["120113"] == "SIN NOMBRE 120113"
     # sin refrescar manda la cache, aunque ONPE ya haya corregido el GeoJSON
     assert {f["ubigeo"]: f["distrito"] for f in geo.cargar_distritos(c2, "120100", d)}["120113"] == "SIN NOMBRE 120113"
@@ -95,7 +95,7 @@ def test_resolver_departamento():
 def test_departamento_junta_todas_sus_provincias():
     gj, mc = _geo_depto()
     c = oc.ClienteOnpe(
-        transport=_transporte_geo(gj, mc, {"070000": ["070200", "070100"]}), min_interval=0, log=lambda m: None
+        transporte=_transporte_geo(gj, mc, {"070000": ["070200", "070100"]}), intervalo_minimo=0, log=lambda m: None
     )
     cache = Path(tempfile.mkdtemp())
     filas = geo.cargar_distritos_departamento(c, "cusco", cache)
@@ -107,7 +107,7 @@ def test_departamento_junta_todas_sus_provincias():
     }
     assert (cache / "distritos_070100.json").exists() and (cache / "distritos_070200.json").exists()
     # ONPE sin provincias para ese departamento -> error claro, no una lista vacia
-    c2 = oc.ClienteOnpe(transport=_transporte_geo(gj, mc, {}), min_interval=0, log=lambda m: None)
+    c2 = oc.ClienteOnpe(transporte=_transporte_geo(gj, mc, {}), intervalo_minimo=0, log=lambda m: None)
     try:
         geo.cargar_distritos_departamento(c2, "cusco", Path(tempfile.mkdtemp()))
         assert False, "debia fallar"
@@ -117,7 +117,7 @@ def test_departamento_junta_todas_sus_provincias():
     gj["140100"] = _geojson_sintetico([("140101", "OTRO")])
     mc["140100"] = ["140101"]
     c3 = oc.ClienteOnpe(
-        transport=_transporte_geo(gj, mc, {"070000": ["070100", "140100"]}), min_interval=0, log=lambda m: None
+        transporte=_transporte_geo(gj, mc, {"070000": ["070100", "140100"]}), intervalo_minimo=0, log=lambda m: None
     )
     assert [f["ubigeo"] for f in geo.cargar_distritos_departamento(c3, "070000", Path(tempfile.mkdtemp()))] == [
         "070101",
@@ -129,7 +129,7 @@ def test_geo_catalogo_resuelve_sin_nombre_y_id_repetido():
     # El GeoJSON no trae 070916 y repite 070918 (MANITEA / KUMPIRUSHIATO): el catalogo estatico los resuelve.
     gj = {"070900": _geojson_sintetico([("070901", "TRES"), ("070918", "MANITEA"), ("070918", "KUMPIRUSHIATO")])}
     mc = {"070900": ["070901", "070916", "070918"]}
-    c = oc.ClienteOnpe(transport=_transporte_geo(gj, mc), min_interval=0, log=lambda m: None)
+    c = oc.ClienteOnpe(transporte=_transporte_geo(gj, mc), intervalo_minimo=0, log=lambda m: None)
     d = Path(tempfile.mkdtemp())
     (d / "v1.json").write_text(
         json.dumps(
@@ -150,7 +150,7 @@ def test_geo_catalogo_resuelve_sin_nombre_y_id_repetido():
 def test_geo_sin_catalogo_conserva_los_rotulos_y_avisa():
     gj = {"070900": _geojson_sintetico([("070901", "TRES"), ("070918", "CUATRO"), ("070918", "CINCO")])}
     mc = {"070900": ["070901", "070916", "070918"]}
-    c = oc.ClienteOnpe(transport=_transporte_geo(gj, mc), min_interval=0, log=lambda m: None)
+    c = oc.ClienteOnpe(transporte=_transporte_geo(gj, mc), intervalo_minimo=0, log=lambda m: None)
     cap = _Captura()
     logger = logging.getLogger("erm2026.geo")
     logger.addHandler(cap)
@@ -167,7 +167,7 @@ def test_geo_sin_catalogo_conserva_los_rotulos_y_avisa():
 def test_geo_catalogo_solo_elige_entre_los_candidatos_del_geojson():
     gj = {"070900": _geojson_sintetico([("070918", "CUATRO"), ("070918", "CINCO")])}
     mc = {"070900": ["070918"]}
-    c = oc.ClienteOnpe(transport=_transporte_geo(gj, mc), min_interval=0, log=lambda m: None)
+    c = oc.ClienteOnpe(transporte=_transporte_geo(gj, mc), intervalo_minimo=0, log=lambda m: None)
     # un nombre del catalogo que no esta entre los del GeoJSON no se acepta: sigue AMBIGUO
     ajeno = Path(tempfile.mkdtemp())
     (ajeno / "v1.json").write_text(json.dumps([{"c_ubigeo": "070918", "c_nombre": "OTRO NOMBRE"}]), encoding="utf-8")
