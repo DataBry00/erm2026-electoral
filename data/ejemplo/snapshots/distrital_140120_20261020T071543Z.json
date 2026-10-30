@@ -1,0 +1,159 @@
+{
+ "meta": {
+  "cargo": "distrital",
+  "id_eleccion": 4,
+  "ubigeo": "140120",
+  "distrito": "PUNTA HERMOSA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-20T07:15:43.796Z",
+  "capturado_en": "2026-10-20T07:20:35+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 90.909,
+  "contabilizadas": 30,
+  "totalActas": 33,
+  "participacionCiudadana": 72.469,
+  "actasEnviadasJee": 9.091,
+  "enviadasJee": 3,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-20T07:15:43.796Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140100,
+  "idUbigeoDistrito": 140120,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 6973,
+  "totalVotosValidos": 6451,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 16.98,
+   "porcentajeVotosValidos": 18.354,
+   "totalVotosValidos": 1184
+  },
+  {
+   "codigoAgrupacionPolitica": "118",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POPULAR CRISTIANO - PPC",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 14.255,
+   "porcentajeVotosValidos": 15.408,
+   "totalVotosValidos": 994
+  },
+  {
+   "codigoAgrupacionPolitica": "129",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "UN CAMINO DIFERENTE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 11.344,
+   "porcentajeVotosValidos": 12.262,
+   "totalVotosValidos": 791
+  },
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 11.086,
+   "porcentajeVotosValidos": 11.983,
+   "totalVotosValidos": 773
+  },
+  {
+   "codigoAgrupacionPolitica": "121",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEL BUEN GOBIERNO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 10.11,
+   "porcentajeVotosValidos": 10.929,
+   "totalVotosValidos": 705
+  },
+  {
+   "codigoAgrupacionPolitica": "130",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PUEBLO CONSCIENTE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 9.279,
+   "porcentajeVotosValidos": 10.029,
+   "totalVotosValidos": 647
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.615,
+   "porcentajeVotosValidos": 8.231,
+   "totalVotosValidos": 531
+  },
+  {
+   "codigoAgrupacionPolitica": "137",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "RENOVACIÓN POPULAR PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.296,
+   "porcentajeVotosValidos": 6.805,
+   "totalVotosValidos": 439
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.274,
+   "totalVotosValidos": 298
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 3.212,
+   "totalVotosValidos": 224
+  },
+  {
+   "codigoAgrupacionPolitica": "138",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "COOPERACION, VERDAD Y HONRADEZ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.237,
+   "porcentajeVotosValidos": 2.418,
+   "totalVotosValidos": 156
+  },
+  {
+   "codigoAgrupacionPolitica": "97",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FUERZA POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.707,
+   "porcentajeVotosValidos": 1.845,
+   "totalVotosValidos": 119
+  },
+  {
+   "codigoAgrupacionPolitica": "105",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMÓCRATA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.903,
+   "porcentajeVotosValidos": 0.977,
+   "totalVotosValidos": 63
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.703,
+   "porcentajeVotosValidos": 0.76,
+   "totalVotosValidos": 49
+  }
+ ],
+ "problemas": []
+}

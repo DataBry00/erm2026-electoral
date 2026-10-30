@@ -34,3 +34,8 @@ data/ubigeos/distritos_*.json
 *.egg-info/
 build/
 dist/
+
+# Salidas de ejecutar los analisis sobre los datos de ejemplo
+data/ejemplo/consolidado_votos.csv
+data/ejemplo/rupturas.csv
+data/ejemplo/validacion/
