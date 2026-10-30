@@ -1,0 +1,285 @@
+{
+ "meta": {
+  "cargo": "provincial",
+  "id_eleccion": 3,
+  "ubigeo": "140140",
+  "distrito": "SAN BORJA",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-18T06:06:00.196Z",
+  "capturado_en": "2026-10-18T06:12:36+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 99.763,
+  "contabilizadas": 421,
+  "totalActas": 422,
+  "participacionCiudadana": 73.117,
+  "actasEnviadasJee": 0.237,
+  "enviadasJee": 1,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-18T06:06:00.196Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140100,
+  "idUbigeoDistrito": 140140,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 92247,
+  "totalVotosValidos": 88809,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "137",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "RENOVACIÓN POPULAR PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 39.893,
+   "porcentajeVotosValidos": 41.437,
+   "totalVotosValidos": 36800
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 22.827,
+   "porcentajeVotosValidos": 23.71,
+   "totalVotosValidos": 21057
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 17.695,
+   "porcentajeVotosValidos": 18.38,
+   "totalVotosValidos": 16323
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.367,
+   "porcentajeVotosValidos": 7.652,
+   "totalVotosValidos": 6796
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 2.758,
+   "totalVotosValidos": 2544
+  },
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.8,
+   "porcentajeVotosValidos": 1.869,
+   "totalVotosValidos": 1660
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.386,
+   "porcentajeVotosValidos": 1.44,
+   "totalVotosValidos": 1279
+  },
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.174,
+   "porcentajeVotosValidos": 1.219,
+   "totalVotosValidos": 1083
+  },
+  {
+   "codigoAgrupacionPolitica": "97",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FUERZA POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.029,
+   "porcentajeVotosValidos": 1.069,
+   "totalVotosValidos": 949
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.969,
+   "totalVotosValidos": 894
+  },
+  {
+   "codigoAgrupacionPolitica": "112",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO APRISTA PERUANO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.567,
+   "porcentajeVotosValidos": 0.589,
+   "totalVotosValidos": 523
+  },
+  {
+   "codigoAgrupacionPolitica": "117",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO CÍVICO OBRAS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.49,
+   "porcentajeVotosValidos": 0.509,
+   "totalVotosValidos": 452
+  },
+  {
+   "codigoAgrupacionPolitica": "96",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "JUNTOS POR EL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.414,
+   "porcentajeVotosValidos": 0.43,
+   "totalVotosValidos": 382
+  },
+  {
+   "codigoAgrupacionPolitica": "118",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POPULAR CRISTIANO - PPC",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.364,
+   "porcentajeVotosValidos": 0.378,
+   "totalVotosValidos": 336
+  },
+  {
+   "codigoAgrupacionPolitica": "121",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEL BUEN GOBIERNO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.256,
+   "porcentajeVotosValidos": 0.266,
+   "totalVotosValidos": 236
+  },
+  {
+   "codigoAgrupacionPolitica": "122",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PROGRESEMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.229,
+   "porcentajeVotosValidos": 0.238,
+   "totalVotosValidos": 211
+  },
+  {
+   "codigoAgrupacionPolitica": "102",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO FRENTE DE LA ESPERANZA 2021",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.131,
+   "porcentajeVotosValidos": 0.136,
+   "totalVotosValidos": 121
+  },
+  {
+   "codigoAgrupacionPolitica": "101",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO MORADO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.115,
+   "porcentajeVotosValidos": 0.119,
+   "totalVotosValidos": 106
+  },
+  {
+   "codigoAgrupacionPolitica": "107",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.111,
+   "porcentajeVotosValidos": 0.115,
+   "totalVotosValidos": 102
+  },
+  {
+   "codigoAgrupacionPolitica": "104",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO PATRIÓTICO DEL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.076,
+   "porcentajeVotosValidos": 0.079,
+   "totalVotosValidos": 70
+  },
+  {
+   "codigoAgrupacionPolitica": "105",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMÓCRATA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.067,
+   "porcentajeVotosValidos": 0.07,
+   "totalVotosValidos": 62
+  },
+  {
+   "codigoAgrupacionPolitica": "135",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.065,
+   "porcentajeVotosValidos": 0.068,
+   "totalVotosValidos": 60
+  },
+  {
+   "codigoAgrupacionPolitica": "99",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO NACIONAL PERÚ LIBRE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.062,
+   "porcentajeVotosValidos": 0.064,
+   "totalVotosValidos": 57
+  },
+  {
+   "codigoAgrupacionPolitica": "124",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "COALICIÓN TRANSFORMADORA TIERRA VERDE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.054,
+   "porcentajeVotosValidos": 0.056,
+   "totalVotosValidos": 50
+  },
+  {
+   "codigoAgrupacionPolitica": "132",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "FUERZA CIUDADANA",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.031,
+   "porcentajeVotosValidos": 0.033,
+   "totalVotosValidos": 29
+  },
+  {
+   "codigoAgrupacionPolitica": "127",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VISIÓN PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.028,
+   "porcentajeVotosValidos": 0.029,
+   "totalVotosValidos": 26
+  },
+  {
+   "codigoAgrupacionPolitica": "125",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "BATALLA PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.024,
+   "porcentajeVotosValidos": 0.025,
+   "totalVotosValidos": 22
+  },
+  {
+   "codigoAgrupacionPolitica": "130",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PUEBLO CONSCIENTE",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.018,
+   "porcentajeVotosValidos": 0.019,
+   "totalVotosValidos": 17
+  }
+ ],
+ "problemas": []
+}

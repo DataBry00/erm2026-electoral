@@ -1,0 +1,159 @@
+{
+ "meta": {
+  "cargo": "distrital",
+  "id_eleccion": 4,
+  "ubigeo": "140112",
+  "distrito": "LURIGANCHO",
+  "provincia": "LIMA",
+  "departamento": "LIMA",
+  "tipo_filtro": "ubigeo_nivel_03",
+  "fecha_actualizacion": "2026-10-20T07:15:43.796Z",
+  "capturado_en": "2026-10-20T07:20:23+00:00"
+ },
+ "totales": {
+  "actasContabilizadas": 96.545,
+  "contabilizadas": 531,
+  "totalActas": 550,
+  "participacionCiudadana": 73.787,
+  "actasEnviadasJee": 3.455,
+  "enviadasJee": 19,
+  "actasPendientesJee": 0.0,
+  "pendientesJee": 0,
+  "fechaActualizacion": "2026-10-20T07:15:43.796Z",
+  "idUbigeoDepartamento": 140000,
+  "idUbigeoProvincia": 140100,
+  "idUbigeoDistrito": 140112,
+  "idUbigeoDistritoElectoral": null,
+  "totalVotosEmitidos": 120880,
+  "totalVotosValidos": 107933,
+  "porcentajeVotosEmitidos": 100,
+  "porcentajeVotosValidos": 100
+ },
+ "participantes": [
+  {
+   "codigoAgrupacionPolitica": "120",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO PAÍS PARA TODOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 21.474,
+   "porcentajeVotosValidos": 24.05,
+   "totalVotosValidos": 25958
+  },
+  {
+   "codigoAgrupacionPolitica": "95",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 12.981,
+   "porcentajeVotosValidos": 14.538,
+   "totalVotosValidos": 15691
+  },
+  {
+   "codigoAgrupacionPolitica": "137",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "RENOVACIÓN POPULAR PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 10.873,
+   "porcentajeVotosValidos": 12.177,
+   "totalVotosValidos": 13143
+  },
+  {
+   "codigoAgrupacionPolitica": "94",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 10.374,
+   "porcentajeVotosValidos": 11.618,
+   "totalVotosValidos": 12540
+  },
+  {
+   "codigoAgrupacionPolitica": "96",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "JUNTOS POR EL PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 9.935,
+   "porcentajeVotosValidos": 11.126,
+   "totalVotosValidos": 12009
+  },
+  {
+   "codigoAgrupacionPolitica": "98",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 8.925,
+   "porcentajeVotosValidos": 9.995,
+   "totalVotosValidos": 10788
+  },
+  {
+   "codigoAgrupacionPolitica": "123",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 7.786,
+   "porcentajeVotosValidos": 8.72,
+   "totalVotosValidos": 9412
+  },
+  {
+   "codigoAgrupacionPolitica": "81",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS NULOS",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 6.213,
+   "totalVotosValidos": 7510
+  },
+  {
+   "codigoAgrupacionPolitica": "80",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "VOTOS EN BLANCO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 4.498,
+   "totalVotosValidos": 5437
+  },
+  {
+   "codigoAgrupacionPolitica": "100",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PODEMOS PERÚ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.959,
+   "porcentajeVotosValidos": 2.194,
+   "totalVotosValidos": 2368
+  },
+  {
+   "codigoAgrupacionPolitica": "93",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.916,
+   "porcentajeVotosValidos": 2.146,
+   "totalVotosValidos": 2316
+  },
+  {
+   "codigoAgrupacionPolitica": "109",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PERÚ MODERNO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.512,
+   "porcentajeVotosValidos": 1.694,
+   "totalVotosValidos": 1828
+  },
+  {
+   "codigoAgrupacionPolitica": "121",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "PARTIDO DEL BUEN GOBIERNO",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 1.219,
+   "porcentajeVotosValidos": 1.365,
+   "totalVotosValidos": 1473
+  },
+  {
+   "codigoAgrupacionPolitica": "138",
+   "dniCandidato": "",
+   "nombreAgrupacionPolitica": "COOPERACION, VERDAD Y HONRADEZ",
+   "nombreCandidato": "",
+   "porcentajeVotosEmitidos": 0.337,
+   "porcentajeVotosValidos": 0.377,
+   "totalVotosValidos": 407
+  }
+ ],
+ "problemas": []
+}

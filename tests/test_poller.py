@@ -427,7 +427,7 @@ def test_poller_main_termina_con_codigo_2_ante_desafio_anti_bots():
     d = tempfile.mkdtemp()
     guardados = (poller.ClienteOnpe, poller.cargar_distritos, poller.time.sleep)
     poller.ClienteOnpe = lambda log=None: Bloqueado()
-    poller.cargar_distritos = lambda client, provincia, cache_dir, refrescar=False: [D1]
+    poller.cargar_distritos = lambda cliente, provincia, cache_dir, refrescar=False: [D1]
     poller.time.sleep = no_dormir
     raiz = logging.getLogger()
     antes = list(raiz.handlers)

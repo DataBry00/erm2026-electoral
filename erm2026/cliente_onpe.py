@@ -254,7 +254,7 @@ class ClienteOnpe:
         return self.datos("/ubigeos/locales", {"idUbigeo": normalizar6(id_ubigeo)})
 
     def geodatos(self, tipo: str, codigo):
-        """GeoJSON estatico con nombres y codigos ONPE. kind: 'departamentos' | 'provincias'.
+        """GeoJSON estatico con nombres y codigos ONPE. tipo: 'departamentos' | 'provincias'.
 
         Para una provincia, cada feature trae properties: ID (ubigeo ONPE del distrito), DISTRITO,
         PROVINCIA y DEPARTAMEN. Es la fuente confiable de nombre <-> codigo de distrito.
