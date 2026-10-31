@@ -81,10 +81,12 @@ def test_los_comandos_del_readme_funcionan_con_los_datos_de_ejemplo(tmp_path):
         r = subprocess.run([sys.executable, *map(str, args)], capture_output=True, text=True, cwd=tmp_path)
         assert r.returncode == 0, (args, r.stdout[-600:], r.stderr[-600:])
 
-    correr(ROOT / "analisis" / "avance_actas.py", "--data-dir", ejemplo, "--sin-graficos", "--salida", tmp_path / "s1")
+    correr(ROOT / "analisis" / "avance_actas.py", "--data-dir", ejemplo, "--salida", tmp_path / "s1")
     assert (tmp_path / "s1" / "01_avance_por_cargo_departamento.csv").exists()
-    correr(ROOT / "analisis" / "margenes.py", "--data-dir", ejemplo, "--sin-graficos", "--salida", tmp_path / "s2")
+    assert (tmp_path / "s1" / "01_pct_en_jee.png").exists()
+    correr(ROOT / "analisis" / "margenes.py", "--data-dir", ejemplo, "--salida", tmp_path / "s2")
     assert (tmp_path / "s2" / "02_margenes_actuales_factor1.0.csv").exists()
+    assert (tmp_path / "s2" / "02_histograma_margenes.png").exists()
     correr(
         ROOT / "analisis" / "mapa_jee_lima.py", "--data-dir", ejemplo, "--geojson", geojson, "--salida", tmp_path / "s3"
     )
