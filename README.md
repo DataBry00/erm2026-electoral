@@ -1,32 +1,162 @@
-# ERM2026 — poller y analytics de resultados ONPE
+# ERM2026 — seguimiento del conteo de ONPE
 
-Proyecto basado solo en endpoints abiertos de `resultadoelectoral.onpe.gob.pe/presentacion-backend`
-(catálogo y validaciones en la skill `gov-open-data-finder-peru`). No usa `/actas`: ese endpoint está protegido
-por un desafío anti-bots y el proyecto no intenta evadirlo.
+![CI](https://github.com/DataBry00/erm2026-electoral/actions/workflows/ci.yml/badge.svg)
 
-## Instalación (Linux)
+Herramientas en Python para **descargar, validar y analizar** los resultados que ONPE publica por distrito durante el
+conteo de las **Elecciones Regionales y Municipales 2026** (Perú): un *poller* que guarda cortes fechados con la hora
+del servidor, un validador que los compara con los totales oficiales y análisis del avance del recuento.
+
+> **Resultados parciales, no oficiales.** Los datos son los que ONPE publica en su portal mientras el recuento sigue
+> en curso. Las cifras de este repositorio corresponden a un corte concreto y no sustituyen a las de ONPE ni a las del JNE.
+
+Proyecto personal de portafolio (ingeniería y análisis de datos). Las capturas cubren Lima, Cajamarca, La Libertad y
+Cusco, y los cargos provincial, regional, consejero y distrital.
+
+## Qué responde
+
+- **¿Cómo avanza el recuento?** Actas contabilizadas, enviadas al JEE y pendientes, por cargo y departamento, y cómo
+  cambian entre cortes.
+- **¿Qué tan ajustados están los resultados?** Margen entre el primer y el segundo lugar, estabilidad del orden entre
+  cortes y una prueba de sensibilidad bajo un supuesto deliberadamente extremo sobre las actas en el JEE (no es una
+  predicción).
+- **¿Dónde se concentran las actas en el JEE?** Mapa por distrito de la provincia de Lima.
+- **¿Los datos son coherentes?** Sumas de votos por distrito y comparación con los totales oficiales agregados de ONPE.
+
+## Ejemplos de resultados
+
+Salidas versionadas en [`analisis/salidas/`](analisis/salidas), calculadas con datos verificados hasta el
+**21 de octubre de 2026, 23:40 UTC** (resultados parciales).
+
+**Actas enviadas al JEE por departamento y cargo**
+
+![Actas enviadas al JEE por departamento y cargo](analisis/salidas/01_pct_en_jee.png)
+
+**Evolución de las actas enviadas al JEE**
+
+![Evolución de las actas enviadas al JEE](analisis/salidas/01_serie_actas_jee.png)
+
+**Margen entre el primer y el segundo lugar**
+
+![Distribución del margen entre el primer y el segundo lugar](analisis/salidas/02_histograma_margenes.png)
+
+**Actas enviadas al JEE por distrito de Lima (cargo distrital)**
+
+![Mapa de actas enviadas al JEE por distrito de Lima](analisis/salidas/03_mapa_jee_lima_distrital.png)
+
+## Instalación
+
+Requiere Python 3.12.
 
 ```bash
+git clone https://github.com/DataBry00/erm2026-electoral.git
+cd erm2026-electoral
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python tests/test_offline.py        # debe terminar con "5 pruebas pasaron"
+pip install -e ".[dev]"
+pytest -q tests
 ```
 
-## Uso
+`numpy` está fijado en 1.26.4: con numpy 2.x, Python se cerró con «Instrucción ilegal» en un equipo con un procesador
+antiguo (la causa probable son instrucciones que ese procesador no tiene).
+
+## Prueba rápida sin red
+
+[`data/ejemplo/`](data/ejemplo) contiene una muestra de resultados reales de la provincia de Lima (cargos provincial y
+distrital, capturas entre el 15 y el 22 de octubre de 2026, hora UTC). Con ella se ejecutan los análisis sin descargar nada:
 
 ```bash
-python -m erm2026.poller --una-vez --distritos Ate Lince --cargos provincial   # primera prueba pequeña
-python -m erm2026.poller --una-vez                                              # los 43 distritos, provincial y regional
-python -m erm2026.poller                                                        # cada 300 s hasta Ctrl+C
-python -m erm2026.analytics                                                     # consolida data/snapshots
+python analisis/avance_actas.py --data-dir data/ejemplo --salida salidas_ejemplo
+python analisis/margenes.py --data-dir data/ejemplo --salida salidas_ejemplo
+python analisis/mapa_jee_lima.py --data-dir data/ejemplo --geojson data/geo/provincia_140100.geojson --salida salidas_ejemplo
+python -m erm2026.analytics --data-dir data/ejemplo     # escribe consolidado_votos.csv y rupturas.csv en esa carpeta
 ```
 
-Salida en `data/`: `snapshots/` (un JSON por cargo, distrito y corte del servidor), `estado.json` (checkpoint),
-`ubigeos/` (nombres de distrito desde el GeoJSON de ONPE), `logs/poller.log`, `consolidado_votos.csv`.
+Las tablas salen por pantalla; los CSV y gráficos, en `salidas_ejemplo/`.
 
-## Reglas que cumple
+## Uso con datos reales
 
-- Consulta primero `fecha/listarFecha`; si no hubo transmisión nueva, no descarga nada.
-- Por distrito solo guarda cortes nuevos (`fechaActualizacion` distinta) y valida sumas antes de guardar.
-- Los nombres de distrito salen del GeoJSON de ONPE; nunca se escriben a mano (el orden de ONPE no es alfabético).
-- Se detiene ante un desafío anti-bots o tras 5 fallos seguidos.
+```bash
+python -m erm2026.poller --departamento cusco --una-vez                          # una descarga
+python -m erm2026.poller --departamento cajamarca --cargos consejero distrital --una-vez
+python -m erm2026.poller --provincia 140100 --una-vez                            # provincia de Lima (por defecto)
+python -m erm2026.poller --departamento cusco                                    # cada 300 s hasta Ctrl+C
+python -m erm2026.validar --departamento cusco                                   # compara con los totales oficiales
+python -m erm2026.analytics --cargo provincial                                   # consolida y resume un cargo
+```
+
+Los comandos también existen como `erm2026-poller`, `erm2026-validar` y `erm2026-analytics`. Por defecto el poller
+descarga los cargos provincial y regional; `--forzar` guarda siempre y `--refrescar-ubigeos` vuelve a leer los nombres de
+distrito desde ONPE.
+
+Todo se escribe en `data/`: `snapshots/` (un JSON por cargo, distrito y corte), `cuarentena/`, `estado.json`
+(checkpoint), `ubigeos/` (caché de nombres), `validacion/`, `logs/poller.log`, `consolidado_votos.csv` y `rupturas.csv`.
+Esta carpeta está ignorada por git, salvo `data/ejemplo`, `data/geo` y el catálogo `data/ubigeos/v1.json`.
+
+`validar` clasifica cada grupo como OK, DESFASE, ERROR, AVISO, INCOMPLETO, SIN_OFICIAL o FALLO y termina con código 0
+(sin ERROR), 1 (con ERROR) o 2 (no se pudo completar).
+
+## Cómo funciona
+
+1. Pregunta a ONPE por la última transmisión (`/fecha/listarFecha`). Si no cambió y no quedan unidades pendientes, el
+   ciclo termina sin descargar nada.
+2. Para cada unidad (cargo × distrito) pide los totales; si el corte es nuevo, pide los votos por agrupación y valida las
+   sumas.
+3. Si las sumas no cuadran porque ONPE cambió de corte entre las dos peticiones (lectura partida), vuelve a pedir; si
+   persiste, la lectura va a `data/cuarentena/` y la unidad queda pendiente para el siguiente ciclo.
+4. Guarda `snapshots/{cargo}_{ubigeo}_{corte}.json`, con la hora del servidor en el nombre, solo si el contenido cambió
+   (huella de contenido; ONPE avanza la hora del corte aunque los datos no cambien). `estado.json` permite reanudar.
+5. `validar` suma el último snapshot de cada distrito de una provincia o departamento y lo compara con el total oficial.
+6. `analytics` y los scripts de `analisis/` consolidan los snapshots, detectan rupturas (caídas de votos entre cortes) y
+   generan CSV y gráficos.
+
+## Respeto a ONPE
+
+- Solo usa endpoints públicos del portal de resultados. **No usa** `/actas` ni `/actas/observadas`: responden con un
+  desafío anti-bots (AWS WAF) y el proyecto **no intenta resolverlo ni eludirlo**; si recibe uno, se detiene y termina
+  con código 2.
+- Pausa mínima de 0,6 s entre peticiones; hasta 4 reintentos con espera exponencial (tope de 60 s) solo ante 429, errores
+  5xx o de red; el ciclo se detiene tras 5 fallos seguidos.
+- Las peticiones se hacen con `curl_cffi`, impersonando un navegador. El proyecto no resuelve ningún desafío.
+
+## Estructura
+
+```text
+erm2026/            paquete: constantes, ubigeos, snapshots, cliente_onpe, validadores, geo, poller, validar, analytics
+analisis/           scripts de análisis (avance_actas, margenes, mapa_jee_lima) y salidas/ con los resultados versionados
+data/ejemplo/       muestra de datos reales (Lima provincia) para ejecutar los análisis sin red
+data/geo/           GeoJSON oficial de ONPE de la provincia de Lima
+tests/              pruebas sin red; tests/fixtures guarda respuestas reales de ONPE
+docs/               documentos de cada fase y hallazgos sobre ubigeos
+```
+
+## Pruebas y calidad
+
+Las pruebas no usan red: reproducen respuestas reales de ONPE guardadas en `tests/fixtures`.
+
+```bash
+pytest -q tests
+ruff check erm2026 analisis tests
+ruff format --check erm2026 analisis tests
+```
+
+La integración continua (GitHub Actions) ejecuta los tres comandos en cada `push` y `pull request`, además de una
+prueba de humo que corre los comandos de «Prueba rápida sin red» sobre la muestra.
+
+## Documentos
+
+- [`docs/fase-4-cargos-consejero-y-distrital.md`](docs/fase-4-cargos-consejero-y-distrital.md): incorporación de los cargos de consejero y distrital.
+- [`docs/endpoints-fase4-erm2026.md`](docs/endpoints-fase4-erm2026.md): endpoints de esos cargos.
+- [`docs/ubigeos-hallazgos-erm2026.md`](docs/ubigeos-hallazgos-erm2026.md): hallazgos sobre códigos y nombres de distritos.
+- [`docs/bitacora-cusco-erm2026.md`](docs/bitacora-cusco-erm2026.md): bitácora de la captura de Cusco.
+- [`docs/cierre-mejoras-erm2026.md`](docs/cierre-mejoras-erm2026.md): cierre de mejoras.
+
+## Limitaciones
+
+- Los resultados son parciales y cambian con cada corte; las salidas versionadas llegan hasta el 21 de octubre de 2026.
+- El mapa existe solo para la provincia de Lima; los demás departamentos aparecen en las tablas y gráficos de avance.
+- El cruce de nombres con INEI no está hecho; los códigos de ONPE no coinciden con los de INEI.
+- Los regidores no se incluyen porque ONPE no publica su información.
+
+## Licencia
+
+El código se publica con licencia [MIT](LICENSE). Los datos de ONPE son información pública de ONPE y no están cubiertos
+por esa licencia.

@@ -39,3 +39,6 @@ dist/
 data/ejemplo/consolidado_votos.csv
 data/ejemplo/rupturas.csv
 data/ejemplo/validacion/
+
+# Salidas de los comandos del README
+salidas_ejemplo/
