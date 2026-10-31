@@ -4,7 +4,7 @@
 **Alcance:** incorporar al scraper ONPE ERM2026 los cargos `consejero` (idEleccion 2) y `distrital` (idEleccion 4), opcionales vía `--cargos`, en Lima, Cajamarca, La Libertad y Cusco.
 **Estado:** cerrada. 36 pruebas offline OK y corridas reales validadas (ver sección 3).
 
-Convención de estados (skill `gov-open-data-finder-peru`, regla 1): CONFIRMADO, HIPÓTESIS, PENDIENTE. Todo lo que no sale de una salida pegada en el proyecto va marcado como tal. Las corridas del 19-oct provienen de los resúmenes registrados en el proyecto, no de salidas completas pegadas.
+Convención de estados: CONFIRMADO (comprobado con una salida real), HIPÓTESIS (inferido, sin comprobar), PENDIENTE (falta verificar). Todo lo que no sale de una salida real registrada va marcado como tal. Las corridas del 19-oct provienen de resúmenes registrados, no de salidas completas.
 
 ---
 

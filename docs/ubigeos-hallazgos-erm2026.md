@@ -1,6 +1,6 @@
 ## Adenda ERM2026 — hallazgos de ubigeos (corridas del 17 y 18-oct-2026)
 
-Origen: corridas del poller y de `validar` sobre Lima, Cajamarca, La Libertad y Cusco. Estados según la regla 1 de la skill: CONFIRMADO, HIPÓTESIS, PENDIENTE. Los nombres oficiales no se adivinan: se completan solo desde una fuente oficial. Fuente usada para los nombres: el catálogo estático de ONPE `/assets/ubig/v1.json` (2114 ubigeos con jerarquía), visto en la captura `autoridades.har` del 18-oct-2026.
+Origen: corridas del poller y de `validar` sobre Lima, Cajamarca, La Libertad y Cusco. Estados: CONFIRMADO (comprobado con una salida real), HIPÓTESIS (inferido, sin comprobar), PENDIENTE (falta verificar). Los nombres oficiales no se adivinan: se completan solo desde una fuente oficial. Fuente usada para los nombres: el catálogo estático de ONPE `/assets/ubig/v1.json` (2114 ubigeos con jerarquía), visto en la captura `autoridades.har` del 18-oct-2026.
 
 ### Distritos con problema de nombre
 

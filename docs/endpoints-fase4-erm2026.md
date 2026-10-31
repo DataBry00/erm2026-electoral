@@ -1,6 +1,6 @@
 ## Adenda ERM2026 — consejero regional y municipal distrital (capturas del 18-oct-2026)
 
-Fuente: tres HAR del navegador (`autoridades.har`, `autoridades_reg.har`, `autoridades_mun.har`), todos tomados desde la página de resumen de ONPE. Ninguno contiene cookies ni tokens. Estados según la regla 1 de la skill.
+Fuente: tres HAR del navegador (`autoridades.har`, `autoridades_reg.har`, `autoridades_mun.har`), todos tomados desde la página de resumen de ONPE. Ninguno contiene cookies ni tokens. Estados: CONFIRMADO (comprobado con una salida real), HIPÓTESIS (inferido, sin comprobar), PENDIENTE (falta verificar).
 
 ### `idEleccion` completo
 

@@ -4,7 +4,7 @@
 **Corridas documentadas:** 17-oct-2026 (resumen del proyecto), 19-oct-2026 (resumen del proyecto) y 20-oct-2026 (salida completa, sección 2).
 **Estado:** provincial, regional, consejero y distrital capturados y validados.
 
-Convención de estados (skill `gov-open-data-finder-peru`, regla 1): CONFIRMADO, HIPÓTESIS, PENDIENTE. Horas locales de Perú (UTC-5); el sufijo `...Z` de cada archivo es el corte oficial en UTC.
+Convención de estados: CONFIRMADO (comprobado con una salida real), HIPÓTESIS (inferido, sin comprobar), PENDIENTE (falta verificar). Horas locales de Perú (UTC-5); el sufijo `...Z` de cada archivo es el corte oficial en UTC.
 
 ---
 

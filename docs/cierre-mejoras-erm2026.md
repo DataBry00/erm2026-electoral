@@ -4,7 +4,7 @@
 **Alcance:** poller, geo, analytics y validar del scraper ONPE ERM2026 (regionales y municipales)
 **Estado:** mejoras cerradas. 21 pruebas offline OK y recaptura validada en los cuatro departamentos del piloto (Lima, Cajamarca, La Libertad y Cusco).
 
-Convención de estados (skill `gov-open-data-finder-peru`, regla 1): CONFIRMADO, HIPÓTESIS, PENDIENTE. Todo lo que no sale de una salida pegada en el proyecto va marcado como tal.
+Convención de estados: CONFIRMADO (comprobado con una salida real), HIPÓTESIS (inferido, sin comprobar), PENDIENTE (falta verificar). Todo lo que no sale de una salida real registrada va marcado como tal.
 
 ---
 
