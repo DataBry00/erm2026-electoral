@@ -9,8 +9,8 @@ del servidor, un validador que los compara con los totales oficiales y análisis
 > **Resultados parciales, no oficiales.** Los datos son los que ONPE publica en su portal mientras el recuento sigue
 > en curso. Las cifras de este repositorio corresponden a un corte concreto y no sustituyen a las de ONPE ni a las del JNE.
 
-Proyecto personal de portafolio (ingeniería y análisis de datos). Las capturas cubren Lima, Cajamarca, La Libertad y
-Cusco, y los cargos provincial, regional, consejero y distrital.
+Proyecto personal de portafolio (ingeniería y análisis de datos). Las capturas cubren los 25 departamentos (1892
+distritos, incluido el Callao) y los cargos provincial, regional, consejero y distrital.
 
 ## Qué responde
 
@@ -20,12 +20,25 @@ Cusco, y los cargos provincial, regional, consejero y distrital.
   cortes y una prueba de sensibilidad bajo un supuesto deliberadamente extremo sobre las actas en el JEE (no es una
   predicción).
 - **¿Dónde se concentran las actas en el JEE?** Mapa por distrito de la provincia de Lima.
+- **¿Quién va primero en cada región?** Mapa nacional del partido en primer lugar por departamento (gobernador
+  regional) y en Lima Metropolitana (alcalde), con los resultados más ajustados y las regiones donde el primer lugar
+  no llega al 30 % de los votos válidos.
 - **¿Los datos son coherentes?** Sumas de votos por distrito y comparación con los totales oficiales agregados de ONPE.
 
 ## Ejemplos de resultados
 
-Salidas versionadas en [`analisis/salidas/`](analisis/salidas), calculadas con datos verificados hasta el
-**21 de octubre de 2026, 23:40 UTC** (resultados parciales).
+Salidas versionadas en [`analisis/salidas/`](analisis/salidas) (resultados parciales). Las salidas 01 a 03 se
+calcularon con las capturas de Lima, Cajamarca, La Libertad y Cusco, verificadas hasta el
+**21 de octubre de 2026, 23:40 UTC**; la salida 04 usa los 25 departamentos, con el último corte de ONPE registrado
+el **31 de octubre de 2026, 22:05 UTC**.
+
+**Partido en primer lugar por región (25 departamentos y Lima Metropolitana)**
+
+![Partido en primer lugar por región](analisis/salidas/04_mapa_nacional.png)
+
+El color es el partido que va primero en votos válidos; el rayado marca márgenes menores a un punto y el asterisco,
+las regiones donde el primer lugar no llega al 30 % (para gobernador pasarían a una segunda elección regional; la
+lista oficial la define el JNE). Los votos se suman por distrito y se validan contra los totales oficiales de ONPE.
 
 **Actas enviadas al JEE por departamento y cargo**
 
@@ -67,10 +80,12 @@ distrital, capturas entre el 15 y el 22 de octubre de 2026, hora UTC). Con ella 
 python analisis/avance_actas.py --data-dir data/ejemplo --salida salidas_ejemplo
 python analisis/margenes.py --data-dir data/ejemplo --salida salidas_ejemplo
 python analisis/mapa_jee_lima.py --data-dir data/ejemplo --geojson data/geo/provincia_140100.geojson --salida salidas_ejemplo
+python analisis/mapa_nacional.py --data-dir data/ejemplo --geojson data/geo/peru_base.geojson --salida salidas_ejemplo
 python -m erm2026.analytics --data-dir data/ejemplo     # escribe consolidado_votos.csv y rupturas.csv en esa carpeta
 ```
 
-Las tablas salen por pantalla; los CSV y gráficos, en `salidas_ejemplo/`.
+Las tablas salen por pantalla; los CSV y gráficos, en `salidas_ejemplo/`. La muestra solo trae Lima Metropolitana, así
+que en el mapa nacional el resto de las regiones queda en gris.
 
 ## Uso con datos reales
 
@@ -121,9 +136,9 @@ Esta carpeta está ignorada por git, salvo `data/ejemplo`, `data/geo` y el catá
 
 ```text
 erm2026/            paquete: constantes, ubigeos, snapshots, cliente_onpe, validadores, geo, poller, validar, analytics
-analisis/           scripts de análisis (avance_actas, margenes, mapa_jee_lima) y salidas/ con los resultados versionados
+analisis/           scripts de análisis (avance_actas, margenes, mapa_jee_lima, mapa_nacional, construir_mapa_base) y salidas/ con los resultados versionados
 data/ejemplo/       muestra de datos reales (Lima provincia) para ejecutar los análisis sin red
-data/geo/           GeoJSON oficial de ONPE de la provincia de Lima
+data/geo/           GeoJSON de ONPE de la provincia de Lima y mapa base nacional (peru_base.geojson, 26 regiones; se regenera con analisis/construir_mapa_base.py)
 tests/              pruebas sin red; tests/fixtures guarda respuestas reales de ONPE
 docs/               documentos de cada fase y hallazgos sobre ubigeos
 ```
@@ -151,8 +166,12 @@ prueba de humo que corre los comandos de «Prueba rápida sin red» sobre la mue
 
 ## Limitaciones
 
-- Los resultados son parciales y cambian con cada corte; las salidas versionadas llegan hasta el 21 de octubre de 2026.
-- El mapa existe solo para la provincia de Lima; los demás departamentos aparecen en las tablas y gráficos de avance.
+- Los resultados son parciales y cambian con cada corte; las salidas 01 a 03 llegan hasta el 21 de octubre de 2026 y
+  la 04, hasta el 31 de octubre de 2026.
+- Hay dos mapas: el de actas enviadas al JEE por distrito, solo para la provincia de Lima, y el nacional del primer
+  lugar por región. Este último se construyó uniendo las provincias que publica ONPE por departamento (Lima se
+  separa en región y Lima Metropolitana) y simplificando unos 550 m: sirve para figuras nacionales, no para medir
+  superficies.
 - El cruce de nombres con INEI no está hecho; los códigos de ONPE no coinciden con los de INEI.
 - Los regidores no se incluyen porque ONPE no publica su información.
 

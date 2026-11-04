@@ -29,6 +29,7 @@ data/ubigeos_bak/
 # Archivos generados en cada corrida
 data/validacion/
 data/ubigeos/distritos_*.json
+data/geo/departamento_*.geojson
 
 # Empaquetado
 *.egg-info/
