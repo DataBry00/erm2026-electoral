@@ -136,9 +136,9 @@ Esta carpeta está ignorada por git, salvo `data/ejemplo`, `data/geo` y el catá
 
 ```text
 erm2026/            paquete: constantes, ubigeos, snapshots, cliente_onpe, validadores, geo, poller, validar, analytics
-analisis/           scripts de análisis (avance_actas, margenes, mapa_jee_lima, mapa_nacional) y salidas/ con los resultados versionados
+analisis/           scripts de análisis (avance_actas, margenes, mapa_jee_lima, mapa_nacional, construir_mapa_base) y salidas/ con los resultados versionados
 data/ejemplo/       muestra de datos reales (Lima provincia) para ejecutar los análisis sin red
-data/geo/           GeoJSON de ONPE de la provincia de Lima y mapa base nacional (peru_base.geojson, 26 regiones)
+data/geo/           GeoJSON de ONPE de la provincia de Lima y mapa base nacional (peru_base.geojson, 26 regiones; se regenera con analisis/construir_mapa_base.py)
 tests/              pruebas sin red; tests/fixtures guarda respuestas reales de ONPE
 docs/               documentos de cada fase y hallazgos sobre ubigeos
 ```

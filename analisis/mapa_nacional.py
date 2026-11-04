@@ -457,7 +457,10 @@ def main(argv=None) -> int:
     data_dir = Path(args.data_dir)
     ruta_base = Path(args.geojson) if args.geojson else data_dir / "geo" / "peru_base.geojson"
     if not ruta_base.exists():
-        print(f"No existe el mapa base {ruta_base}. Se versiona en el repositorio como data/geo/peru_base.geojson.")
+        print(
+            f"No existe el mapa base {ruta_base}. Se versiona en el repositorio como data/geo/peru_base.geojson; "
+            "para generarlo: python analisis/construir_mapa_base.py"
+        )
         return 2
     base = json.loads(ruta_base.read_text(encoding="utf-8"))
 
