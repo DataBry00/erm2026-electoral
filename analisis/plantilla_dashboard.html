@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="es" data-tema="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERM2026 · Conteo de ONPE</title>
+<!--
+  Plantilla de analisis/dashboard.py: ese script reemplaza el marcador que hay dentro del <script> de datos
+  (y solo ahi) por los resultados ya calculados y escribe un HTML autocontenido, sin red ni librerias.
+  Aqui solo vive la interfaz; los numeros se calculan en Python.
+-->
+<style>
+  :root, :root[data-tema="oscuro"] {
+    color-scheme: dark; --fondo: #0d1117; --panel: #151b23; --panel2: #1b2330; --linea: #28313d; --tinta: #e6edf3;
+    --gris: #9aa7b4; --acento: #58a6ff; --aus: #5b6b7d; --jee: #ffab40; --ok: #3fb68b; --alerta: #e3b341;
+  }
+  :root[data-tema="claro"] {
+    color-scheme: light; --fondo: #f6f4ef; --panel: #ffffff; --panel2: #f0ede6; --linea: #e2dcd0; --tinta: #1f2328;
+    --gris: #59636e; --acento: #1d5fd1; --aus: #aab2bb; --jee: #c2410c; --ok: #1a7f5a; --alerta: #9a6700;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--fondo); }
+  body { margin: 0; color: var(--tinta); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .num, .cifra .num { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .barra { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+           max-width: 1180px; margin: 0 auto; padding: 28px 20px 8px; }
+  .barra h1 { margin: 0; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.01em; }
+  .barra p { margin: 0.2rem 0 0; color: var(--gris); font-size: 0.9rem; }
+  main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 56px; display: grid; gap: 20px; }
+  .panel { background: var(--panel); border: 1px solid var(--linea); border-radius: 14px; padding: 20px; }
+  .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 16px; }
+  h2 { margin: 0; font-size: 1.05rem; font-weight: 650; }
+  h2.suelto { margin: 4px 0 12px; }
+  .sub, .det, .etq, .vacio { color: var(--gris); font-size: 0.88rem; }
+  .sub { margin: 0.2rem 0 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip, .boton { border: 1px solid var(--linea); background: transparent; border-radius: 999px; padding: 0.35rem 0.9rem;
+                  font-size: 0.9rem; cursor: pointer; }
+  .chip:hover:not(:disabled), .boton:hover { border-color: var(--tinta); }
+  .chip[aria-pressed="true"] { background: var(--tinta); color: var(--fondo); border-color: var(--tinta); }
+  .chip:disabled { opacity: 0.4; cursor: default; }
+  button:focus-visible, input:focus-visible, summary:focus-visible, .g:focus-visible .u { outline: 2px solid var(--acento); outline-offset: 2px; }
+  /* avance */
+  .cima { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; }
+  .grande .etq { display: block; }
+  .grande .num { font-size: clamp(2.2rem, 7vw, 3.4rem); font-weight: 700; line-height: 1.1; color: var(--acento); }
+  .cima .det { margin: 0; }
+  .barra-actas { display: flex; height: 12px; margin: 14px 0 10px; border-radius: 99px; overflow: hidden; background: var(--panel2); }
+  .seg-c { background: var(--acento); } .seg-j { background: var(--jee); } .seg-p { background: var(--aus); }
+  .leyenda-actas { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 0.88rem; color: var(--gris); }
+  .punto { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.5rem; vertical-align: baseline; }
+  /* participacion */
+  .part { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: stretch; }
+  .dato { background: var(--panel2); border-radius: 10px; padding: 14px 16px; }
+  .dato .num { display: block; font-size: 1.55rem; font-weight: 650; }
+  .dato .det { margin: 2px 0 0; }
+  .dona-caja { display: flex; align-items: center; justify-content: center; gap: 14px; background: var(--panel2); border-radius: 10px; padding: 12px; }
+  .dona { width: 112px; height: 112px; transform: rotate(0deg); }
+  .dona circle { stroke-width: 5; }
+  .dona-pista { stroke: var(--linea); } .dona-asis { stroke: var(--acento); } .dona-aus { stroke: var(--aus); }
+  .nota { margin: 14px 0 0; color: var(--gris); font-size: 0.85rem; }
+  .nota .ok { color: var(--ok); } .nota .mal { color: var(--alerta); }
+  /* resumen */
+  .cartas { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .carta { background: var(--panel); border: 1px solid var(--linea); border-top: 3px solid var(--gris); border-radius: 12px; padding: 14px 16px; }
+  .carta h3 { margin: 0; font-size: 0.95rem; font-weight: 600; }
+  .cifra { margin: 6px 0 4px; color: var(--gris); }
+  .cifra .num { font-size: 2rem; font-weight: 700; color: var(--tinta); margin-right: 4px; }
+  .carta .det { margin: 0; }
+  .mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+  .mini .carta { border-top-color: var(--linea); }
+  .mini ul { margin: 6px 0 0; padding: 0; list-style: none; font-size: 0.88rem; }
+  .mini li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+  /* explorador */
+  .explorador { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  @media (min-width: 980px) { .explorador { grid-template-columns: minmax(300px, 460px) minmax(0, 1fr); } }
+  svg#mapa { display: block; width: 100%; height: auto; max-height: 78vh; margin: 0 auto; }
+  .g { outline: none; }
+  .u { stroke: var(--panel); stroke-width: 1; stroke-linejoin: round; fill-rule: evenodd; transition: opacity 0.12s; }
+  .halo { fill: none; stroke: transparent; stroke-width: 14; vector-effect: non-scaling-stroke; pointer-events: stroke; }
+  .clic { cursor: pointer; }
+  .g:hover .u, .g:focus .u { stroke: var(--tinta); stroke-width: 1.6; }
+  svg:has(.g:hover) .g:not(:hover) .u { opacity: 0.55; }
+  #leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-size: 0.85rem; color: var(--gris); }
+  .gradiente { display: flex; align-items: center; gap: 8px; width: 100%; }
+  .gradiente .rampa { flex: 1; max-width: 240px; height: 10px; border-radius: 99px; }
+  .herr { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .herr input { flex: 1; min-width: 160px; background: var(--panel2); border: 1px solid var(--linea); border-radius: 999px; padding: 0.4rem 1rem; }
+  .tabla-caja { overflow-x: auto; max-height: 640px; overflow-y: auto; border: 1px solid var(--linea); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--linea); white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--panel2); font-weight: 600; font-size: 0.82rem; color: var(--gris); }
+  th button { background: none; border: 0; padding: 0; cursor: pointer; color: inherit; font-weight: inherit; }
+  th[aria-sort] button::after { content: " ▲"; font-size: 0.7em; }
+  th[aria-sort="descending"] button::after { content: " ▼"; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--linea); text-underline-offset: 3px; }
+  td button:hover { text-decoration-color: var(--tinta); }
+  .barrita { display: inline-block; vertical-align: middle; width: 54px; height: 6px; margin-left: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; }
+  .barrita i { display: block; height: 100%; background: var(--acento); }
+  /* tarjeta */
+  #tarjeta { position: fixed; z-index: 10; width: max-content; max-width: 310px; padding: 14px 16px; background: var(--panel2);
+             border: 1px solid var(--linea); border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+             font-size: 0.92rem; line-height: 1.45; pointer-events: none; }
+  #tarjeta strong { font-size: 1.02rem; font-weight: 650; }
+  .cargo { margin: 0; color: var(--gris); font-size: 0.82rem; }
+  .fila { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; color: var(--gris); }
+  .fila .nom { flex: 1; } .fila.primero { color: var(--tinta); font-weight: 600; margin-top: 10px; }
+  .fila .punto { flex: none; margin-right: 0; }
+  #tarjeta .det { margin: 8px 0 0; font-size: 0.84rem; }
+  .alerta { margin: 8px 0 0; font-size: 0.84rem; color: var(--alerta); }
+  .pista { margin: 10px 0 0; color: var(--gris); font-size: 0.78rem; }
+  details summary { cursor: pointer; font-weight: 650; }
+  #acerca-cuerpo { margin-top: 14px; display: grid; gap: 12px; font-size: 0.92rem; }
+  #acerca-cuerpo h3 { margin: 0 0 2px; font-size: 0.9rem; } #acerca-cuerpo p { margin: 0; color: var(--gris); }
+  #acerca-cuerpo a { color: var(--acento); }
+  @media (prefers-reduced-motion: reduce) { .u { transition: none; } }
+  @media (max-width: 520px) { .barra, main { padding-left: 14px; padding-right: 14px; } .panel { padding: 16px; } }
+</style>
+</head>
+<body>
+<header class="barra">
+  <div>
+    <h1>ERM2026 · Conteo de ONPE</h1>
+    <p>Elecciones Regionales y Municipales 2026 · resultados parciales, no oficiales</p>
+  </div>
+  <button id="tema" class="boton" type="button" aria-pressed="false">Tema claro</button>
+</header>
+<main>
+  <section class="panel" aria-labelledby="h-avance">
+    <div class="cab"><h2 id="h-avance">Avance del conteo</h2><div id="avance-cargos" class="chips" role="group" aria-label="Cargo"></div></div>
+    <div id="avance-cuerpo"></div>
+  </section>
+  <section class="panel" aria-labelledby="h-part">
+    <div class="cab"><h2 id="h-part">Participación ciudadana</h2></div>
+    <div id="part-cuerpo"></div>
+  </section>
+  <section aria-labelledby="h-res">
+    <h2 id="h-res" class="suelto">Resumen de las regiones</h2>
+    <div id="res-partidos" class="cartas"></div>
+    <div id="res-datos" class="mini"></div>
+  </section>
+  <section class="panel" aria-labelledby="h-exp">
+    <div class="cab">
+      <div><h2 id="h-exp">Explorador</h2><p id="ruta" class="sub"></p></div>
+      <div class="chips"><button id="volver" class="boton" type="button" hidden>← Volver</button></div>
+    </div>
+    <div class="chips" id="modos" role="group" aria-label="Pintar el mapa por" style="margin-bottom:16px"></div>
+    <div class="explorador">
+      <div><svg id="mapa" role="group" aria-label="Mapa"></svg><div id="leyenda"></div></div>
+      <div>
+        <div class="herr">
+          <input id="buscar" type="search" placeholder="Buscar región, provincia o distrito" aria-label="Buscar">
+          <button id="csv" class="boton" type="button">Descargar CSV</button>
+        </div>
+        <div class="tabla-caja"><table id="tabla"></table></div>
+      </div>
+    </div>
+  </section>
+  <details id="acerca" class="panel"><summary>Acerca de los datos</summary><div id="acerca-cuerpo"></div></details>
+</main>
+<div id="tarjeta" role="status" hidden></div>
+<script id="datos" type="application/json">__DATOS__</script>
+<script>
+(() => {
+  "use strict";
+  const D = JSON.parse(document.getElementById("datos").textContent);
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (id) => document.getElementById(id);
+  const raiz = document.documentElement;
+  const estado = {
+    vista: "", modo: "primero", orden: "n", asc: true, filtro: "",
+    cargo: D.avance.provincial ? "provincial" : Object.keys(D.avance)[0] || "",
+  };
+  let tocado = "", tipoPuntero = "mouse";
+
+  const fp = (x, d = 1) => x.toFixed(d).replace(".", ",");
+  const fn = (x) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const nodo = (tag, clase, texto) => {
+    const n = document.createElement(tag);
+    if (clase) { n.className = clase; }
+    if (texto !== undefined && texto !== null && texto !== "") { n.textContent = texto; }
+    return n;
+  };
+  const punto = (color) => { const p = nodo("span", "punto"); p.style.background = color; return p; };
+  const sinTildes = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  // ---- tema
+  const botonTema = $("tema");
+  function aplicarTema(t) {
+    raiz.setAttribute("data-tema", t);
+    botonTema.textContent = t === "oscuro" ? "Tema claro" : "Tema oscuro";
+    botonTema.setAttribute("aria-pressed", String(t === "claro"));
+  }
+  let guardado = null;
+  try { guardado = localStorage.getItem("erm2026-tema"); } catch (e) { /* sin almacenamiento */ }
+  aplicarTema(guardado === "claro" ? "claro" : "oscuro");
+  botonTema.addEventListener("click", () => {
+    const t = raiz.getAttribute("data-tema") === "oscuro" ? "claro" : "oscuro";
+    aplicarTema(t);
+    try { localStorage.setItem("erm2026-tema", t); } catch (e) { /* sin almacenamiento */ }
+    dibujarMapa();
+  });
+
+  // ---- avance del conteo
+  function pintarAvance() {
+    const chips = $("avance-cargos"), cuerpo = $("avance-cuerpo");
+    chips.textContent = "";
+    cuerpo.textContent = "";
+    D.cargos.forEach((c) => {
+      const b = nodo("button", "chip", c.n);
+      b.type = "button";
+      b.disabled = !D.avance[c.k];
+      b.setAttribute("aria-pressed", String(c.k === estado.cargo));
+      b.addEventListener("click", () => { estado.cargo = c.k; pintarAvance(); });
+      chips.appendChild(b);
+    });
+    const a = D.avance[estado.cargo];
+    if (!a) { cuerpo.appendChild(nodo("p", "vacio", "Todavía no hay datos de este cargo.")); return; }
+    const cima = nodo("div", "cima");
+    const grande = nodo("div", "grande");
+    grande.appendChild(nodo("span", "etq", "Actas contabilizadas"));
+    grande.appendChild(nodo("strong", "num", fp(100 * a.c / a.t, 3) + " %"));
+    cima.appendChild(grande);
+    cima.appendChild(nodo("p", "det", "Total de actas: " + fn(a.t) + " · " + fp(100 * a.j / a.t, 3) +
+      " % para envío al JEE y " + fp(100 * a.p / a.t, 3) + " % pendientes"));
+    cuerpo.appendChild(cima);
+    const barra = nodo("div", "barra-actas");
+    barra.setAttribute("role", "img");
+    barra.setAttribute("aria-label", "Contabilizadas " + fn(a.c) + ", en el JEE " + fn(a.j) + ", pendientes " + fn(a.p));
+    [["c", a.c], ["j", a.j], ["p", a.p]].forEach(([k, n]) => {
+      const s = nodo("span", "seg-" + k);
+      s.style.width = (100 * n / a.t) + "%";
+      barra.appendChild(s);
+    });
+    cuerpo.appendChild(barra);
+    const ley = nodo("div", "leyenda-actas");
+    [["Contabilizadas", a.c, "var(--acento)"], ["Para envío al JEE", a.j, "var(--jee)"], ["Pendientes", a.p, "var(--aus)"]].forEach(([t, n, c]) => {
+      const i = nodo("span");
+      i.appendChild(punto(c));
+      i.appendChild(document.createTextNode(t + " (" + fn(n) + ")"));
+      ley.appendChild(i);
+    });
+    cuerpo.appendChild(ley);
+    cuerpo.appendChild(nodo("p", "nota", "Datos de los snapshots al " + a.corte_texto + " · " + fn(a.distritos) + " distritos."));
+  }
+
+  // ---- participacion
+  function dona(pa, pu) {
+    const s = document.createElementNS(NS, "svg");
+    s.setAttribute("viewBox", "0 0 42 42");
+    s.setAttribute("class", "dona");
+    s.setAttribute("role", "img");
+    s.setAttribute("aria-label", "Asistentes " + fp(pa) + " %, ausentes " + fp(pu) + " %");
+    const arco = (clase, largo, desfase) => {
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", "21"); c.setAttribute("cy", "21"); c.setAttribute("r", "15.9155"); c.setAttribute("fill", "none");
+      c.setAttribute("class", clase);
+      c.setAttribute("stroke-dasharray", largo + " " + (100 - largo));
+      c.setAttribute("stroke-dashoffset", String(desfase));
+      return c;
+    };
+    s.appendChild(arco("dona-pista", 100, 25));
+    s.appendChild(arco("dona-asis", pa, 25));
+    s.appendChild(arco("dona-aus", pu, 25 - pa));
+    return s;
+  }
+  function pintarParticipacion() {
+    const P = D.participacion, cuerpo = $("part-cuerpo");
+    cuerpo.textContent = "";
+    if (!P) {
+      cuerpo.appendChild(nodo("p", "vacio", "Todavía no hay datos de participación. Se generan con: python -m erm2026.participacion"));
+      return;
+    }
+    const caja = nodo("div", "part");
+    [["Electores hábiles", P.electores, "Padrón de las regiones con elecciones"],
+     ["Asistentes", P.asistentes, fp(P.pct_asistentes, 3) + " % de los electores"],
+     ["Ausentes", P.ausentes, fp(P.pct_ausentes, 3) + " % de los electores"]].forEach(([t, n, d]) => {
+      const c = nodo("div", "dato");
+      c.appendChild(nodo("span", "etq", t));
+      c.appendChild(nodo("strong", "num", fn(n)));
+      c.appendChild(nodo("p", "det", d));
+      caja.appendChild(c);
+    });
+    const d = nodo("div", "dona-caja");
+    d.appendChild(dona(P.pct_asistentes, P.pct_ausentes));
+    const l = nodo("div", "det");
+    const i1 = nodo("div"); i1.appendChild(punto("var(--acento)")); i1.appendChild(document.createTextNode("Asistentes"));
+    const i2 = nodo("div"); i2.appendChild(punto("var(--aus)")); i2.appendChild(document.createTextNode("Ausentes"));
+    l.appendChild(i1); l.appendChild(i2);
+    l.appendChild(nodo("div", "", "Pendientes: " + fn(P.pendientes)));
+    d.appendChild(l);
+    caja.appendChild(d);
+    cuerpo.appendChild(caja);
+    const nota = nodo("p", "nota", "Solo considera las actas contabilizadas, por eso quedan electores pendientes que bajan al avanzar el conteo. Captura de ONPE: " + P.captura_texto + ". ");
+    nota.appendChild(nodo("span", P.verificada ? "ok" : "mal", P.verificada
+      ? "Verificada: la suma de departamentos y provincias coincide con el total de ONPE."
+      : "Atención: la suma de departamentos o provincias no coincide con el total de ONPE."));
+    cuerpo.appendChild(nota);
+  }
+
+  // ---- resumen
+  function pintarResumen() {
+    const R = D.resumen, cartas = $("res-partidos"), mini = $("res-datos");
+    cartas.textContent = "";
+    mini.textContent = "";
+    R.partidos.forEach((p) => {
+      const c = nodo("article", "carta");
+      c.style.borderTopColor = p.c;
+      c.appendChild(nodo("h3", "", p.p));
+      const cifra = nodo("p", "cifra");
+      cifra.appendChild(nodo("strong", "num", String(p.n)));
+      cifra.appendChild(document.createTextNode(p.n === 1 ? " región" : " regiones"));
+      c.appendChild(cifra);
+      c.appendChild(nodo("p", "det", p.r.slice(0, 6).join(", ") + (p.r.length > 6 ? " y " + (p.r.length - 6) + " más" : "")));
+      cartas.appendChild(c);
+    });
+    const dato = (titulo, valor, detalle) => {
+      const c = nodo("article", "carta");
+      c.appendChild(nodo("h3", "", titulo));
+      const cifra = nodo("p", "cifra");
+      cifra.appendChild(nodo("strong", "num", String(valor)));
+      cifra.appendChild(document.createTextNode(" de " + R.regiones));
+      c.appendChild(cifra);
+      c.appendChild(nodo("p", "det", detalle));
+      mini.appendChild(c);
+    };
+    dato("Resultados ajustados", R.ajustadas, "Ventaja menor a 1 punto entre el primero y el segundo.");
+    dato("Primer lugar bajo el 30 %", R.segunda_eleccion, "Marca informativa para gobernador regional; la lista oficial la define el JNE.");
+    if (R.sin_datos) { dato("Sin datos", R.sin_datos, "Regiones sin votos registrados todavía."); }
+    const jee = nodo("article", "carta");
+    jee.appendChild(nodo("h3", "", "Actas en el JEE por resolver"));
+    if (!R.jee.length) {
+      jee.appendChild(nodo("p", "det", "Ninguna región tiene actas en el JEE."));
+    } else {
+      const ul = nodo("ul");
+      R.jee.forEach((r) => {
+        const li = nodo("li");
+        li.appendChild(nodo("span", "", r.n));
+        li.appendChild(nodo("span", "num", fn(r.j) + " de " + fn(r.t)));
+        ul.appendChild(li);
+      });
+      jee.appendChild(ul);
+    }
+    mini.appendChild(jee);
+  }
+
+  // ---- explorador: vista, colores y mapa
+  const vistaActual = () => (estado.vista && D.detalle[estado.vista]) || D.nacional;
+  const MODOS = [["primero", "Primer lugar"], ["participacion", "Participación"], ["jee", "Actas en el JEE"]];
+  const ESCALAS = {
+    participacion: { oscuro: ["#17324f", "#62b8ff"], claro: ["#dbeafe", "#1d4ed8"] },
+    jee: { oscuro: ["#3d2a10", "#ffab40"], claro: ["#fff0d4", "#c2410c"] },
+  };
+  const valorDe = (u, modo) => {
+    if (modo === "participacion") { return u.p ? u.p.pct : null; }
+    if (modo === "jee") { return u.a && u.a.t ? 100 * u.a.j / u.a.t : null; }
+    return null;
+  };
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mezcla = (a, b, t) => {
+    const x = hex(a), y = hex(b);
+    return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
+  };
+  function dominio(unidades) {
+    const v = unidades.map((u) => valorDe(u, estado.modo)).filter((x) => x !== null);
+    if (!v.length) { return { min: 0, max: 0 }; }
+    return { min: estado.modo === "jee" ? 0 : Math.min(...v), max: Math.max(...v) };
+  }
+  function colorDe(u, dom) {
+    if (estado.modo === "primero") { return u.f ? u.f.top[0].c : D.meta.sin_datos; }
+    const v = valorDe(u, estado.modo);
+    if (v === null) { return D.meta.sin_datos; }
+    const [c0, c1] = ESCALAS[estado.modo][raiz.getAttribute("data-tema")];
+    return mezcla(c0, c1, dom.max > dom.min ? (v - dom.min) / (dom.max - dom.min) : 1);
+  }
+
+  function calcular(unidades) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    unidades.forEach((u) => u.g.forEach((pol) => pol.forEach((a) => {
+      for (let i = 0; i < a.length; i += 2) {
+        if (a[i] < x0) { x0 = a[i]; } if (a[i] > x1) { x1 = a[i]; }
+        if (a[i + 1] < y0) { y0 = a[i + 1]; } if (a[i + 1] > y1) { y1 = a[i + 1]; }
+      }
+    })));
+    const k = Math.cos(((y0 + y1) / 2) * Math.PI / 180);
+    const s = 1000 / Math.max((x1 - x0) * k, 1e-9);
+    return { x0, y1, k, s, w: 1000, h: (y1 - y0) * s };
+  }
+  const r1 = (x) => Math.round(x * 10) / 10;
+  function camino(u, b) {
+    let d = "";
+    u.g.forEach((pol) => pol.forEach((a) => {
+      for (let i = 0; i < a.length; i += 2) {
+        d += (i ? "L" : "M") + r1((a[i] - b.x0) * b.k * b.s) + " " + r1((b.y1 - a[i + 1]) * b.s);
+      }
+      d += "Z";
+    }));
+    return d;
+  }
+
+  // tarjeta al pasar el mouse
+  const tarjeta = $("tarjeta");
+  function contenido(u) {
+    tarjeta.textContent = "";
+    tarjeta.appendChild(nodo("strong", "", u.n));
+    if (u.c) { tarjeta.appendChild(nodo("p", "cargo", u.c)); }
+    if (!u.f) {
+      tarjeta.appendChild(nodo("p", "det", "Sin votos registrados todavía."));
+    } else {
+      u.f.top.slice(0, 2).forEach((t, i) => {
+        const fila = nodo("div", "fila" + (i === 0 ? " primero" : ""));
+        fila.appendChild(punto(t.c));
+        fila.appendChild(nodo("span", "nom", t.p));
+        fila.appendChild(nodo("span", "num", fp(t.pct) + " %"));
+        tarjeta.appendChild(fila);
+      });
+      if (u.f.top.length > 1) { tarjeta.appendChild(nodo("p", "det", "Ventaja de " + fp(u.f.margen) + " puntos")); }
+    }
+    if (u.p) {
+      tarjeta.appendChild(nodo("p", "det", "Participación " + fp(u.p.pct) + " %" +
+        (u.p.e ? " · " + fn(u.p.a) + " de " + fn(u.p.e) + " electores" : "")));
+    }
+    if (u.a) {
+      tarjeta.appendChild(nodo("p", "det", "Actas contabilizadas " + fp(100 * u.a.c / u.a.t) + " %" +
+        (u.a.j ? " · " + fn(u.a.j) + " en el JEE" : "")));
+    }
+    if (u.s) { tarjeta.appendChild(nodo("p", "alerta", "No llega al 30 %: posible segunda elección (referencial; lo define el JNE).")); }
+    if (u.d) { tarjeta.appendChild(nodo("p", "pista", "Clic para ver sus " + D.detalle[u.d].unidad)); }
+  }
+  function colocar(x, y) {
+    const w = tarjeta.offsetWidth, h = tarjeta.offsetHeight, m = 14;
+    let l = x + m, t = y + m;
+    if (l + w > window.innerWidth - 8) { l = Math.max(8, x - w - m); }
+    if (t + h > window.innerHeight - 8) { t = Math.max(8, y - h - m); }
+    tarjeta.style.left = l + "px";
+    tarjeta.style.top = t + "px";
+  }
+  const poner = (u, x, y) => { contenido(u); tarjeta.hidden = false; colocar(x, y); };
+  const ocultar = () => { tarjeta.hidden = true; };
+
+  const etiquetaDe = (u) => u.n + ": " + (u.f ? u.f.top[0].p + " " + fp(u.f.top[0].pct) + " %" : "sin datos");
+  function enlazar(g, u) {
+    g.addEventListener("mouseenter", (e) => poner(u, e.clientX, e.clientY));
+    g.addEventListener("mousemove", (e) => colocar(e.clientX, e.clientY));
+    g.addEventListener("mouseleave", ocultar);
+    g.addEventListener("focus", () => { const r = g.getBoundingClientRect(); poner(u, r.left + r.width / 2, r.top + r.height / 2); });
+    g.addEventListener("blur", ocultar);
+    g.addEventListener("pointerdown", (e) => { tipoPuntero = e.pointerType || "mouse"; });
+    g.addEventListener("click", () => {
+      if (!u.d) { return; }
+      if (tipoPuntero === "touch" && tocado !== u.i) { tocado = u.i; return; }  // primer toque: solo la tarjeta
+      tocado = "";
+      abrir(u.d);
+    });
+    g.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && u.d) { e.preventDefault(); abrir(u.d); } });
+  }
+
+  function dibujarMapa() {
+    const v = vistaActual(), svg = $("mapa"), dom = dominio(v.unidades), b = calcular(v.unidades);
+    svg.setAttribute("viewBox", "-6 -6 " + (b.w + 12) + " " + (Math.ceil(b.h) + 12));
+    svg.setAttribute("aria-label", "Mapa de " + v.n);
+    while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+    v.unidades.slice().sort((a, c) => (a.chico ? 1 : 0) - (c.chico ? 1 : 0)).forEach((u) => {
+      const g = document.createElementNS(NS, "g");
+      g.setAttribute("class", "g" + (u.d ? " clic" : ""));
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", u.d ? "button" : "img");
+      g.setAttribute("aria-label", etiquetaDe(u));
+      const d = camino(u, b);
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("class", "u");
+      p.setAttribute("d", d);
+      p.setAttribute("style", "fill:" + colorDe(u, dom));
+      g.appendChild(p);
+      if (u.chico) {  // las regiones diminutas reciben un halo invisible para poder apuntarlas con el mouse
+        const h = document.createElementNS(NS, "path");
+        h.setAttribute("class", "halo");
+        h.setAttribute("d", d);
+        g.appendChild(h);
+      }
+      enlazar(g, u);
+      svg.appendChild(g);
+    });
+    pintarLeyenda(v, dom);
+  }
+
+  function pintarLeyenda(v, dom) {
+    const ley = $("leyenda");
+    ley.textContent = "";
+    if (estado.modo !== "primero") {
+      const caja = nodo("div", "gradiente");
+      const [c0, c1] = ESCALAS[estado.modo][raiz.getAttribute("data-tema")];
+      caja.appendChild(nodo("span", "", fp(dom.min) + " %"));
+      const rampa = nodo("span", "rampa");
+      rampa.style.background = "linear-gradient(to right, " + c0 + ", " + c1 + ")";
+      caja.appendChild(rampa);
+      caja.appendChild(nodo("span", "", fp(dom.max) + " %"));
+      ley.appendChild(caja);
+      ley.appendChild(nodo("span", "", estado.modo === "jee" ? "% de las actas enviadas al JEE" : "% de electores que asistieron"));
+      if (v.unidades.some((u) => valorDe(u, estado.modo) === null)) {
+        const s = nodo("span"); s.appendChild(punto(D.meta.sin_datos)); s.appendChild(document.createTextNode("Sin datos")); ley.appendChild(s);
+      }
+      return;
+    }
+    const cuenta = {}, lista = [];
+    let otros = false, sin = false;
+    v.unidades.forEach((u) => {
+      if (!u.f) { sin = true; return; }
+      const t = u.f.top[0];
+      if (t.c === D.meta.otros) { otros = true; return; }
+      if (!cuenta[t.p]) { cuenta[t.p] = { p: t.p, c: t.c, n: 0 }; lista.push(cuenta[t.p]); }
+      cuenta[t.p].n += 1;
+    });
+    lista.sort((a, c) => c.n - a.n || (a.p < c.p ? -1 : 1));
+    if (otros) { lista.push({ p: "Otros partidos y movimientos", c: D.meta.otros }); }
+    if (sin) { lista.push({ p: "Sin datos", c: D.meta.sin_datos }); }
+    lista.forEach((e) => {
+      const s = nodo("span");
+      s.appendChild(punto(e.c));
+      s.appendChild(document.createTextNode(e.p));
+      ley.appendChild(s);
+    });
+  }
+
+  function pintarModos() {
+    const cont = $("modos"), v = vistaActual();
+    cont.textContent = "";
+    if (estado.modo !== "primero" && !v.unidades.some((u) => valorDe(u, estado.modo) !== null)) { estado.modo = "primero"; }
+    MODOS.forEach(([k, n]) => {
+      const b = nodo("button", "chip", n);
+      b.type = "button";
+      b.disabled = k !== "primero" && !v.unidades.some((u) => valorDe(u, k) !== null);
+      b.setAttribute("aria-pressed", String(k === estado.modo));
+      b.addEventListener("click", () => { estado.modo = k; pintarModos(); dibujarMapa(); });
+      cont.appendChild(b);
+    });
+  }
+
+  // ---- tabla
+  const COLUMNAS = [["n", "Nombre", false], ["lider", "Primer lugar", false], ["pct1", "%", true], ["ventaja", "Ventaja", true],
+    ["part", "Participación", true], ["actas", "Actas", true], ["jee", "En el JEE", true]];
+  const fila = (u) => ({
+    u, n: u.n,
+    lider: u.f ? u.f.top[0].p : null,
+    pct1: u.f ? u.f.top[0].pct : null,
+    ventaja: u.f && u.f.top.length > 1 ? u.f.margen : null,
+    part: u.p ? u.p.pct : null,
+    actas: u.a && u.a.t ? 100 * u.a.c / u.a.t : null,
+    jee: u.a ? u.a.j : null,
+  });
+  function filasVisibles() {
+    const q = sinTildes(estado.filtro.trim());
+    const filas = vistaActual().unidades.map(fila).filter((f) => !q || sinTildes(f.n).includes(q));
+    const k = estado.orden, signo = estado.asc ? 1 : -1;
+    return filas.sort((a, b) => {
+      if (a[k] === null && b[k] === null) { return 0; }
+      if (a[k] === null) { return 1; }
+      if (b[k] === null) { return -1; }
+      return typeof a[k] === "string" ? signo * a[k].localeCompare(b[k], "es") : signo * (a[k] - b[k]);
+    });
+  }
+  function pintarTabla() {
+    const t = $("tabla");
+    t.textContent = "";
+    t.appendChild(nodo("caption", "sr", "Resultados de " + vistaActual().n));
+    const cab = nodo("tr");
+    COLUMNAS.forEach(([k, n, num]) => {
+      const th = nodo("th", num ? "n" : "");
+      th.setAttribute("scope", "col");
+      if (estado.orden === k) { th.setAttribute("aria-sort", estado.asc ? "ascending" : "descending"); }
+      const b = nodo("button", "", n);
+      b.type = "button";
+      b.addEventListener("click", () => {
+        if (estado.orden === k) { estado.asc = !estado.asc; } else { estado.orden = k; estado.asc = k === "n" || k === "lider"; }
+        pintarTabla();
+      });
+      th.appendChild(b);
+      cab.appendChild(th);
+    });
+    const thead = nodo("thead");
+    thead.appendChild(cab);
+    t.appendChild(thead);
+    const cuerpo = nodo("tbody");
+    const filas = filasVisibles();
+    if (!filas.length) {
+      const tr = nodo("tr"), td = nodo("td", "", "Ninguna coincidencia.");
+      td.colSpan = COLUMNAS.length;
+      tr.appendChild(td);
+      cuerpo.appendChild(tr);
+    }
+    filas.forEach((f) => {
+      const tr = nodo("tr");
+      const tdn = nodo("td");
+      if (f.u.d) {
+        const b = nodo("button", "", f.n);
+        b.type = "button";
+        b.addEventListener("click", () => abrir(f.u.d));
+        tdn.appendChild(b);
+      } else { tdn.textContent = f.n; }
+      tr.appendChild(tdn);
+      const tdl = nodo("td");
+      if (f.lider !== null) { tdl.appendChild(punto(f.u.f.top[0].c)); tdl.appendChild(document.createTextNode(f.lider)); } else { tdl.textContent = "—"; }
+      tr.appendChild(tdl);
+      const num = (v, texto) => nodo("td", "n", v === null ? "—" : texto);
+      tr.appendChild(num(f.pct1, f.pct1 === null ? "" : fp(f.pct1) + " %"));
+      tr.appendChild(num(f.ventaja, f.ventaja === null ? "" : fp(f.ventaja) + " pp"));
+      const tdp = num(f.part, f.part === null ? "" : fp(f.part) + " %");
+      if (f.part !== null) {
+        const barrita = nodo("span", "barrita"), i = document.createElement("i");
+        i.style.width = Math.min(100, f.part) + "%";
+        barrita.appendChild(i);
+        tdp.appendChild(barrita);
+      }
+      tr.appendChild(tdp);
+      tr.appendChild(num(f.actas, f.actas === null ? "" : fp(f.actas) + " %"));
+      tr.appendChild(num(f.jee, f.jee === null ? "" : fn(f.jee)));
+      cuerpo.appendChild(tr);
+    });
+    t.appendChild(cuerpo);
+  }
+
+  // ---- descarga CSV de lo que se ve en la tabla
+  const celda = (v) => {
+    const s = v === null || v === undefined ? "" : String(v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  function descargarCsv() {
+    const cab = ["Nombre", "Primer lugar", "% primer lugar", "Segundo lugar", "% segundo lugar", "Ventaja (puntos)",
+      "Participacion %", "Electores habiles", "Asistentes", "Actas totales", "Actas contabilizadas", "Actas en el JEE", "Actas pendientes"];
+    const filas = filasVisibles().map((f) => {
+      const u = f.u, a = u.a || {}, p = u.p || {};
+      const top = u.f ? u.f.top : [];
+      return [u.n, top[0] ? top[0].p : "", top[0] ? top[0].pct : "", top[1] ? top[1].p : "", top[1] ? top[1].pct : "",
+        u.f && top.length > 1 ? u.f.margen : "", p.pct, p.e, p.a, a.t, a.c, a.j, a.p];
+    });
+    const texto = "\ufeff" + [cab].concat(filas).map((r) => r.map(celda).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([texto], { type: "text/csv;charset=utf-8" }));
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = "erm2026_" + (estado.vista || "regiones") + ".csv";
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // ---- navegacion: #<codigo de region> abre el detalle; sin hash, la vista nacional
+  function pintarExplorador() {
+    const v = vistaActual();
+    $("ruta").textContent = estado.vista ? "Perú › " + v.n + " · " + v.sub : "Perú · " + v.sub;
+    $("volver").hidden = !estado.vista;
+    pintarModos();
+    dibujarMapa();
+    pintarTabla();
+  }
+  function mostrar(codigo) {
+    const cod = codigo && D.detalle[codigo] ? codigo : "";
+    if (cod === estado.vista && $("mapa").firstChild) { return; }
+    estado.vista = cod;
+    estado.filtro = "";
+    $("buscar").value = "";
+    ocultar();
+    pintarExplorador();
+    document.title = (cod ? D.detalle[cod].n + " · " : "") + "ERM2026 · Conteo de ONPE";
+  }
+  function abrir(codigo) { location.hash = codigo; mostrar(codigo); }
+  function inicio() { location.hash = ""; mostrar(""); }
+  $("volver").addEventListener("click", inicio);
+  $("buscar").addEventListener("input", (e) => { estado.filtro = e.target.value; pintarTabla(); });
+  $("csv").addEventListener("click", descargarCsv);
+  window.addEventListener("hashchange", () => mostrar(location.hash.replace(/^#/, "")));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && estado.vista) { inicio(); } });
+
+  // ---- acerca de los datos
+  function pintarAcerca() {
+    const cont = $("acerca-cuerpo"), P = D.participacion;
+    const bloque = (titulo, texto) => {
+      const d = nodo("div");
+      d.appendChild(nodo("h3", "", titulo));
+      d.appendChild(nodo("p", "", texto));
+      cont.appendChild(d);
+    };
+    bloque("Fuente", "Resultados y avance de actas: portal de resultados de ONPE (endpoints públicos), con el último corte de cada distrito. Participación: sección de participación ciudadana de ONPE.");
+    bloque("Cortes", "Conteo: datos al " + D.meta.corte_conteo_texto + ". Participación: " + (P ? "captura del " + P.captura_texto : "sin datos") + ". Página generada el " + D.meta.generado.slice(0, 16).replace("T", " ") + ".");
+    bloque("Cómo se calcula", "Los votos de cada región o provincia suman los votos válidos de sus distritos. El primer lugar es el que va primero en votos válidos de agrupaciones políticas (sin blancos ni nulos). Lima (región) reúne los distritos de Lima que eligen gobernador, es decir, todos menos los de la provincia de Lima. Lima Metropolitana usa el voto para alcalde provincial.");
+    bloque("Marca del 30 %", "Para gobernador regional, el primer lugar necesita al menos 30 % de los votos válidos para ganar sin segunda elección. La marca es informativa; la lista oficial la define el JNE.");
+    bloque("Participación", "Asistentes y ausentes se calculan sobre los electores hábiles y solo consideran las actas contabilizadas. En los distritos de Lima Metropolitana solo hay el porcentaje de participación, sin cantidades.");
+    bloque("Glosario", "JEE: Jurado Electoral Especial, que resuelve las actas observadas o impugnadas. Acta contabilizada: acta cuyos votos ya se sumaron al resultado. Ventaja: diferencia, en puntos porcentuales, entre el primer y el segundo lugar.");
+    bloque("Límites", "Son resultados parciales y no oficiales: no sustituyen a los de ONPE ni a los del JNE. Los contornos están simplificados para visualizar, no para medir superficies. La página no hace proyecciones.");
+    D.meta.avisos.forEach((a) => bloque("Aviso", a));
+    const e = nodo("p", "", "Código y datos de ejemplo: ");
+    const a = nodo("a", "", D.meta.repo);
+    a.href = "https://" + D.meta.repo;
+    e.appendChild(a);
+    cont.appendChild(e);
+  }
+
+  pintarAvance();
+  pintarParticipacion();
+  pintarResumen();
+  pintarAcerca();
+  mostrar(location.hash.replace(/^#/, ""));
+})();
+</script>
+</body>
+</html>

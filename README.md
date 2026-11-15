@@ -97,6 +97,7 @@ python -m erm2026.poller --departamento cusco                                   
 python -m erm2026.validar --departamento cusco                                   # compara con los totales oficiales
 python -m erm2026.analytics --cargo provincial                                   # consolida y resume un cargo
 python -m erm2026.participacion                                                  # participación ciudadana por departamento y provincia (--solo-departamentos: más rápido)
+python analisis/dashboard.py                                                     # página interactiva del conteo (escribe analisis/salidas/04_dashboard.html)
 ```
 
 Los comandos también existen como `erm2026-poller`, `erm2026-validar`, `erm2026-analytics` y `erm2026-participacion`. Por defecto el poller
@@ -137,7 +138,7 @@ Esta carpeta está ignorada por git, salvo `data/ejemplo`, `data/geo` y el catá
 
 ```text
 erm2026/            paquete: constantes, ubigeos, snapshots, cliente_onpe, validadores, geo, poller, validar, analytics, participacion
-analisis/           scripts de análisis (avance_actas, margenes, mapa_jee_lima, mapa_nacional, construir_mapa_base) y salidas/ con los resultados versionados
+analisis/           scripts de análisis (avance_actas, margenes, mapa_jee_lima, mapa_nacional, construir_mapa_base, dashboard) y salidas/ con los resultados versionados
 data/ejemplo/       muestra de datos reales (Lima provincia) para ejecutar los análisis sin red
 data/geo/           GeoJSON de ONPE de la provincia de Lima y mapa base nacional (peru_base.geojson, 26 regiones; se regenera con analisis/construir_mapa_base.py)
 tests/              pruebas sin red; tests/fixtures guarda respuestas reales de ONPE
