@@ -1,27 +1,29 @@
-"""Analisis 4 (dashboard) - Pagina interactiva del conteo de las ERM2026: avance, participacion, mapa y detalle.
+"""Analisis 4 (dashboard) - Pagina interactiva del conteo de las ERM2026: avance, participacion, mapa y tarjetas.
 
 Uso (desde la carpeta del proyecto, con el venv activo):
     python analisis/dashboard.py                    # escribe analisis/salidas/04_dashboard.html
     python analisis/dashboard.py --salida otra/carpeta
+    python analisis/dashboard.py --salida docs --nombre index.html   # pagina para GitHub Pages (carpeta docs)
 
-Que genera: UN archivo HTML autocontenido (sin red ni librerias) que se abre con doble clic en el navegador y se puede
-publicar tal cual (por ejemplo, con GitHub Pages). Tiene tema oscuro y claro, y estas secciones:
-  * Avance del conteo por cargo: actas contabilizadas, enviadas al JEE y pendientes (el cargo provincial coincide con la
-    cabecera de ONPE: 89.935 actas).
-  * Participacion ciudadana: electores habiles, asistentes y ausentes (data/participacion, ver erm2026.participacion).
-  * Resumen: partidos que lideran mas regiones, resultados ajustados, primer lugar bajo el 30 % y donde quedan actas en
-    el JEE. No hay proyecciones: solo lo que falta por contar.
-  * Explorador: mapa que se pinta por primer lugar, participacion o actas en el JEE; tarjeta al pasar el mouse; clic en
-    una region para ver sus provincias (Lima Metropolitana: sus distritos); lista ordenable con buscador y descarga CSV.
-  * Acerca de los datos: fuentes, cortes, metodologia y limitaciones.
+Que genera: UN archivo HTML autocontenido (sin red, sin tipografias ni mapas externos) que se abre con doble clic en el
+navegador y se puede publicar tal cual (por ejemplo, con GitHub Pages). Tiene tema claro y oscuro, y estas secciones:
+  * Estado del conteo: actas contabilizadas, enviadas al JEE y pendientes por cargo (el cargo provincial coincide con
+    la cabecera de ONPE: 89.935 actas) y participacion ciudadana (data/participacion, ver erm2026.participacion).
+  * Hallazgos clave: partido que lidera mas circunscripciones, eleccion mas renida, victoria mas holgada, blancos y
+    nulos, actas en el JEE y primeros lugares bajo el 30 %. No hay proyecciones: solo lo que falta por contar.
+  * Mapa nacional (geografico o cartograma) que se pinta por primer lugar, participacion o actas en el JEE; clic en una
+    region para ver sus provincias (Lima Metropolitana: sus distritos) y filtrar las tarjetas; panel con el % de votos
+    frente al % de circunscripciones que lidera cada partido.
+  * Explorador de tarjetas por circunscripcion: gobernador regional (umbral del 30 %), alcalde provincial y alcalde
+    distrital, con buscador, orden, expediente y descarga CSV y JSON.
 
 Reglas de honestidad de los datos (las mismas que mapa_nacional.py):
   * Son resultados PARCIALES: el ultimo snapshot de cada distrito. El conteo y la participacion llevan cada uno su
-    propio corte y la pagina lo dice; no se mezclan sin avisar.
+    propio corte y la pagina lo dice; no se mezclan sin avisar. No hay datos de escanos ni de regidores.
   * Los votos se reutilizan de mapa_nacional.py (resumen_region, paleta de partidos): el dashboard y el mapa estatico
-    dicen lo mismo. Las provincias suman los votos regionales de sus distritos; Lima (region) no incluye la provincia de
-    Lima; Lima Metropolitana usa el voto para alcalde provincial.
-  * La participacion sale de data/participacion (ONPE, con su verificacion). Si falta, la pagina lo avisa.
+    dicen lo mismo. Las provincias del mapa suman los votos regionales de sus distritos; Lima (region) no incluye la
+    provincia de Lima; Lima Metropolitana usa el voto para alcalde provincial.
+  * Blancos y nulos = votos emitidos - votos validos de los totales de ONPE de cada distrito.
   * Los poligonos se simplifican (provincias unos 200 m, distritos de Lima unos 50 m): sirven para ver, no para medir.
 
 La interfaz (HTML, CSS y JavaScript) vive en analisis/plantilla_dashboard.html; este script solo calcula los datos.
@@ -49,7 +51,8 @@ from erm2026.ubigeos import normalizar6
 PLANTILLA = Path(__file__).with_name("plantilla_dashboard.html")
 SALIDA = f"{mapa_nacional.PREFIJO}dashboard.html"
 MARCADOR = "__DATOS__"
-ESQUEMA = 1
+ESQUEMA = 2
+TOP = 5  # organizaciones que se listan por circunscripcion; el resto va agrupado en "otras"
 TOL_PROVINCIA = 0.002  # grados (unos 200 m)
 TOL_DISTRITO = 0.0005  # grados (unos 50 m): los distritos de Lima son pequenos
 UMBRAL_CHICO = 1.0  # grados: una region cuyo lado mayor es menor a esto recibe un halo para poder apuntarla
@@ -59,6 +62,7 @@ ETIQUETAS_CARGO = {
     "consejero": "Consejero regional",
     "distrital": "Alcalde distrital",
 }
+NIVELES = {"R": "regional", "P": "provincial", "D": "distrital"}  # nivel de una tarjeta -> cargo
 
 
 # --------------------------------------------------------------------------- geometria
@@ -112,19 +116,50 @@ def actas(snaps: list[dict]) -> dict | None:
     }
 
 
+def es_registro_nulo(snap: dict | None) -> bool:
+    """True si ONPE publica a todos los electores como votos nulos (100 % de actas, 0 validos): no es una votacion real."""
+    t = (snap or {}).get("totales", {})
+    emitidos = int(t.get("totalVotosEmitidos") or 0)
+    if not emitidos or int(t.get("totalVotosValidos") or 0) or float(t.get("actasContabilizadas") or 0) < 100:
+        return False
+    ps = snap.get("participantes") or []
+    return (
+        bool(ps)
+        and ps[0].get("nombreAgrupacionPolitica") == "VOTOS NULOS"
+        and int(ps[0].get("totalVotosValidos") or 0) == emitidos
+    )
+
+
+def votos_emitidos(snaps: list[dict]) -> tuple[int, float | None]:
+    """(votos emitidos, % de blancos y nulos) de un grupo de distritos; el % es None si faltan los totales."""
+    emitidos = validos = 0
+    for s in snaps:
+        if es_registro_nulo(s):
+            continue
+        t = s.get("totales", {})
+        emitidos += int(t.get("totalVotosEmitidos") or 0)
+        validos += int(t.get("totalVotosValidos") or 0)
+    if not emitidos or not validos or validos > emitidos:
+        return emitidos, None
+    return emitidos, round(100 * (emitidos - validos) / emitidos, 2)
+
+
 def ficha(res: dict | None) -> dict | None:
-    """Resumen de votos de una unidad: tres primeros, ventaja y actas contabilizadas. None si no hay votos."""
+    """Resumen de votos de una unidad: las TOP primeras organizaciones, el resto agrupado, ventaja y actas."""
     if not res:
         return None
     ranking = res["ranking"]
     top = []
-    for fila in ranking[:3]:
+    for fila in ranking[:TOP]:
         corto, color = mapa_nacional.estilo_partido(fila["agrupacion"])
-        top.append({"p": corto, "c": color, "pct": round(fila["pct"], 2)})
+        top.append({"p": corto, "c": color, "pct": round(fila["pct"], 2), "v": fila["votos"]})
+    resto = ranking[TOP:]
+    otros = {"pct": round(sum(f["pct"] for f in resto), 2), "v": sum(f["votos"] for f in resto)} if resto else None
     margen = ranking[0]["pct"] - ranking[1]["pct"] if len(ranking) > 1 else ranking[0]["pct"]
     total = res["actas_totales"]
     return {
         "top": top,
+        "otros": otros,
         "margen": round(margen, 2),
         "votos": res["votos_validos"],
         "actas": round(100 * res["actas_contabilizadas"] / total, 2) if total else None,
@@ -139,6 +174,14 @@ def ficha_participacion(u: dict | None) -> dict | None:
     return {"e": u["electores"], "a": u["asistentes"], "x": u["ausentes"], "pct": u["pct_asistentes"]}
 
 
+def participacion_distrito(snap: dict | None) -> dict | None:
+    """De un distrito solo hay el porcentaje de participacion que publican sus actas, sin cantidades."""
+    if es_registro_nulo(snap):
+        return None
+    pct = (snap or {}).get("totales", {}).get("participacionCiudadana")
+    return {"e": None, "a": None, "x": None, "pct": float(pct)} if isinstance(pct, int | float) else None
+
+
 def unidad(
     codigo: str,
     nombre: str,
@@ -149,16 +192,24 @@ def unidad(
     cargo: str | None = None,
     part: dict | None = None,
     act: dict | None = None,
+    snaps: list[dict] | None = None,
+    abrev: str | None = None,
 ) -> dict:
+    """Unidad del mapa (region, provincia o distrito): geometria, votos, participacion, actas y blancos y nulos."""
     minx, miny, maxx, maxy = g.bounds
+    emitidos, bn = votos_emitidos(snaps) if snaps else (0, None)
     return {
         "i": codigo,
         "n": nombre,
+        "ab": abrev,
         "c": cargo,
         "g": anillos(g, decimales),
         "f": ficha(res),
         "p": part,
         "a": act,
+        "em": emitidos or None,
+        "bn": bn,
+        "nr": bool(snaps) and all(es_registro_nulo(x) for x in snaps),
         "d": detalle,
         "s": False,
         "chico": max(maxx - minx, maxy - miny) < UMBRAL_CHICO,
@@ -197,7 +248,8 @@ def detalle_provincias(codigo: str, nombre: str, geo: dict, grupos: dict, part_p
         nom = mapa_nacional.titulo(str(f["properties"].get("PROVINCIA") or pid))
         snaps = grupos.get(pid, [])
         part = ficha_participacion(part_provincias.get(pid))
-        unidades.append(unidad(pid, nom, g, 3, mapa_nacional.resumen_region(snaps), None, None, part, actas(snaps)))
+        res = mapa_nacional.resumen_region(snaps)
+        unidades.append(unidad(pid, nom, g, 3, res, None, None, part, actas(snaps), snaps))
     if len(unidades) < 2:
         return None
     nota = " (sin la provincia de Lima)" if codigo == mapa_nacional.LIMA_REGION else ""
@@ -215,16 +267,90 @@ def detalle_distritos_lima(nombre: str, geo: dict, snapshots: dict[tuple[str, st
             continue
         snap = snapshots.get(("provincial", did))
         res = mapa_nacional.resumen_region([snap]) if snap else None
-        pct = (snap or {}).get("totales", {}).get("participacionCiudadana")
-        part = {"e": None, "a": None, "x": None, "pct": float(pct)} if isinstance(pct, int | float) else None
         nom = mapa_nacional.titulo(str(f["properties"].get("DISTRITO") or did))
-        unidades.append(unidad(did, nom, g, 4, res, None, None, part, actas([snap]) if snap else None))
+        part = participacion_distrito(snap)
+        unidades.append(
+            unidad(did, nom, g, 4, res, None, None, part, actas([snap]) if snap else None, [snap] if snap else None)
+        )
     if len(unidades) < 2:
         return None
     return {"n": nombre, "sub": "Distritos · alcalde provincial", "unidad": "distritos", "unidades": unidades}
 
 
-# --------------------------------------------------------------------------- resumen y textos
+# --------------------------------------------------------------------------- tarjetas por circunscripcion
+
+
+def region_de_ubigeo(ubigeo: str) -> str:
+    """Region del mapa a la que pertenece un distrito, sea cual sea el cargo: Lima Metropolitana o su departamento."""
+    if ubigeo[:4] == mapa_nacional.LIMA_METROPOLITANA[:4]:
+        return mapa_nacional.LIMA_METROPOLITANA
+    return ubigeo[:2] + "0000"
+
+
+def tarjeta(nivel: str, codigo: str, nombre: str, region: str, nombre_region: str, snaps: list[dict], part, **extra):
+    """Tarjeta de una circunscripcion (R regional, P provincial, D distrital); None si aun no tiene votos."""
+    res = mapa_nacional.resumen_region(snaps)
+    if not res:
+        return None
+    emitidos, bn = votos_emitidos(snaps)
+    return {
+        "id": f"{nivel}{codigo}",
+        "nv": nivel,
+        "reg": region,
+        "r": nombre_region,
+        "n": nombre,
+        "f": ficha(res),
+        "a": actas(snaps),
+        "p": part,
+        "em": emitidos or None,
+        "bn": bn,
+        "nr": all(es_registro_nulo(x) for x in snaps),
+        "dist": len(snaps),
+        "s": nivel == "R" and bool(mapa_nacional.va_a_segunda_eleccion(region, res)),
+        "prov": None,
+        "dis": None,
+        **extra,
+    }
+
+
+def tarjetas(base: dict, snapshots: dict[tuple[str, str], dict], part: dict | None) -> list[dict]:
+    """Una tarjeta por gobernador regional, alcalde provincial y alcalde distrital con votos, en orden estable."""
+    orden = {f["properties"]["codigo"]: i for i, f in enumerate(base["features"])}
+    nombres = {f["properties"]["codigo"]: f["properties"]["nombre"] for f in base["features"]}
+    part_regiones = participacion.regiones(part) if part else {}
+    part_provincias = part["provincias"] if part else {}
+    regionales: dict[str, list[dict]] = defaultdict(list)
+    provinciales: dict[str, list[dict]] = defaultdict(list)
+    distritales: list[tuple[str, dict]] = []
+    for (cargo, ubigeo), snap in snapshots.items():
+        if cargo == "regional" and ubigeo[:4] != mapa_nacional.LIMA_METROPOLITANA[:4]:
+            regionales[ubigeo[:2] + "0000"].append(snap)
+        elif cargo == "provincial":
+            provinciales[ubigeo[:4] + "00"].append(snap)
+        elif cargo == "distrital":
+            distritales.append((ubigeo, snap))
+
+    salida = []
+    for reg, snaps in regionales.items():
+        nombre = nombres.get(reg, reg)
+        salida.append(tarjeta("R", reg, nombre, reg, nombre, snaps, ficha_participacion(part_regiones.get(reg))))
+    for prov, snaps in provinciales.items():
+        reg = region_de_ubigeo(prov)
+        nombre = mapa_nacional.titulo(str(snaps[0]["meta"].get("provincia") or prov))
+        part_p = ficha_participacion(part_provincias.get(prov))
+        salida.append(tarjeta("P", prov, nombre, reg, nombres.get(reg, reg), snaps, part_p, prov=prov))
+    for ubigeo, snap in distritales:
+        reg, prov = region_de_ubigeo(ubigeo), ubigeo[:4] + "00"
+        nombre = mapa_nacional.titulo(str(snap["meta"].get("distrito") or ubigeo))
+        part_d = participacion_distrito(snap)
+        salida.append(tarjeta("D", ubigeo, nombre, reg, nombres.get(reg, reg), [snap], part_d, prov=prov, dis=ubigeo))
+    salida = [t for t in salida if t]
+    rango = {"R": 0, "P": 1, "D": 2}
+    salida.sort(key=lambda t: (rango[t["nv"]], orden.get(t["reg"], 999), t["prov"] or "", t["n"]))
+    return salida
+
+
+# --------------------------------------------------------------------------- textos y bloques
 
 
 def fecha_texto(iso: str | None) -> str:
@@ -245,32 +371,34 @@ def avance(snapshots: dict[tuple[str, str], dict]) -> dict[str, dict]:
     return salida
 
 
-def resumen(unidades: list[dict]) -> dict:
-    """Tarjetas del resumen general: partidos que lideran mas regiones, ajustados, bajo el 30 % y actas en el JEE."""
-    lideres: dict[tuple[str, str], list[str]] = {}
-    ajustadas = segunda = sin_datos = 0
-    for u in unidades:
-        f = u["f"]
-        if not f:
-            sin_datos += 1
+def aviso_registros_nulos(snapshots: dict[tuple[str, str], dict]) -> str | None:
+    """Aviso con los distritos cuyo ultimo registro es todo nulo, con sus cargos; None si no hay ninguno."""
+    por_distrito: dict[str, dict] = {}
+    for (cargo, ubigeo), snap in snapshots.items():
+        if not es_registro_nulo(snap):
             continue
-        top = f["top"][0]
-        nombre = "Otros partidos y movimientos" if top["c"] == mapa_nacional.OTROS else top["p"]
-        lideres.setdefault((nombre, top["c"]), []).append(u["n"])
-        ajustadas += f["cerrado"]
-        segunda += bool(u["s"])
-    partidos = [{"p": p, "c": c, "n": len(r), "r": sorted(r)} for (p, c), r in lideres.items()]
-    partidos.sort(key=lambda x: (x["c"] == mapa_nacional.OTROS, -x["n"], x["p"]))
-    jee = [{"n": u["n"], "j": u["a"]["j"], "t": u["a"]["t"]} for u in unidades if u["a"] and u["a"]["j"] > 0]
-    jee.sort(key=lambda x: (-x["j"], x["n"]))
-    return {
-        "partidos": partidos,
-        "ajustadas": ajustadas,
-        "segunda_eleccion": segunda,
-        "sin_datos": sin_datos,
-        "regiones": len(unidades),
-        "jee": jee[:5],
-    }
+        meta = snap.get("meta", {})
+        d = por_distrito.setdefault(
+            ubigeo,
+            {
+                "n": mapa_nacional.titulo(str(meta.get("distrito") or ubigeo)),
+                "p": mapa_nacional.titulo(str(meta.get("provincia") or "")),
+                "d": mapa_nacional.titulo(str(meta.get("departamento") or "")),
+                "cargos": [],
+            },
+        )
+        d["cargos"].append(ETIQUETAS_CARGO.get(cargo, cargo))
+    if not por_distrito:
+        return None
+    partes = [
+        f"{d['n']} ({d['p']}, {d['d']}): {', '.join(sorted(d['cargos']))}"
+        for _, d in sorted(por_distrito.items(), key=lambda kv: (kv[1]["d"], kv[1]["p"], kv[1]["n"]))
+    ]
+    return (
+        "ONPE publica con todos los votos como nulos y sin votos validos (no se cuentan en los totales): "
+        + "; ".join(partes)
+        + "."
+    )
 
 
 def bloque_participacion(datos: dict | None) -> dict | None:
@@ -295,10 +423,10 @@ def construir(
     part: dict | None = None,
     ahora: datetime | None = None,
 ) -> dict:
-    """Datos de la pagina: vista nacional, detalle por region, avance, participacion y resumen. No toca el disco."""
+    """Datos de la pagina: mapa nacional, detalle por region, tarjetas, avance y participacion. No toca el disco."""
     resultados = mapa_nacional.resultados_por_region(base, snapshots)
     grupos_prov = grupos_por_provincia(snapshots)
-    act_region = {r: actas(s) for r, s in grupos_por_region(snapshots).items()}
+    grupos_reg = grupos_por_region(snapshots)
     part_regiones = participacion.regiones(part) if part else {}
     part_provincias = part["provincias"] if part else {}
 
@@ -317,6 +445,7 @@ def construir(
     unidades = []
     for f in base["features"]:
         codigo, res = f["properties"]["codigo"], resultados.get(f["properties"]["codigo"])
+        snaps = grupos_reg.get(codigo, [])
         cargo = "Alcalde provincial" if codigo == mapa_nacional.LIMA_METROPOLITANA else "Gobernador regional"
         u = unidad(
             codigo,
@@ -327,7 +456,9 @@ def construir(
             codigo if codigo in detalles else None,
             cargo,
             ficha_participacion(part_regiones.get(codigo)),
-            act_region.get(codigo),
+            actas(snaps),
+            snaps,
+            f["properties"].get("abrev"),
         )
         u["s"] = bool(res) and mapa_nacional.va_a_segunda_eleccion(codigo, res)
         unidades.append(u)
@@ -339,6 +470,9 @@ def construir(
     for cargo, a in avances.items():
         if a["c"] + a["j"] + a["p"] != a["t"]:
             avisos.append(f"{ETIQUETAS_CARGO[cargo]}: contabilizadas, JEE y pendientes no suman el total de actas.")
+    nulos = aviso_registros_nulos(snapshots)
+    if nulos:
+        avisos.append(nulos)
     bloque = bloque_participacion(part)
     if bloque and not bloque["verificada"]:
         avisos.append("La participacion descargada no coincide con los totales de ONPE (ver verificacion).")
@@ -359,9 +493,9 @@ def construir(
         "cargos": [{"k": c, "n": ETIQUETAS_CARGO[c]} for c in CARGOS],
         "avance": avances,
         "participacion": bloque,
-        "resumen": resumen(unidades),
         "nacional": {"n": "Perú", "sub": "Primer lugar por región", "unidades": unidades},
         "detalle": detalles,
+        "tarjetas": tarjetas(base, snapshots, part),
     }
 
 
@@ -408,6 +542,7 @@ def main(argv=None) -> int:
     ap.add_argument("--data-dir", default="data")
     ap.add_argument("--geojson", default=None, help="por defecto <data-dir>/geo/peru_base.geojson")
     ap.add_argument("--salida", type=Path, default=DIR_SALIDAS, help="carpeta donde escribe el HTML")
+    ap.add_argument("--nombre", default=SALIDA, help=f"nombre del archivo HTML (por defecto {SALIDA})")
     args = ap.parse_args(argv)
 
     data_dir = Path(args.data_dir)
@@ -433,13 +568,15 @@ def main(argv=None) -> int:
     part, aviso_part = elegir_participacion(data_dir)
 
     datos = construir(base, snapshots, geo_deptos, geo_lima, part)
-    ruta = args.salida / SALIDA
+    ruta = args.salida / args.nombre
     escribir_html(datos, ruta)
     meta = datos["meta"]
     print(
         f"Regiones: {len(datos['nacional']['unidades'])} | con detalle: {len(datos['detalle'])} | "
         f"conteo al {meta['corte_conteo_texto']}"
     )
+    por_nivel = {n: sum(1 for t in datos["tarjetas"] if t["nv"] == n) for n in NIVELES}
+    print(f"Tarjetas: {por_nivel['R']} regionales, {por_nivel['P']} provinciales, {por_nivel['D']} distritales")
     for cargo, a in datos["avance"].items():
         print(
             f"  {ETIQUETAS_CARGO[cargo]:<20} {a['t']:>7,} actas | JEE {a['j']:>4} | pendientes {a['p']:>4} | {a['corte_texto']}"

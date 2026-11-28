@@ -1,232 +1,463 @@
 <!doctype html>
-<html lang="es" data-tema="oscuro">
+<html lang="es" data-tema="claro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ERM2026 · Conteo de ONPE</title>
+<title>ERM2026 · Mapa y resultados del conteo de ONPE</title>
 <!--
   Plantilla de analisis/dashboard.py: ese script reemplaza el marcador que hay dentro del <script> de datos
-  (y solo ahi) por los resultados ya calculados y escribe un HTML autocontenido, sin red ni librerias.
-  Aqui solo vive la interfaz; los numeros se calculan en Python.
+  (y solo ahi) por los resultados ya calculados y escribe un HTML autocontenido: sin red, sin tipografias externas
+  y sin mapas de terceros. Aqui solo vive la interfaz; los numeros se calculan en Python.
 -->
 <style>
-  :root, :root[data-tema="oscuro"] {
-    color-scheme: dark; --fondo: #0d1117; --panel: #151b23; --panel2: #1b2330; --linea: #28313d; --tinta: #e6edf3;
-    --gris: #9aa7b4; --acento: #58a6ff; --aus: #5b6b7d; --jee: #ffab40; --ok: #3fb68b; --alerta: #e3b341;
+  :root, :root[data-tema="claro"] {
+    color-scheme: light;
+    --bg: #F7F7F4; --surface: #FFFFFF; --surface-alt: #F1F1EC; --ink: #121212; --ink-secondary: #52524D;
+    --ink-muted: #6F6F68; --line: #E2E2DC; --line-strong: #C4C4BC; --map-empty: #E4E4DE; --map-stage: #F4F6F8;
+    --ok-bg: #ECFDF5; --ok-fg: #065F46; --warn-bg: #FFFBEB; --warn-fg: #92400E; --info-bg: #EFF6FF; --info-fg: #1E40AF;
+    --accent: #1D4ED8; --jee: #C2410C; --aus: #B4B4AC; --tip-bg: rgba(18, 18, 18, 0.94); --tip-fg: #FFFFFF;
+    --shadow-sm: 0 1px 2px rgba(18, 18, 18, 0.04); --shadow-md: 0 8px 24px rgba(18, 18, 18, 0.08);
   }
-  :root[data-tema="claro"] {
-    color-scheme: light; --fondo: #f6f4ef; --panel: #ffffff; --panel2: #f0ede6; --linea: #e2dcd0; --tinta: #1f2328;
-    --gris: #59636e; --acento: #1d5fd1; --aus: #aab2bb; --jee: #c2410c; --ok: #1a7f5a; --alerta: #9a6700;
+  :root[data-tema="oscuro"] {
+    color-scheme: dark;
+    --bg: #0E1116; --surface: #161B22; --surface-alt: #1D242D; --ink: #E8EDF3; --ink-secondary: #AAB4BF;
+    --ink-muted: #8793A0; --line: #2A323D; --line-strong: #3A4452; --map-empty: #2A323D; --map-stage: #12171E;
+    --ok-bg: #0F2A21; --ok-fg: #6EE7B7; --warn-bg: #2D2410; --warn-fg: #FCD34D; --info-bg: #101E36; --info-fg: #93C5FD;
+    --accent: #58A6FF; --jee: #FFAB40; --aus: #5B6B7D; --tip-bg: rgba(232, 237, 243, 0.97); --tip-fg: #121212;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3); --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
   }
-  * { box-sizing: border-box; }
-  html { background: var(--fondo); }
-  body { margin: 0; color: var(--tinta); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  button, input { font: inherit; color: inherit; }
+  :root {
+    --font-serif: Newsreader, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   [hidden] { display: none !important; }
+  html { background: var(--bg); }
+  body { color: var(--ink); background: var(--bg); font: 15px/1.5 var(--font-sans); -webkit-font-smoothing: antialiased; padding-bottom: 5rem; }
+  button, input, select { font: inherit; color: inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, .g:focus-visible .u,
+  .carto-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .num, .cifra .num { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
-  .barra { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-           max-width: 1180px; margin: 0 auto; padding: 28px 20px 8px; }
-  .barra h1 { margin: 0; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.01em; }
-  .barra p { margin: 0.2rem 0 0; color: var(--gris); font-size: 0.9rem; }
-  main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 56px; display: grid; gap: 20px; }
-  .panel { background: var(--panel); border: 1px solid var(--linea); border-radius: 14px; padding: 20px; }
-  .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 16px; }
-  h2 { margin: 0; font-size: 1.05rem; font-weight: 650; }
-  h2.suelto { margin: 4px 0 12px; }
-  .sub, .det, .etq, .vacio { color: var(--gris); font-size: 0.88rem; }
-  .sub { margin: 0.2rem 0 0; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip, .boton { border: 1px solid var(--linea); background: transparent; border-radius: 999px; padding: 0.35rem 0.9rem;
-                  font-size: 0.9rem; cursor: pointer; }
-  .chip:hover:not(:disabled), .boton:hover { border-color: var(--tinta); }
-  .chip[aria-pressed="true"] { background: var(--tinta); color: var(--fondo); border-color: var(--tinta); }
-  .chip:disabled { opacity: 0.4; cursor: default; }
-  button:focus-visible, input:focus-visible, summary:focus-visible, .g:focus-visible .u { outline: 2px solid var(--acento); outline-offset: 2px; }
-  /* avance */
+
+  /* barra superior */
+  .trust-bar { background: var(--surface); border-bottom: 1px solid var(--line); font-size: 0.78rem; color: var(--ink-secondary);
+    padding: 0.55rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+    position: sticky; top: 0; z-index: 200; }
+  .trust-left, .trust-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+  .live-pill { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--ok-bg); color: var(--ok-fg);
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600; padding: 0.18rem 0.55rem; border-radius: 999px; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .container { max-width: 1340px; margin: 0 auto; padding: 1.85rem 1.5rem 0; }
+
+  /* cabecera editorial */
+  .editorial-header { border-bottom: 2px solid var(--ink); padding-bottom: 1.5rem; margin-bottom: 1.75rem; display: grid;
+    grid-template-columns: 1.35fr 0.95fr; gap: 2rem; align-items: end; }
+  .eyebrow { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-secondary); margin-bottom: 0.45rem; }
+  h1 { font-family: var(--font-serif); font-size: clamp(2rem, 4.2vw, 3.1rem); font-weight: 700; line-height: 1.06; letter-spacing: -0.02em; }
+  .lead-copy { color: var(--ink-secondary); font-size: 0.96rem; line-height: 1.55; }
+  .lead-meta { margin-top: 0.8rem; font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-muted); display: flex; gap: 0.4rem 1.25rem; flex-wrap: wrap; }
+
+  /* controles */
+  .btn { font-size: 0.8rem; font-weight: 600; padding: 0.48rem 0.88rem; border-radius: 6px; border: 1px solid var(--line-strong);
+    background: var(--surface); color: var(--ink); cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease;
+    display: inline-flex; align-items: center; gap: 0.38rem; }
+  .btn:hover:not(:disabled) { background: var(--surface-alt); border-color: var(--ink); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn-sm { font-size: 0.73rem; padding: 0.34rem 0.65rem; }
+  .seg-control { display: inline-flex; flex-wrap: wrap; background: var(--surface-alt); padding: 3px; border-radius: 7px; border: 1px solid var(--line); gap: 2px; }
+  .seg-btn { font-size: 0.76rem; font-weight: 600; padding: 0.38rem 0.75rem; border: none; background: transparent; color: var(--ink-secondary);
+    border-radius: 5px; cursor: pointer; }
+  .seg-btn:disabled { opacity: 0.4; cursor: default; }
+  .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+  .input-clean { font-size: 0.82rem; padding: 0.45rem 0.75rem; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); }
+
+  /* secciones */
+  .section-title-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.9rem; gap: 1rem; flex-wrap: wrap; }
+  .section-heading { font-family: var(--font-serif); font-size: 1.45rem; font-weight: 700; }
+  .section-sub { font-size: 0.83rem; color: var(--ink-secondary); }
+  section { margin-bottom: 2.1rem; }
+  .vacio { color: var(--ink-muted); font-size: 0.88rem; }
+  .panel-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem 1.25rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; border-bottom: 1px solid var(--line);
+    padding-bottom: 0.65rem; gap: 0.65rem; flex-wrap: wrap; }
+  .panel-title { font-size: 0.94rem; font-weight: 700; }
+  .panel-caption { font-size: 0.76rem; color: var(--ink-muted); }
+
+  /* estado del conteo */
+  .status-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 1.25rem; }
   .cima { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; }
-  .grande .etq { display: block; }
-  .grande .num { font-size: clamp(2.2rem, 7vw, 3.4rem); font-weight: 700; line-height: 1.1; color: var(--acento); }
-  .cima .det { margin: 0; }
-  .barra-actas { display: flex; height: 12px; margin: 14px 0 10px; border-radius: 99px; overflow: hidden; background: var(--panel2); }
-  .seg-c { background: var(--acento); } .seg-j { background: var(--jee); } .seg-p { background: var(--aus); }
-  .leyenda-actas { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 0.88rem; color: var(--gris); }
-  .punto { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.5rem; vertical-align: baseline; }
-  /* participacion */
-  .part { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: stretch; }
-  .dato { background: var(--panel2); border-radius: 10px; padding: 14px 16px; }
-  .dato .num { display: block; font-size: 1.55rem; font-weight: 650; }
-  .dato .det { margin: 2px 0 0; }
-  .dona-caja { display: flex; align-items: center; justify-content: center; gap: 14px; background: var(--panel2); border-radius: 10px; padding: 12px; }
-  .dona { width: 112px; height: 112px; transform: rotate(0deg); }
+  .grande-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: clamp(2.2rem, 6vw, 3.2rem); font-weight: 700; line-height: 1.1; color: var(--accent); }
+  .grande-etq, .det { font-size: 0.82rem; color: var(--ink-secondary); }
+  .barra-actas { display: flex; height: 12px; margin: 14px 0 10px; border-radius: 99px; overflow: hidden; background: var(--surface-alt); }
+  .seg-c { background: var(--accent); } .seg-j { background: var(--jee); } .seg-p { background: var(--aus); }
+  .leyenda-actas { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 0.82rem; color: var(--ink-secondary); }
+  .punto { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; margin-right: 0.45rem; border: 1px solid rgba(0, 0, 0, 0.12); vertical-align: baseline; }
+  .part { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .dato { background: var(--surface-alt); border-radius: 8px; padding: 12px 14px; }
+  .dato .num { display: block; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 1.35rem; font-weight: 700; }
+  .dona-caja { display: flex; align-items: center; justify-content: center; gap: 14px; background: var(--surface-alt); border-radius: 8px; padding: 10px; }
+  .dona { width: 96px; height: 96px; }
   .dona circle { stroke-width: 5; }
-  .dona-pista { stroke: var(--linea); } .dona-asis { stroke: var(--acento); } .dona-aus { stroke: var(--aus); }
-  .nota { margin: 14px 0 0; color: var(--gris); font-size: 0.85rem; }
-  .nota .ok { color: var(--ok); } .nota .mal { color: var(--alerta); }
-  /* resumen */
-  .cartas { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-  .carta { background: var(--panel); border: 1px solid var(--linea); border-top: 3px solid var(--gris); border-radius: 12px; padding: 14px 16px; }
-  .carta h3 { margin: 0; font-size: 0.95rem; font-weight: 600; }
-  .cifra { margin: 6px 0 4px; color: var(--gris); }
-  .cifra .num { font-size: 2rem; font-weight: 700; color: var(--tinta); margin-right: 4px; }
-  .carta .det { margin: 0; }
-  .mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
-  .mini .carta { border-top-color: var(--linea); }
-  .mini ul { margin: 6px 0 0; padding: 0; list-style: none; font-size: 0.88rem; }
-  .mini li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
-  /* explorador */
-  .explorador { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  @media (min-width: 980px) { .explorador { grid-template-columns: minmax(300px, 460px) minmax(0, 1fr); } }
-  svg#mapa { display: block; width: 100%; height: auto; max-height: 78vh; margin: 0 auto; }
+  .dona-pista { stroke: var(--line); } .dona-asis { stroke: var(--accent); } .dona-aus { stroke: var(--aus); }
+  .nota { margin-top: 12px; color: var(--ink-secondary); font-size: 0.8rem; }
+  .nota .ok { color: var(--ok-fg); } .nota .mal { color: var(--warn-fg); }
+
+  /* hallazgos */
+  .insights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .insight-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 0.5rem; }
+  .insight-tag { font-family: var(--font-mono); font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); margin-bottom: 0.4rem; }
+  .insight-value { font-family: var(--font-serif); font-size: 1.38rem; font-weight: 700; line-height: 1.18; margin-bottom: 0.3rem; }
+  .insight-detail { font-size: 0.79rem; color: var(--ink-secondary); }
+
+  /* mapa y panel lateral */
+  .macro-layout { display: grid; grid-template-columns: 1.18fr 0.92fr; gap: 1.25rem; align-items: stretch; }
+  .map-modos { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; align-items: center; }
+  .map-stage { position: relative; background: var(--map-stage); border: 1px solid var(--line); border-radius: 6px; min-height: 460px; display: flex; align-items: center;
+    justify-content: center; overflow: hidden; padding: 0.5rem; }
+  .peru-svg { width: 100%; max-height: 640px; display: block; }
   .g { outline: none; }
-  .u { stroke: var(--panel); stroke-width: 1; stroke-linejoin: round; fill-rule: evenodd; transition: opacity 0.12s; }
+  .u { stroke: var(--surface); stroke-width: 1.15; stroke-linejoin: round; fill-rule: evenodd; transition: opacity 0.14s ease; }
   .halo { fill: none; stroke: transparent; stroke-width: 14; vector-effect: non-scaling-stroke; pointer-events: stroke; }
   .clic { cursor: pointer; }
-  .g:hover .u, .g:focus .u { stroke: var(--tinta); stroke-width: 1.6; }
-  svg:has(.g:hover) .g:not(:hover) .u { opacity: 0.55; }
-  #leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-size: 0.85rem; color: var(--gris); }
-  .gradiente { display: flex; align-items: center; gap: 8px; width: 100%; }
-  .gradiente .rampa { flex: 1; max-width: 240px; height: 10px; border-radius: 99px; }
-  .herr { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-  .herr input { flex: 1; min-width: 160px; background: var(--panel2); border: 1px solid var(--linea); border-radius: 999px; padding: 0.4rem 1rem; }
-  .tabla-caja { overflow-x: auto; max-height: 640px; overflow-y: auto; border: 1px solid var(--linea); border-radius: 10px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--linea); white-space: nowrap; }
-  th { position: sticky; top: 0; background: var(--panel2); font-weight: 600; font-size: 0.82rem; color: var(--gris); }
-  th button { background: none; border: 0; padding: 0; cursor: pointer; color: inherit; font-weight: inherit; }
-  th[aria-sort] button::after { content: " ▲"; font-size: 0.7em; }
-  th[aria-sort="descending"] button::after { content: " ▼"; }
-  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
-  td button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--linea); text-underline-offset: 3px; }
-  td button:hover { text-decoration-color: var(--tinta); }
-  .barrita { display: inline-block; vertical-align: middle; width: 54px; height: 6px; margin-left: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; }
-  .barrita i { display: block; height: 100%; background: var(--acento); }
-  /* tarjeta */
-  #tarjeta { position: fixed; z-index: 10; width: max-content; max-width: 310px; padding: 14px 16px; background: var(--panel2);
-             border: 1px solid var(--linea); border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
-             font-size: 0.92rem; line-height: 1.45; pointer-events: none; }
-  #tarjeta strong { font-size: 1.02rem; font-weight: 650; }
-  .cargo { margin: 0; color: var(--gris); font-size: 0.82rem; }
-  .fila { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; color: var(--gris); }
-  .fila .nom { flex: 1; } .fila.primero { color: var(--tinta); font-weight: 600; margin-top: 10px; }
-  .fila .punto { flex: none; margin-right: 0; }
-  #tarjeta .det { margin: 8px 0 0; font-size: 0.84rem; }
-  .alerta { margin: 8px 0 0; font-size: 0.84rem; color: var(--alerta); }
-  .pista { margin: 10px 0 0; color: var(--gris); font-size: 0.78rem; }
-  details summary { cursor: pointer; font-weight: 650; }
-  #acerca-cuerpo { margin-top: 14px; display: grid; gap: 12px; font-size: 0.92rem; }
-  #acerca-cuerpo h3 { margin: 0 0 2px; font-size: 0.9rem; } #acerca-cuerpo p { margin: 0; color: var(--gris); }
-  #acerca-cuerpo a { color: var(--acento); }
-  @media (prefers-reduced-motion: reduce) { .u { transition: none; } }
-  @media (max-width: 520px) { .barra, main { padding-left: 14px; padding-right: 14px; } .panel { padding: 16px; } }
+  .g:hover .u, .g:focus .u { stroke: var(--ink); stroke-width: 1.8; }
+  .g.selected .u { stroke: var(--ink); stroke-width: 2.4; }
+  .g.dimmed .u { opacity: 0.34; }
+  .map-legend { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; font-size: 0.75rem; color: var(--ink-secondary); }
+  .legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .rampa { display: inline-block; width: 160px; height: 10px; border-radius: 99px; vertical-align: middle; }
+  .peru-cartogram { display: grid; grid-template-columns: repeat(5, minmax(54px, 78px)); grid-auto-rows: 52px; gap: 5px; padding: 0.75rem; justify-content: center; }
+  .carto-cell { border-radius: 6px; border: 1px solid rgba(0, 0, 0, 0.14); display: flex; flex-direction: column; justify-content: center; align-items: center;
+    cursor: pointer; padding: 0.25rem; text-align: center; user-select: none; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+  .carto-cell:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--ink); }
+  .carto-cell.selected { outline: 2.5px solid var(--ink); outline-offset: 1px; z-index: 3; }
+  .carto-cell.dimmed { opacity: 0.35; }
+  .carto-code { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; line-height: 1.1; }
+  .carto-pct { font-family: var(--font-mono); font-size: 0.64rem; opacity: 0.92; margin-top: 2px; }
+  .map-tooltip { position: fixed; pointer-events: none; background: var(--tip-bg); color: var(--tip-fg); padding: 0.6rem 0.8rem; border-radius: 6px; font-size: 0.78rem;
+    z-index: 500; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); display: none; max-width: 270px; line-height: 1.4; }
+  .tt-title { font-weight: 700; font-size: 0.86rem; }
+  .tt-meta { font-family: var(--font-mono); font-size: 0.7rem; opacity: 0.8; margin-top: 0.15rem; }
+  .tt-fila { display: flex; gap: 0.4rem; align-items: baseline; margin-top: 0.2rem; }
+  .tt-fila .nom { flex: 1; } .tt-fila.primero { font-weight: 700; margin-top: 0.4rem; }
+  .tt-fila .punto { border-color: rgba(255, 255, 255, 0.5); }
+  .tt-alerta { margin-top: 0.4rem; font-size: 0.72rem; }
+  .scope-banner { background: var(--surface-alt); border: 1px solid var(--line); border-radius: 6px; padding: 0.65rem 0.85rem; margin-bottom: 1rem; display: flex;
+    justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .scope-cap { font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; color: var(--ink-muted); }
+  .scope-name { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700; }
+  .macro-bars { display: flex; flex-direction: column; gap: 0.9rem; flex-grow: 1; }
+  .macro-row-head { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; margin-bottom: 0.28rem; }
+  .dual-track { display: grid; grid-template-columns: 74px 1fr 46px; gap: 0.5rem; align-items: center; font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-secondary); margin-bottom: 0.2rem; }
+  .dual-track .der { text-align: right; }
+  .track-bg { height: 9px; background: var(--surface-alt); border-radius: 99px; overflow: hidden; }
+  .track-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+  .dept-summary-box { margin-top: auto; padding-top: 0.85rem; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; text-align: center; }
+  .mini-stat { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.4rem; }
+  .mini-stat-lbl { font-family: var(--font-mono); font-size: 0.64rem; color: var(--ink-muted); text-transform: uppercase; }
+  .mini-stat-val { font-family: var(--font-mono); font-size: 0.95rem; font-weight: 700; margin-top: 0.15rem; }
+
+  /* explorador de tarjetas */
+  .explorer-toolbar { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem 1rem; margin-bottom: 1.35rem; display: flex;
+    justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; box-shadow: var(--shadow-sm); }
+  .toolbar-left, .toolbar-right { display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center; }
+  .chip-ambito { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--ink); color: var(--bg); font-family: var(--font-mono); font-size: 0.72rem;
+    padding: 0.34rem 0.65rem; border-radius: 999px; cursor: pointer; border: none; }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 1.25rem; }
+  .result-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; }
+  .result-card:hover { box-shadow: var(--shadow-md); border-color: var(--line-strong); }
+  .rc-head { padding: 1rem 1.15rem 0.8rem; border-bottom: 1px solid var(--line); }
+  .rc-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.38rem; gap: 0.5rem; }
+  .rc-level { font-family: var(--font-mono); font-size: 0.67rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
+  .status-badge { font-family: var(--font-mono); font-size: 0.67rem; font-weight: 600; padding: 0.14rem 0.48rem; border-radius: 4px; white-space: nowrap; }
+  .st-ok { background: var(--ok-bg); color: var(--ok-fg); } .st-parcial { background: var(--warn-bg); color: var(--warn-fg); }
+  .rc-title-row { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; }
+  .rc-title { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 700; line-height: 1.15; }
+  .margin-pill { font-family: var(--font-mono); font-size: 0.69rem; padding: 0.16rem 0.45rem; border-radius: 4px; background: var(--surface-alt); border: 1px solid var(--line); white-space: nowrap; }
+  .margin-pill.tight { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-fg); font-weight: 600; }
+  .rc-sub { font-size: 0.81rem; color: var(--ink-secondary); margin-top: 0.2rem; }
+  .rc-body { padding: 0.95rem 1.15rem; flex-grow: 1; }
+  .threshold-wrap { margin-bottom: 0.85rem; }
+  .threshold-labels, .threshold-tag { display: flex; justify-content: space-between; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.67rem; color: var(--ink-muted); }
+  .threshold-labels { margin-bottom: 0.28rem; } .threshold-tag { margin-top: 0.22rem; color: var(--ink-secondary); }
+  .bar-canvas { position: relative; height: 20px; background: var(--surface-alt); border-radius: 4px; overflow: hidden; display: flex; }
+  .bar-seg { height: 100%; border-right: 1px solid var(--surface); } .bar-seg:last-child { border-right: none; }
+  .threshold-marker { position: absolute; left: 30%; top: 0; bottom: 0; border-left: 1.5px dashed var(--ink); z-index: 5; pointer-events: none; }
+  .dist-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .dist-table th { font-family: var(--font-mono); font-size: 0.65rem; font-weight: 600; text-transform: uppercase; color: var(--ink-muted); text-align: left; padding: 0 0 0.35rem; border-bottom: 1px solid var(--line); }
+  .dist-table th.num, .dist-table td.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .dist-table td { padding: 0.44rem 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .dist-table tr:last-child td { border-bottom: none; }
+  .party-cell { display: flex; align-items: center; gap: 0.48rem; } .party-cell .punto { margin: 0; flex: none; }
+  .party-name { font-weight: 500; } .party-row-winner .party-name { font-weight: 700; }
+  .party-row-otros td { color: var(--ink-muted); }
+  .turnout-strip { margin-top: 0.85rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
+  .turnout-labels { display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; font-family: var(--font-mono); font-size: 0.67rem; color: var(--ink-secondary); margin-bottom: 0.3rem; }
+  .turnout-bar { height: 6px; border-radius: 99px; background: var(--surface-alt); display: flex; overflow: hidden; margin-bottom: 0.5rem; }
+  .rc-foot { padding: 0.62rem 1.15rem; background: var(--surface-alt); border-top: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); display: flex;
+    justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.75rem; color: var(--ink-secondary); }
+  .rc-actions { display: flex; gap: 0.35rem; }
+  .mas { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; font-size: 0.82rem; color: var(--ink-secondary); flex-wrap: wrap; }
+  .vacio-grande { grid-column: 1 / -1; text-align: center; padding: 2rem; }
+
+  /* modal y acerca de */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(18, 18, 18, 0.55); display: none; align-items: center; justify-content: center; padding: 1.25rem; z-index: 1000; }
+  .modal-backdrop.open { display: flex; }
+  .modal-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25); width: 100%; max-width: 860px;
+    max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+  .modal-header { padding: 1rem 1.35rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .modal-title { font-family: var(--font-serif); font-size: 1.3rem; font-weight: 700; }
+  .modal-body { padding: 1.35rem; overflow-y: auto; }
+  .detail-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin: 1rem 0; }
+  .subbox { border: 1px solid var(--line); border-radius: 8px; padding: 1rem; background: var(--bg); }
+  .subbox h4 { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); margin-bottom: 0.75rem; }
+  .filas { display: grid; gap: 0.4rem; font-size: 0.85rem; }
+  .filas div { display: flex; justify-content: space-between; gap: 1rem; } .filas .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  details.acerca { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; }
+  details.acerca summary { cursor: pointer; font-family: var(--font-serif); font-size: 1.2rem; font-weight: 700; }
+  #acercaCuerpo { margin-top: 0.9rem; display: grid; gap: 0.8rem; font-size: 0.9rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  #acercaCuerpo h3 { font-size: 0.85rem; margin-bottom: 0.15rem; } #acercaCuerpo p { color: var(--ink-secondary); }
+  #acercaCuerpo a { color: var(--accent); }
+
+  @media (max-width: 1024px) {
+    .editorial-header, .macro-layout, .status-grid, .detail-two-col { grid-template-columns: 1fr; gap: 1rem; }
+    .insights-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .container { padding: 1.2rem 0.9rem 0; } .trust-bar { padding: 0.5rem 0.9rem; }
+    .insights-grid, .cards-grid { grid-template-columns: 1fr; }
+    .map-stage { min-height: 360px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
-<header class="barra">
-  <div>
-    <h1>ERM2026 · Conteo de ONPE</h1>
-    <p>Elecciones Regionales y Municipales 2026 · resultados parciales, no oficiales</p>
+<noscript><p style="padding:1rem">Esta página necesita JavaScript para mostrar el mapa y los resultados.</p></noscript>
+
+<div class="trust-bar">
+  <div class="trust-left">
+    <span class="live-pill"><span class="live-dot"></span>ERM 2026 · PERÚ</span>
+    <span id="metaCorte"></span>
   </div>
-  <button id="tema" class="boton" type="button" aria-pressed="false">Tema claro</button>
-</header>
-<main>
-  <section class="panel" aria-labelledby="h-avance">
-    <div class="cab"><h2 id="h-avance">Avance del conteo</h2><div id="avance-cargos" class="chips" role="group" aria-label="Cargo"></div></div>
-    <div id="avance-cuerpo"></div>
-  </section>
-  <section class="panel" aria-labelledby="h-part">
-    <div class="cab"><h2 id="h-part">Participación ciudadana</h2></div>
-    <div id="part-cuerpo"></div>
-  </section>
-  <section aria-labelledby="h-res">
-    <h2 id="h-res" class="suelto">Resumen de las regiones</h2>
-    <div id="res-partidos" class="cartas"></div>
-    <div id="res-datos" class="mini"></div>
-  </section>
-  <section class="panel" aria-labelledby="h-exp">
-    <div class="cab">
-      <div><h2 id="h-exp">Explorador</h2><p id="ruta" class="sub"></p></div>
-      <div class="chips"><button id="volver" class="boton" type="button" hidden>← Volver</button></div>
+  <div class="trust-actions">
+    <button class="btn btn-sm" id="botonCsv" type="button">Exportar CSV</button>
+    <button class="btn btn-sm" id="botonJson" type="button">Datos JSON</button>
+    <button class="btn btn-sm" id="botonTema" type="button" aria-pressed="false">Tema oscuro</button>
+  </div>
+</div>
+
+<div class="container">
+  <header class="editorial-header">
+    <div>
+      <div class="eyebrow">Especial electoral · Elecciones Regionales y Municipales 2026</div>
+      <h1>Mapa nacional y resultados del conteo regional y municipal</h1>
     </div>
-    <div class="chips" id="modos" role="group" aria-label="Pintar el mapa por" style="margin-bottom:16px"></div>
-    <div class="explorador">
-      <div><svg id="mapa" role="group" aria-label="Mapa"></svg><div id="leyenda"></div></div>
-      <div>
-        <div class="herr">
-          <input id="buscar" type="search" placeholder="Buscar región, provincia o distrito" aria-label="Buscar">
-          <button id="csv" class="boton" type="button">Descargar CSV</button>
+    <div>
+      <p class="lead-copy">Haz clic en un departamento del mapa para ver sus provincias y filtrar las tarjetas, o cambia al cartograma para comparar regiones sin la distorsión del territorio. Son resultados parciales de ONPE, no oficiales.</p>
+      <div class="lead-meta"><span id="metaCircunscripciones"></span><span id="metaActas"></span><span id="metaParticipacion"></span></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="hEstado">
+    <div class="section-title-row">
+      <h2 class="section-heading" id="hEstado">Estado del conteo</h2>
+      <span class="section-sub">Avance de actas por cargo y participación ciudadana</span>
+    </div>
+    <div class="status-grid">
+      <div class="panel-box">
+        <div class="panel-header">
+          <div><div class="panel-title">Actas contabilizadas</div><div class="panel-caption" id="avanceCorte"></div></div>
+          <div class="seg-control" id="cargosAvance" role="group" aria-label="Cargo"></div>
         </div>
-        <div class="tabla-caja"><table id="tabla"></table></div>
+        <div id="avanceCuerpo"></div>
+      </div>
+      <div class="panel-box">
+        <div class="panel-header">
+          <div><div class="panel-title">Participación ciudadana</div><div class="panel-caption" id="participacionCaptura"></div></div>
+        </div>
+        <div id="participacionCuerpo"></div>
       </div>
     </div>
   </section>
-  <details id="acerca" class="panel"><summary>Acerca de los datos</summary><div id="acerca-cuerpo"></div></details>
-</main>
-<div id="tarjeta" role="status" hidden></div>
+
+  <section aria-labelledby="hHallazgos">
+    <div class="section-title-row">
+      <h2 class="section-heading" id="hHallazgos">Hallazgos clave</h2>
+      <span class="section-sub">Calculados con las tarjetas de la vista actual</span>
+    </div>
+    <div class="insights-grid" id="hallazgos"></div>
+  </section>
+
+  <section class="macro-layout" aria-label="Mapa y comparativa">
+    <div class="panel-box">
+      <div class="panel-header">
+        <div><div class="panel-title" id="tituloMapa"></div><div class="panel-caption" id="subtituloMapa"></div></div>
+        <div class="seg-control" id="modoMapa" role="group" aria-label="Tipo de mapa">
+          <button class="seg-btn active" type="button" data-geo="GEO">Mapa geográfico</button>
+          <button class="seg-btn" type="button" data-geo="CARTO">Cartograma</button>
+        </div>
+      </div>
+      <div class="map-modos">
+        <span class="panel-caption">Pintar por</span>
+        <div class="seg-control" id="pintarPor" role="group" aria-label="Pintar el mapa por"></div>
+        <button class="btn btn-sm" id="botonVolver" type="button" hidden>← Volver al Perú</button>
+      </div>
+      <div class="map-stage" id="escenario"></div>
+      <div class="map-legend" id="leyendaMapa"></div>
+    </div>
+
+    <div class="panel-box">
+      <div class="panel-header">
+        <div><div class="panel-title">Votos válidos vs. circunscripciones que lidera</div>
+          <div class="panel-caption">Con las cinco primeras organizaciones de cada circunscripción del mapa</div></div>
+      </div>
+      <div class="scope-banner">
+        <div><div class="scope-cap">Ámbito analizado</div><div class="scope-name" id="nombreAmbito"></div></div>
+        <div id="accionAmbito"></div>
+      </div>
+      <div class="macro-bars" id="barrasComparativa"></div>
+      <div class="dept-summary-box" id="resumenAmbito"></div>
+    </div>
+  </section>
+
+  <section id="explorador" aria-labelledby="hExplorador">
+    <div class="section-title-row">
+      <h2 class="section-heading" id="hExplorador">Explorador por circunscripción</h2>
+      <span class="section-sub">Gobernador regional (umbral del 30 %), alcalde provincial y alcalde distrital</span>
+    </div>
+    <div class="explorer-toolbar">
+      <div class="toolbar-left">
+        <div class="seg-control" id="nivelesFiltro" role="group" aria-label="Cargo">
+          <button class="seg-btn active" type="button" data-nivel="ALL">Todos</button>
+          <button class="seg-btn" type="button" data-nivel="R">Regional</button>
+          <button class="seg-btn" type="button" data-nivel="P">Provincial</button>
+          <button class="seg-btn" type="button" data-nivel="D">Distrital</button>
+        </div>
+        <span id="chipsAmbito"></span>
+      </div>
+      <div class="toolbar-right">
+        <input type="search" id="buscador" class="input-clean" placeholder="Buscar región, distrito o lista" aria-label="Buscar" style="min-width:230px">
+        <select id="orden" class="input-clean" aria-label="Ordenar">
+          <option value="ORIGINAL">Orden: original</option>
+          <option value="TIGHTEST">Más reñidas (menor ventaja)</option>
+          <option value="WIDEST">Mayor ventaja</option>
+          <option value="TURNOUT">Mayor participación</option>
+          <option value="ALPHA">Alfabético (A–Z)</option>
+        </select>
+      </div>
+    </div>
+    <div class="cards-grid" id="tarjetas"></div>
+    <div class="mas" id="paginacion"></div>
+  </section>
+
+  <details class="acerca" id="acerca">
+    <summary>Acerca de los datos</summary>
+    <div id="acercaCuerpo"></div>
+  </details>
+</div>
+
+<div class="map-tooltip" id="tooltip" role="status"></div>
+
+<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitulo"></span>
+      <button class="btn btn-sm" id="modalCerrar" type="button">Cerrar</button>
+    </div>
+    <div class="modal-body" id="modalCuerpo"></div>
+  </div>
+</div>
+
 <script id="datos" type="application/json">__DATOS__</script>
 <script>
 (() => {
   "use strict";
   const D = JSON.parse(document.getElementById("datos").textContent);
-  const NS = "http://www.w3.org/2000/svg";
   const $ = (id) => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
   const raiz = document.documentElement;
+  const PAGINA = 24;
+  const NIVELES = { R: "Regional", P: "Provincial", D: "Distrital" };
+  const CARGOS = { R: "Gobernador regional", P: "Alcalde provincial", D: "Alcalde distrital" };
+  const METRICAS = [["primero", "Primer lugar"], ["participacion", "Participación"], ["jee", "Actas en el JEE"]];
+  const ESCALAS = {
+    participacion: { claro: ["#DBEAFE", "#1D4ED8"], oscuro: ["#17324F", "#62B8FF"] },
+    jee: { claro: ["#FFF0D4", "#C2410C"], oscuro: ["#3D2A10", "#FFAB40"] },
+  };
+  // posiciones del cartograma (columna, fila) por codigo de region
+  const CARTO = {
+    "230000": [1, 1], "150000": [3, 1], "190000": [1, 2], "010000": [2, 2], "210000": [3, 2], "130000": [1, 3], "060000": [2, 3],
+    "090000": [3, 3], "250000": [4, 3], "120000": [1, 4], "020000": [2, 4], "180000": [3, 4], "160000": [5, 4], "240000": [1, 5],
+    "140000": [2, 5], "110000": [3, 5], "070000": [4, 5], "140100": [1, 6], "100000": [2, 6], "080000": [3, 6], "030000": [4, 6],
+    "200000": [5, 6], "050000": [3, 7], "040000": [4, 7], "170000": [4, 8], "220000": [5, 8],
+  };
   const estado = {
-    vista: "", modo: "primero", orden: "n", asc: true, filtro: "",
+    reg: "", sel: "", geo: "GEO", metrica: "primero", nivel: "ALL", q: "", orden: "ORIGINAL", pagina: 1,
     cargo: D.avance.provincial ? "provincial" : Object.keys(D.avance)[0] || "",
   };
-  let tocado = "", tipoPuntero = "mouse";
+  let ultimoFoco = null, tipoPuntero = "mouse", tocado = "";
 
-  const fp = (x, d = 1) => x.toFixed(d).replace(".", ",");
-  const fn = (x) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const fp = (x, d = 1) => Number(x).toFixed(d).replace(".", ",");
+  const fn = (x) => String(Math.round(Number(x))).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const sinTildes = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const nodo = (tag, clase, texto) => {
     const n = document.createElement(tag);
     if (clase) { n.className = clase; }
     if (texto !== undefined && texto !== null && texto !== "") { n.textContent = texto; }
     return n;
   };
-  const punto = (color) => { const p = nodo("span", "punto"); p.style.background = color; return p; };
-  const sinTildes = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const punto = (fondo) => { const p = nodo("span", "punto"); p.style.background = fondo; return p; };
+  const botonSeg = (texto, activo, alHacerClic) => {
+    const b = nodo("button", "seg-btn" + (activo ? " active" : ""), texto);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(activo));
+    b.addEventListener("click", alHacerClic);
+    return b;
+  };
+  const regionNombre = (codigo) => { const u = D.nacional.unidades.find((x) => x.i === codigo); return u ? u.n : codigo; };
 
-  // ---- tema
-  const botonTema = $("tema");
+  // ---------------------------------------------------------------- tema
   function aplicarTema(t) {
     raiz.setAttribute("data-tema", t);
-    botonTema.textContent = t === "oscuro" ? "Tema claro" : "Tema oscuro";
-    botonTema.setAttribute("aria-pressed", String(t === "claro"));
+    $("botonTema").textContent = t === "oscuro" ? "Tema claro" : "Tema oscuro";
+    $("botonTema").setAttribute("aria-pressed", String(t === "oscuro"));
   }
   let guardado = null;
   try { guardado = localStorage.getItem("erm2026-tema"); } catch (e) { /* sin almacenamiento */ }
-  aplicarTema(guardado === "claro" ? "claro" : "oscuro");
-  botonTema.addEventListener("click", () => {
+  aplicarTema(guardado === "oscuro" ? "oscuro" : "claro");
+  $("botonTema").addEventListener("click", () => {
     const t = raiz.getAttribute("data-tema") === "oscuro" ? "claro" : "oscuro";
     aplicarTema(t);
     try { localStorage.setItem("erm2026-tema", t); } catch (e) { /* sin almacenamiento */ }
-    dibujarMapa();
+    pintarMapa();
   });
 
-  // ---- avance del conteo
+  // ---------------------------------------------------------------- estado del conteo
   function pintarAvance() {
-    const chips = $("avance-cargos"), cuerpo = $("avance-cuerpo");
-    chips.textContent = "";
+    const cargos = $("cargosAvance"), cuerpo = $("avanceCuerpo");
+    cargos.textContent = "";
     cuerpo.textContent = "";
     D.cargos.forEach((c) => {
-      const b = nodo("button", "chip", c.n);
-      b.type = "button";
+      const b = botonSeg(c.n, c.k === estado.cargo, () => { estado.cargo = c.k; pintarAvance(); });
       b.disabled = !D.avance[c.k];
-      b.setAttribute("aria-pressed", String(c.k === estado.cargo));
-      b.addEventListener("click", () => { estado.cargo = c.k; pintarAvance(); });
-      chips.appendChild(b);
+      cargos.appendChild(b);
     });
     const a = D.avance[estado.cargo];
-    if (!a) { cuerpo.appendChild(nodo("p", "vacio", "Todavía no hay datos de este cargo.")); return; }
+    if (!a) {
+      $("avanceCorte").textContent = "";
+      cuerpo.appendChild(nodo("p", "vacio", "Todavía no hay datos de este cargo."));
+      return;
+    }
+    $("avanceCorte").textContent = "Datos al " + a.corte_texto + " · " + fn(a.distritos) + " distritos";
     const cima = nodo("div", "cima");
-    const grande = nodo("div", "grande");
-    grande.appendChild(nodo("span", "etq", "Actas contabilizadas"));
-    grande.appendChild(nodo("strong", "num", fp(100 * a.c / a.t, 3) + " %"));
+    const grande = nodo("div");
+    grande.appendChild(nodo("div", "grande-etq", "Actas contabilizadas"));
+    grande.appendChild(nodo("div", "grande-num", fp(100 * a.c / a.t, 3) + " %"));
     cima.appendChild(grande);
-    cima.appendChild(nodo("p", "det", "Total de actas: " + fn(a.t) + " · " + fp(100 * a.j / a.t, 3) +
-      " % para envío al JEE y " + fp(100 * a.p / a.t, 3) + " % pendientes"));
+    cima.appendChild(nodo("p", "det", "Total de actas: " + fn(a.t) + " · " + fp(100 * a.j / a.t, 3) + " % para envío al JEE · " + fp(100 * a.p / a.t, 3) + " % pendientes"));
     cuerpo.appendChild(cima);
     const barra = nodo("div", "barra-actas");
     barra.setAttribute("role", "img");
@@ -238,17 +469,15 @@
     });
     cuerpo.appendChild(barra);
     const ley = nodo("div", "leyenda-actas");
-    [["Contabilizadas", a.c, "var(--acento)"], ["Para envío al JEE", a.j, "var(--jee)"], ["Pendientes", a.p, "var(--aus)"]].forEach(([t, n, c]) => {
+    [["Contabilizadas", a.c, "var(--accent)"], ["Para envío al JEE", a.j, "var(--jee)"], ["Pendientes", a.p, "var(--aus)"]].forEach(([t, n, c]) => {
       const i = nodo("span");
       i.appendChild(punto(c));
       i.appendChild(document.createTextNode(t + " (" + fn(n) + ")"));
       ley.appendChild(i);
     });
     cuerpo.appendChild(ley);
-    cuerpo.appendChild(nodo("p", "nota", "Datos de los snapshots al " + a.corte_texto + " · " + fn(a.distritos) + " distritos."));
   }
 
-  // ---- participacion
   function dona(pa, pu) {
     const s = document.createElementNS(NS, "svg");
     s.setAttribute("viewBox", "0 0 42 42");
@@ -269,18 +498,20 @@
     return s;
   }
   function pintarParticipacion() {
-    const P = D.participacion, cuerpo = $("part-cuerpo");
+    const P = D.participacion, cuerpo = $("participacionCuerpo");
     cuerpo.textContent = "";
     if (!P) {
+      $("participacionCaptura").textContent = "";
       cuerpo.appendChild(nodo("p", "vacio", "Todavía no hay datos de participación. Se generan con: python -m erm2026.participacion"));
       return;
     }
+    $("participacionCaptura").textContent = "Captura de ONPE: " + P.captura_texto;
     const caja = nodo("div", "part");
     [["Electores hábiles", P.electores, "Padrón de las regiones con elecciones"],
      ["Asistentes", P.asistentes, fp(P.pct_asistentes, 3) + " % de los electores"],
      ["Ausentes", P.ausentes, fp(P.pct_ausentes, 3) + " % de los electores"]].forEach(([t, n, d]) => {
       const c = nodo("div", "dato");
-      c.appendChild(nodo("span", "etq", t));
+      c.appendChild(nodo("span", "grande-etq", t));
       c.appendChild(nodo("strong", "num", fn(n)));
       c.appendChild(nodo("p", "det", d));
       caja.appendChild(c);
@@ -288,76 +519,88 @@
     const d = nodo("div", "dona-caja");
     d.appendChild(dona(P.pct_asistentes, P.pct_ausentes));
     const l = nodo("div", "det");
-    const i1 = nodo("div"); i1.appendChild(punto("var(--acento)")); i1.appendChild(document.createTextNode("Asistentes"));
+    const i1 = nodo("div"); i1.appendChild(punto("var(--accent)")); i1.appendChild(document.createTextNode("Asistentes"));
     const i2 = nodo("div"); i2.appendChild(punto("var(--aus)")); i2.appendChild(document.createTextNode("Ausentes"));
-    l.appendChild(i1); l.appendChild(i2);
-    l.appendChild(nodo("div", "", "Pendientes: " + fn(P.pendientes)));
+    l.appendChild(i1); l.appendChild(i2); l.appendChild(nodo("div", "", "Pendientes: " + fn(P.pendientes)));
     d.appendChild(l);
     caja.appendChild(d);
     cuerpo.appendChild(caja);
-    const nota = nodo("p", "nota", "Solo considera las actas contabilizadas, por eso quedan electores pendientes que bajan al avanzar el conteo. Captura de ONPE: " + P.captura_texto + ". ");
+    const nota = nodo("p", "nota", "Solo considera las actas contabilizadas, por eso quedan electores pendientes que bajan al avanzar el conteo. ");
     nota.appendChild(nodo("span", P.verificada ? "ok" : "mal", P.verificada
       ? "Verificada: la suma de departamentos y provincias coincide con el total de ONPE."
       : "Atención: la suma de departamentos o provincias no coincide con el total de ONPE."));
     cuerpo.appendChild(nota);
   }
 
-  // ---- resumen
-  function pintarResumen() {
-    const R = D.resumen, cartas = $("res-partidos"), mini = $("res-datos");
-    cartas.textContent = "";
-    mini.textContent = "";
-    R.partidos.forEach((p) => {
-      const c = nodo("article", "carta");
-      c.style.borderTopColor = p.c;
-      c.appendChild(nodo("h3", "", p.p));
-      const cifra = nodo("p", "cifra");
-      cifra.appendChild(nodo("strong", "num", String(p.n)));
-      cifra.appendChild(document.createTextNode(p.n === 1 ? " región" : " regiones"));
-      c.appendChild(cifra);
-      c.appendChild(nodo("p", "det", p.r.slice(0, 6).join(", ") + (p.r.length > 6 ? " y " + (p.r.length - 6) + " más" : "")));
-      cartas.appendChild(c);
+  // ---------------------------------------------------------------- tarjetas: filtro, orden y hallazgos
+  function tarjetasFiltradas() {
+    const q = sinTildes(estado.q.trim());
+    const lista = D.tarjetas.filter((c) => {
+      if (estado.reg && c.reg !== estado.reg) { return false; }
+      if (estado.sel && c.prov !== estado.sel && c.dis !== estado.sel) { return false; }
+      if (estado.nivel !== "ALL" && c.nv !== estado.nivel) { return false; }
+      return !q || sinTildes(c.n).includes(q) || sinTildes(c.r).includes(q) || c.f.top.some((t) => sinTildes(t.p).includes(q));
     });
-    const dato = (titulo, valor, detalle) => {
-      const c = nodo("article", "carta");
-      c.appendChild(nodo("h3", "", titulo));
-      const cifra = nodo("p", "cifra");
-      cifra.appendChild(nodo("strong", "num", String(valor)));
-      cifra.appendChild(document.createTextNode(" de " + R.regiones));
-      c.appendChild(cifra);
-      c.appendChild(nodo("p", "det", detalle));
-      mini.appendChild(c);
-    };
-    dato("Resultados ajustados", R.ajustadas, "Ventaja menor a 1 punto entre el primero y el segundo.");
-    dato("Primer lugar bajo el 30 %", R.segunda_eleccion, "Marca informativa para gobernador regional; la lista oficial la define el JNE.");
-    if (R.sin_datos) { dato("Sin datos", R.sin_datos, "Regiones sin votos registrados todavía."); }
-    const jee = nodo("article", "carta");
-    jee.appendChild(nodo("h3", "", "Actas en el JEE por resolver"));
-    if (!R.jee.length) {
-      jee.appendChild(nodo("p", "det", "Ninguna región tiene actas en el JEE."));
-    } else {
-      const ul = nodo("ul");
-      R.jee.forEach((r) => {
-        const li = nodo("li");
-        li.appendChild(nodo("span", "", r.n));
-        li.appendChild(nodo("span", "num", fn(r.j) + " de " + fn(r.t)));
-        ul.appendChild(li);
-      });
-      jee.appendChild(ul);
+    if (estado.orden === "TIGHTEST") { lista.sort((a, b) => a.f.margen - b.f.margen); }
+    else if (estado.orden === "WIDEST") { lista.sort((a, b) => b.f.margen - a.f.margen); }
+    else if (estado.orden === "TURNOUT") { lista.sort((a, b) => (b.p ? b.p.pct : -1) - (a.p ? a.p.pct : -1)); }
+    else if (estado.orden === "ALPHA") { lista.sort((a, b) => a.n.localeCompare(b.n, "es")); }
+    return lista;
+  }
+  // los totales de actas y de votos solo se suman dentro de un mismo cargo: el de mayor nivel que haya en la vista
+  function nivelBase(lista) {
+    for (const n of ["R", "P", "D"]) {
+      const s = lista.filter((c) => c.nv === n);
+      if (s.length) { return s; }
     }
-    mini.appendChild(jee);
+    return [];
+  }
+  function hallazgo(etiqueta, valor, detalle, color) {
+    const c = nodo("div", "insight-card");
+    const arriba = nodo("div");
+    arriba.appendChild(nodo("div", "insight-tag", etiqueta));
+    const v = nodo("div", "insight-value", valor);
+    if (color) { v.style.color = color; }
+    arriba.appendChild(v);
+    c.appendChild(arriba);
+    c.appendChild(nodo("div", "insight-detail", detalle));
+    return c;
+  }
+  function pintarHallazgos(lista) {
+    const g = $("hallazgos");
+    g.textContent = "";
+    if (!lista.length) { g.appendChild(hallazgo("Sin datos", "—", "No hay tarjetas con este filtro.")); return; }
+    const gana = new Map();
+    lista.forEach((c) => {
+      const t = c.f.top[0];
+      if (!gana.has(t.p)) { gana.set(t.p, { p: t.p, c: t.c, n: 0 }); }
+      gana.get(t.p).n += 1;
+    });
+    const lider = [...gana.values()].sort((a, b) => b.n - a.n || (a.p < b.p ? -1 : 1))[0];
+    const conDos = lista.filter((c) => c.f.top.length > 1);
+    const reñida = [...conDos].sort((a, b) => a.f.margen - b.f.margen)[0];
+    const holgada = [...conDos].sort((a, b) => b.f.margen - a.f.margen)[0];
+    const base = nivelBase(lista);
+    const conBn = base.filter((c) => c.em && c.bn !== null);
+    const emitidos = conBn.reduce((s, c) => s + c.em, 0);
+    const bn = emitidos ? conBn.reduce((s, c) => s + c.em * c.bn, 0) / emitidos : null;
+    const conJee = base.filter((c) => c.a && c.a.j > 0).sort((a, b) => b.a.j - a.a.j);
+    const jee = base.reduce((s, c) => s + (c.a ? c.a.j : 0), 0);
+    const segunda = lista.filter((c) => c.nv === "R" && c.s);
+    g.appendChild(hallazgo("Lidera más circunscripciones", lider.p, lider.n + " de " + fn(lista.length) + " circunscripciones en esta vista", lider.c === D.meta.otros ? null : lider.c));
+    g.appendChild(hallazgo("Elección más reñida", reñida ? reñida.n : "—", reñida ? "Ventaja de " + fp(reñida.f.margen) + " puntos · " + NIVELES[reñida.nv] : "Hace falta más de una lista"));
+    g.appendChild(hallazgo("Mayor ventaja", holgada ? holgada.n : "—", holgada ? "Ventaja de " + fp(holgada.f.margen) + " puntos · " + NIVELES[holgada.nv] : "Hace falta más de una lista"));
+    g.appendChild(hallazgo("Blancos y nulos", bn === null ? "—" : fp(bn) + " %", "Del total de votos emitidos (" + (base[0] ? CARGOS[base[0].nv].toLowerCase() : "sin datos") + ")"));
+    g.appendChild(hallazgo("Actas en el JEE", fn(jee), conJee.length ? "En " + fn(conJee.length) + " circunscripciones; la mayor, " + conJee[0].n + " (" + fn(conJee[0].a.j) + ")" : "Ninguna circunscripción tiene actas en el JEE"));
+    g.appendChild(hallazgo("Primer lugar bajo el 30 %", fn(segunda.length), segunda.length ? segunda.slice(0, 3).map((c) => c.n).join(", ") + (segunda.length > 3 ? " y " + (segunda.length - 3) + " más" : "") + " · referencial, lo define el JNE" : "Ningún gobernador regional en esta vista, o todos superan el 30 %"));
   }
 
-  // ---- explorador: vista, colores y mapa
-  const vistaActual = () => (estado.vista && D.detalle[estado.vista]) || D.nacional;
-  const MODOS = [["primero", "Primer lugar"], ["participacion", "Participación"], ["jee", "Actas en el JEE"]];
-  const ESCALAS = {
-    participacion: { oscuro: ["#17324f", "#62b8ff"], claro: ["#dbeafe", "#1d4ed8"] },
-    jee: { oscuro: ["#3d2a10", "#ffab40"], claro: ["#fff0d4", "#c2410c"] },
-  };
-  const valorDe = (u, modo) => {
-    if (modo === "participacion") { return u.p ? u.p.pct : null; }
-    if (modo === "jee") { return u.a && u.a.t ? 100 * u.a.j / u.a.t : null; }
+  // ---------------------------------------------------------------- mapa
+  const vistaMapa = () => (estado.reg && D.detalle[estado.reg]) || D.nacional;
+  const enRegiones = () => vistaMapa() === D.nacional;
+  const valorDe = (u, m) => {
+    if (m === "participacion") { return u.p ? u.p.pct : null; }
+    if (m === "jee") { return u.a && u.a.t ? 100 * u.a.j / u.a.t : null; }
     return null;
   };
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -366,18 +609,24 @@
     return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
   };
   function dominio(unidades) {
-    const v = unidades.map((u) => valorDe(u, estado.modo)).filter((x) => x !== null);
+    const v = unidades.map((u) => valorDe(u, estado.metrica)).filter((x) => x !== null);
     if (!v.length) { return { min: 0, max: 0 }; }
-    return { min: estado.modo === "jee" ? 0 : Math.min(...v), max: Math.max(...v) };
+    return { min: estado.metrica === "jee" ? 0 : Math.min(...v), max: Math.max(...v) };
   }
+  // color de relleno de una unidad, o null si no tiene dato
   function colorDe(u, dom) {
-    if (estado.modo === "primero") { return u.f ? u.f.top[0].c : D.meta.sin_datos; }
-    const v = valorDe(u, estado.modo);
-    if (v === null) { return D.meta.sin_datos; }
-    const [c0, c1] = ESCALAS[estado.modo][raiz.getAttribute("data-tema")];
+    if (estado.metrica === "primero") { return u.f ? u.f.top[0].c : null; }
+    const v = valorDe(u, estado.metrica);
+    if (v === null) { return null; }
+    const [c0, c1] = ESCALAS[estado.metrica][raiz.getAttribute("data-tema")];
     return mezcla(c0, c1, dom.max > dom.min ? (v - dom.min) / (dom.max - dom.min) : 1);
   }
-
+  const relleno = (c) => c || "var(--map-empty)";
+  function textoSobre(c) {
+    if (!c) { return "var(--ink-secondary)"; }
+    const [r, g, b] = hex(c);
+    return 0.299 * r + 0.587 * g + 0.114 * b < 150 ? "#FFFFFF" : "#121212";
+  }
   function calcular(unidades) {
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     unidades.forEach((u) => u.g.forEach((pol) => pol.forEach((a) => {
@@ -394,87 +643,98 @@
   function camino(u, b) {
     let d = "";
     u.g.forEach((pol) => pol.forEach((a) => {
-      for (let i = 0; i < a.length; i += 2) {
-        d += (i ? "L" : "M") + r1((a[i] - b.x0) * b.k * b.s) + " " + r1((b.y1 - a[i + 1]) * b.s);
-      }
+      for (let i = 0; i < a.length; i += 2) { d += (i ? "L" : "M") + r1((a[i] - b.x0) * b.k * b.s) + " " + r1((b.y1 - a[i + 1]) * b.s); }
       d += "Z";
     }));
     return d;
   }
 
-  // tarjeta al pasar el mouse
-  const tarjeta = $("tarjeta");
+  // tarjeta flotante al pasar el mouse
+  const tip = $("tooltip");
+  function fila(t, i) {
+    const f = nodo("div", "tt-fila" + (i === 0 ? " primero" : ""));
+    f.appendChild(punto(t.c));
+    f.appendChild(nodo("span", "nom", t.p));
+    f.appendChild(nodo("span", "", fp(t.pct) + " %"));
+    return f;
+  }
   function contenido(u) {
-    tarjeta.textContent = "";
-    tarjeta.appendChild(nodo("strong", "", u.n));
-    if (u.c) { tarjeta.appendChild(nodo("p", "cargo", u.c)); }
-    if (!u.f) {
-      tarjeta.appendChild(nodo("p", "det", "Sin votos registrados todavía."));
+    tip.textContent = "";
+    tip.appendChild(nodo("div", "tt-title", u.n));
+    if (u.c) { tip.appendChild(nodo("div", "tt-meta", u.c)); }
+    if (u.nr) {
+      tip.appendChild(nodo("div", "tt-meta", "ONPE reporta todos los votos como nulos en este distrito; no hay votos válidos para mostrar."));
+    } else if (!u.f) {
+      tip.appendChild(nodo("div", "tt-meta", "Sin votos registrados todavía."));
     } else {
-      u.f.top.slice(0, 2).forEach((t, i) => {
-        const fila = nodo("div", "fila" + (i === 0 ? " primero" : ""));
-        fila.appendChild(punto(t.c));
-        fila.appendChild(nodo("span", "nom", t.p));
-        fila.appendChild(nodo("span", "num", fp(t.pct) + " %"));
-        tarjeta.appendChild(fila);
-      });
-      if (u.f.top.length > 1) { tarjeta.appendChild(nodo("p", "det", "Ventaja de " + fp(u.f.margen) + " puntos")); }
+      u.f.top.slice(0, 2).forEach((t, i) => tip.appendChild(fila(t, i)));
+      if (u.f.top.length > 1) { tip.appendChild(nodo("div", "tt-meta", "Ventaja de " + fp(u.f.margen) + " puntos")); }
     }
-    if (u.p) {
-      tarjeta.appendChild(nodo("p", "det", "Participación " + fp(u.p.pct) + " %" +
-        (u.p.e ? " · " + fn(u.p.a) + " de " + fn(u.p.e) + " electores" : "")));
-    }
-    if (u.a) {
-      tarjeta.appendChild(nodo("p", "det", "Actas contabilizadas " + fp(100 * u.a.c / u.a.t) + " %" +
-        (u.a.j ? " · " + fn(u.a.j) + " en el JEE" : "")));
-    }
-    if (u.s) { tarjeta.appendChild(nodo("p", "alerta", "No llega al 30 %: posible segunda elección (referencial; lo define el JNE).")); }
-    if (u.d) { tarjeta.appendChild(nodo("p", "pista", "Clic para ver sus " + D.detalle[u.d].unidad)); }
+    if (u.p) { tip.appendChild(nodo("div", "tt-meta", "Participación " + fp(u.p.pct) + " %" + (u.p.e ? " · " + fn(u.p.a) + " de " + fn(u.p.e) + " electores" : ""))); }
+    if (u.a) { tip.appendChild(nodo("div", "tt-meta", "Actas contabilizadas " + fp(100 * u.a.c / u.a.t) + " %" + (u.a.j ? " · " + fn(u.a.j) + " en el JEE" : ""))); }
+    if (u.s) { tip.appendChild(nodo("div", "tt-alerta", "No llega al 30 %: posible segunda elección (referencial; lo define el JNE).")); }
+    tip.appendChild(nodo("div", "tt-meta", u.d ? "Clic para ver sus " + D.detalle[u.d].unidad : "Clic para filtrar las tarjetas"));
   }
   function colocar(x, y) {
-    const w = tarjeta.offsetWidth, h = tarjeta.offsetHeight, m = 14;
+    const w = tip.offsetWidth, h = tip.offsetHeight, m = 14;
     let l = x + m, t = y + m;
     if (l + w > window.innerWidth - 8) { l = Math.max(8, x - w - m); }
     if (t + h > window.innerHeight - 8) { t = Math.max(8, y - h - m); }
-    tarjeta.style.left = l + "px";
-    tarjeta.style.top = t + "px";
+    tip.style.left = l + "px";
+    tip.style.top = t + "px";
   }
-  const poner = (u, x, y) => { contenido(u); tarjeta.hidden = false; colocar(x, y); };
-  const ocultar = () => { tarjeta.hidden = true; };
+  const poner = (u, x, y) => { contenido(u); tip.style.display = "block"; colocar(x, y); };
+  const ocultar = () => { tip.style.display = "none"; };
 
-  const etiquetaDe = (u) => u.n + ": " + (u.f ? u.f.top[0].p + " " + fp(u.f.top[0].pct) + " %" : "sin datos");
-  function enlazar(g, u) {
-    g.addEventListener("mouseenter", (e) => poner(u, e.clientX, e.clientY));
-    g.addEventListener("mousemove", (e) => colocar(e.clientX, e.clientY));
-    g.addEventListener("mouseleave", ocultar);
-    g.addEventListener("focus", () => { const r = g.getBoundingClientRect(); poner(u, r.left + r.width / 2, r.top + r.height / 2); });
-    g.addEventListener("blur", ocultar);
-    g.addEventListener("pointerdown", (e) => { tipoPuntero = e.pointerType || "mouse"; });
-    g.addEventListener("click", () => {
-      if (!u.d) { return; }
-      if (tipoPuntero === "touch" && tocado !== u.i) { tocado = u.i; return; }  // primer toque: solo la tarjeta
+  function clicEnUnidad(u) {
+    if (enRegiones()) {
+      estado.reg = estado.reg === u.i && !D.detalle[u.i] ? "" : u.i;
+      estado.sel = "";
+    } else {
+      estado.sel = estado.sel === u.i ? "" : u.i;
+    }
+    estado.pagina = 1;
+    ocultar();
+    pintar();
+  }
+  function enlazar(el, u) {
+    el.addEventListener("mouseenter", (e) => poner(u, e.clientX, e.clientY));
+    el.addEventListener("mousemove", (e) => colocar(e.clientX, e.clientY));
+    el.addEventListener("mouseleave", ocultar);
+    el.addEventListener("focus", () => { const r = el.getBoundingClientRect(); poner(u, r.left + r.width / 2, r.top + r.height / 2); });
+    el.addEventListener("blur", ocultar);
+    el.addEventListener("pointerdown", (e) => { tipoPuntero = e.pointerType || "mouse"; });
+    el.addEventListener("click", () => {
+      if (tipoPuntero === "touch" && tocado !== u.i) { tocado = u.i; return; }  // primer toque: solo la tarjeta flotante
       tocado = "";
-      abrir(u.d);
+      clicEnUnidad(u);
     });
-    g.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && u.d) { e.preventDefault(); abrir(u.d); } });
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clicEnUnidad(u); } });
   }
+  function claseSeleccion(u) {
+    const activo = enRegiones() ? estado.reg : estado.sel;
+    return activo ? (activo === u.i ? " selected" : " dimmed") : "";
+  }
+  const etiquetaDe = (u) => u.n + ": " + (u.f ? u.f.top[0].p + " " + fp(u.f.top[0].pct) + " %" : "sin datos");
 
-  function dibujarMapa() {
-    const v = vistaActual(), svg = $("mapa"), dom = dominio(v.unidades), b = calcular(v.unidades);
+  function dibujarGeo(esc, v, dom) {
+    const b = calcular(v.unidades);
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "peru-svg");
     svg.setAttribute("viewBox", "-6 -6 " + (b.w + 12) + " " + (Math.ceil(b.h) + 12));
+    svg.setAttribute("role", "group");
     svg.setAttribute("aria-label", "Mapa de " + v.n);
-    while (svg.firstChild) { svg.removeChild(svg.firstChild); }
     v.unidades.slice().sort((a, c) => (a.chico ? 1 : 0) - (c.chico ? 1 : 0)).forEach((u) => {
       const g = document.createElementNS(NS, "g");
-      g.setAttribute("class", "g" + (u.d ? " clic" : ""));
+      g.setAttribute("class", "g clic" + claseSeleccion(u));
       g.setAttribute("tabindex", "0");
-      g.setAttribute("role", u.d ? "button" : "img");
+      g.setAttribute("role", "button");
       g.setAttribute("aria-label", etiquetaDe(u));
       const d = camino(u, b);
       const p = document.createElementNS(NS, "path");
       p.setAttribute("class", "u");
       p.setAttribute("d", d);
-      p.setAttribute("style", "fill:" + colorDe(u, dom));
+      p.setAttribute("style", "fill:" + relleno(colorDe(u, dom)));
       g.appendChild(p);
       if (u.chico) {  // las regiones diminutas reciben un halo invisible para poder apuntarlas con el mouse
         const h = document.createElementNS(NS, "path");
@@ -485,199 +745,449 @@
       enlazar(g, u);
       svg.appendChild(g);
     });
-    pintarLeyenda(v, dom);
+    esc.appendChild(svg);
   }
-
+  function dibujarCartograma(esc, v, dom) {
+    const rejilla = nodo("div", "peru-cartogram");
+    v.unidades.forEach((u) => {
+      const pos = CARTO[u.i];
+      if (!pos) { return; }
+      const col = colorDe(u, dom);
+      const c = nodo("div", "carto-cell" + claseSeleccion(u));
+      c.setAttribute("tabindex", "0");
+      c.setAttribute("role", "button");
+      c.setAttribute("aria-label", etiquetaDe(u));
+      c.style.gridColumn = String(pos[0]);
+      c.style.gridRow = String(pos[1]);
+      c.style.background = relleno(col);
+      c.style.color = textoSobre(col);
+      c.appendChild(nodo("span", "carto-code", u.ab || u.n.slice(0, 3).toUpperCase()));
+      const valor = estado.metrica === "primero" ? (u.f ? u.f.top[0].pct : null) : valorDe(u, estado.metrica);
+      c.appendChild(nodo("span", "carto-pct", valor === null ? "—" : fp(valor, estado.metrica === "jee" ? 1 : 0) + " %"));
+      enlazar(c, u);
+      rejilla.appendChild(c);
+    });
+    esc.appendChild(rejilla);
+  }
   function pintarLeyenda(v, dom) {
-    const ley = $("leyenda");
+    const ley = $("leyendaMapa");
     ley.textContent = "";
-    if (estado.modo !== "primero") {
-      const caja = nodo("div", "gradiente");
-      const [c0, c1] = ESCALAS[estado.modo][raiz.getAttribute("data-tema")];
-      caja.appendChild(nodo("span", "", fp(dom.min) + " %"));
+    const item = (fondo, texto) => {
+      const s = nodo("span", "legend-item");
+      s.appendChild(punto(fondo));
+      s.appendChild(document.createTextNode(texto));
+      ley.appendChild(s);
+    };
+    if (estado.metrica !== "primero") {
+      const [c0, c1] = ESCALAS[estado.metrica][raiz.getAttribute("data-tema")];
+      ley.appendChild(nodo("span", "", fp(dom.min) + " %"));
       const rampa = nodo("span", "rampa");
       rampa.style.background = "linear-gradient(to right, " + c0 + ", " + c1 + ")";
-      caja.appendChild(rampa);
-      caja.appendChild(nodo("span", "", fp(dom.max) + " %"));
-      ley.appendChild(caja);
-      ley.appendChild(nodo("span", "", estado.modo === "jee" ? "% de las actas enviadas al JEE" : "% de electores que asistieron"));
-      if (v.unidades.some((u) => valorDe(u, estado.modo) === null)) {
-        const s = nodo("span"); s.appendChild(punto(D.meta.sin_datos)); s.appendChild(document.createTextNode("Sin datos")); ley.appendChild(s);
-      }
+      ley.appendChild(rampa);
+      ley.appendChild(nodo("span", "", fp(dom.max) + " %"));
+      ley.appendChild(nodo("span", "", estado.metrica === "jee" ? "% de las actas enviadas al JEE" : "% de electores que asistieron"));
+      if (v.unidades.some((u) => valorDe(u, estado.metrica) === null)) { item("var(--map-empty)", "Sin datos"); }
       return;
     }
-    const cuenta = {}, lista = [];
+    const cuenta = new Map();
     let otros = false, sin = false;
     v.unidades.forEach((u) => {
       if (!u.f) { sin = true; return; }
       const t = u.f.top[0];
       if (t.c === D.meta.otros) { otros = true; return; }
-      if (!cuenta[t.p]) { cuenta[t.p] = { p: t.p, c: t.c, n: 0 }; lista.push(cuenta[t.p]); }
-      cuenta[t.p].n += 1;
+      if (!cuenta.has(t.p)) { cuenta.set(t.p, { p: t.p, c: t.c, n: 0 }); }
+      cuenta.get(t.p).n += 1;
     });
-    lista.sort((a, c) => c.n - a.n || (a.p < c.p ? -1 : 1));
-    if (otros) { lista.push({ p: "Otros partidos y movimientos", c: D.meta.otros }); }
-    if (sin) { lista.push({ p: "Sin datos", c: D.meta.sin_datos }); }
-    lista.forEach((e) => {
-      const s = nodo("span");
-      s.appendChild(punto(e.c));
-      s.appendChild(document.createTextNode(e.p));
-      ley.appendChild(s);
-    });
+    [...cuenta.values()].sort((a, b) => b.n - a.n || (a.p < b.p ? -1 : 1)).forEach((e) => item(e.c, e.p + " (" + e.n + ")"));
+    if (otros) { item(D.meta.otros, "Otros partidos y movimientos"); }
+    if (sin) { item("var(--map-empty)", "Sin datos"); }
   }
-
-  function pintarModos() {
-    const cont = $("modos"), v = vistaActual();
+  function pintarMapa() {
+    const v = vistaMapa(), dom = dominio(v.unidades), esc = $("escenario");
+    const regiones = enRegiones();
+    esc.textContent = "";
+    $("tituloMapa").textContent = regiones ? "Mapa de ganadores por región" : v.n + ": " + v.unidad;
+    $("subtituloMapa").textContent = regiones
+      ? "Gobernador regional; Lima Metropolitana, alcalde provincial · clic para ver el detalle"
+      : v.sub + " · clic en una circunscripción para filtrar las tarjetas";
+    $("botonVolver").hidden = !(estado.reg || estado.sel);
+    $("modoMapa").querySelectorAll("button").forEach((b) => {
+      b.classList.toggle("active", b.dataset.geo === (regiones ? estado.geo : "GEO"));
+      b.disabled = !regiones;
+    });
+    if (regiones && estado.geo === "CARTO") { dibujarCartograma(esc, v, dom); } else { dibujarGeo(esc, v, dom); }
+    pintarLeyenda(v, dom);
+  }
+  function pintarMetricas() {
+    const cont = $("pintarPor"), v = vistaMapa();
     cont.textContent = "";
-    if (estado.modo !== "primero" && !v.unidades.some((u) => valorDe(u, estado.modo) !== null)) { estado.modo = "primero"; }
-    MODOS.forEach(([k, n]) => {
-      const b = nodo("button", "chip", n);
-      b.type = "button";
-      b.disabled = k !== "primero" && !v.unidades.some((u) => valorDe(u, k) !== null);
-      b.setAttribute("aria-pressed", String(k === estado.modo));
-      b.addEventListener("click", () => { estado.modo = k; pintarModos(); dibujarMapa(); });
+    const hay = (m) => v.unidades.some((u) => valorDe(u, m) !== null);
+    if (estado.metrica !== "primero" && !hay(estado.metrica)) { estado.metrica = "primero"; }
+    METRICAS.forEach(([k, n]) => {
+      const b = botonSeg(n, k === estado.metrica, () => { estado.metrica = k; pintarMetricas(); pintarMapa(); });
+      b.disabled = k !== "primero" && !hay(k);
       cont.appendChild(b);
     });
   }
 
-  // ---- tabla
-  const COLUMNAS = [["n", "Nombre", false], ["lider", "Primer lugar", false], ["pct1", "%", true], ["ventaja", "Ventaja", true],
-    ["part", "Participación", true], ["actas", "Actas", true], ["jee", "En el JEE", true]];
-  const fila = (u) => ({
-    u, n: u.n,
-    lider: u.f ? u.f.top[0].p : null,
-    pct1: u.f ? u.f.top[0].pct : null,
-    ventaja: u.f && u.f.top.length > 1 ? u.f.margen : null,
-    part: u.p ? u.p.pct : null,
-    actas: u.a && u.a.t ? 100 * u.a.c / u.a.t : null,
-    jee: u.a ? u.a.j : null,
-  });
-  function filasVisibles() {
-    const q = sinTildes(estado.filtro.trim());
-    const filas = vistaActual().unidades.map(fila).filter((f) => !q || sinTildes(f.n).includes(q));
-    const k = estado.orden, signo = estado.asc ? 1 : -1;
-    return filas.sort((a, b) => {
-      if (a[k] === null && b[k] === null) { return 0; }
-      if (a[k] === null) { return 1; }
-      if (b[k] === null) { return -1; }
-      return typeof a[k] === "string" ? signo * a[k].localeCompare(b[k], "es") : signo * (a[k] - b[k]);
-    });
-  }
-  function pintarTabla() {
-    const t = $("tabla");
-    t.textContent = "";
-    t.appendChild(nodo("caption", "sr", "Resultados de " + vistaActual().n));
-    const cab = nodo("tr");
-    COLUMNAS.forEach(([k, n, num]) => {
-      const th = nodo("th", num ? "n" : "");
-      th.setAttribute("scope", "col");
-      if (estado.orden === k) { th.setAttribute("aria-sort", estado.asc ? "ascending" : "descending"); }
-      const b = nodo("button", "", n);
+  // ---------------------------------------------------------------- panel lateral
+  function pintarPanel() {
+    const v = vistaMapa();
+    const nombre = estado.reg ? regionNombre(estado.reg) : "Todo el Perú";
+    const sel = estado.sel ? (v.unidades.find((u) => u.i === estado.sel) || {}).n : "";
+    $("nombreAmbito").textContent = sel ? nombre + " › " + sel : nombre;
+    const accion = $("accionAmbito");
+    accion.textContent = "";
+    if (estado.reg || estado.sel) {
+      const b = nodo("button", "btn btn-sm", "✕ Ver todo el Perú");
       b.type = "button";
-      b.addEventListener("click", () => {
-        if (estado.orden === k) { estado.asc = !estado.asc; } else { estado.orden = k; estado.asc = k === "n" || k === "lider"; }
-        pintarTabla();
+      b.addEventListener("click", limpiar);
+      accion.appendChild(b);
+    } else { accion.appendChild(nodo("span", "panel-caption", "Selecciona una región")); }
+
+    const con = v.unidades.filter((u) => u.f);
+    const totalVotos = con.reduce((s, u) => s + u.f.votos, 0);
+    const por = new Map();
+    con.forEach((u) => u.f.top.forEach((t, i) => {
+      if (!por.has(t.p)) { por.set(t.p, { p: t.p, c: t.c, v: 0, gana: 0 }); }
+      por.get(t.p).v += t.v;
+      if (i === 0) { por.get(t.p).gana += 1; }
+    }));
+    const barras = $("barrasComparativa");
+    barras.textContent = "";
+    const top = [...por.values()].sort((a, b) => b.v - a.v).slice(0, 5);
+    if (!top.length) { barras.appendChild(nodo("p", "vacio", "Sin datos en esta vista.")); }
+    top.forEach((e) => {
+      const vp = totalVotos ? 100 * e.v / totalVotos : 0, cp = con.length ? 100 * e.gana / con.length : 0;
+      const bloque = nodo("div");
+      const cab = nodo("div", "macro-row-head");
+      const nom = nodo("span");
+      nom.appendChild(punto(e.c));
+      nom.appendChild(nodo("strong", "", e.p));
+      cab.appendChild(nom);
+      cab.appendChild(nodo("span", "det", e.gana + " de " + con.length + " circunscripciones"));
+      bloque.appendChild(cab);
+      [["% de votos", vp, 0.65], ["% que lidera", cp, 1]].forEach(([t, x, op]) => {
+        const pista = nodo("div", "dual-track");
+        pista.appendChild(nodo("span", "", t));
+        const bg = nodo("div", "track-bg"), fill = nodo("div", "track-fill");
+        fill.style.width = x.toFixed(1) + "%";
+        fill.style.background = e.c;
+        fill.style.opacity = String(op);
+        bg.appendChild(fill);
+        pista.appendChild(bg);
+        pista.appendChild(nodo("span", "der", fp(x) + "%"));
+        bloque.appendChild(pista);
       });
-      th.appendChild(b);
-      cab.appendChild(th);
+      barras.appendChild(bloque);
     });
-    const thead = nodo("thead");
-    thead.appendChild(cab);
-    t.appendChild(thead);
-    const cuerpo = nodo("tbody");
-    const filas = filasVisibles();
-    if (!filas.length) {
-      const tr = nodo("tr"), td = nodo("td", "", "Ninguna coincidencia.");
-      td.colSpan = COLUMNAS.length;
-      tr.appendChild(td);
-      cuerpo.appendChild(tr);
-    }
-    filas.forEach((f) => {
-      const tr = nodo("tr");
-      const tdn = nodo("td");
-      if (f.u.d) {
-        const b = nodo("button", "", f.n);
-        b.type = "button";
-        b.addEventListener("click", () => abrir(f.u.d));
-        tdn.appendChild(b);
-      } else { tdn.textContent = f.n; }
-      tr.appendChild(tdn);
-      const tdl = nodo("td");
-      if (f.lider !== null) { tdl.appendChild(punto(f.u.f.top[0].c)); tdl.appendChild(document.createTextNode(f.lider)); } else { tdl.textContent = "—"; }
-      tr.appendChild(tdl);
-      const num = (v, texto) => nodo("td", "n", v === null ? "—" : texto);
-      tr.appendChild(num(f.pct1, f.pct1 === null ? "" : fp(f.pct1) + " %"));
-      tr.appendChild(num(f.ventaja, f.ventaja === null ? "" : fp(f.ventaja) + " pp"));
-      const tdp = num(f.part, f.part === null ? "" : fp(f.part) + " %");
-      if (f.part !== null) {
-        const barrita = nodo("span", "barrita"), i = document.createElement("i");
-        i.style.width = Math.min(100, f.part) + "%";
-        barrita.appendChild(i);
-        tdp.appendChild(barrita);
-      }
-      tr.appendChild(tdp);
-      tr.appendChild(num(f.actas, f.actas === null ? "" : fp(f.actas) + " %"));
-      tr.appendChild(num(f.jee, f.jee === null ? "" : fn(f.jee)));
-      cuerpo.appendChild(tr);
+    const resumen = $("resumenAmbito");
+    resumen.textContent = "";
+    const regU = estado.reg ? D.nacional.unidades.find((u) => u.i === estado.reg) : null;
+    const part = regU ? (regU.p ? regU.p.pct : null) : (D.participacion ? D.participacion.pct_asistentes : null);
+    [["Votos válidos", fn(totalVotos)], ["Circunscripciones", fn(con.length)], ["Participación", part === null ? "—" : fp(part) + " %"]].forEach(([t, x]) => {
+      const m = nodo("div", "mini-stat");
+      m.appendChild(nodo("div", "mini-stat-lbl", t));
+      m.appendChild(nodo("div", "mini-stat-val", x));
+      resumen.appendChild(m);
     });
-    t.appendChild(cuerpo);
   }
 
-  // ---- descarga CSV de lo que se ve en la tabla
+  // ---------------------------------------------------------------- tarjetas
+  function crearTarjeta(c) {
+    const f = c.f, a = c.a;
+    const art = nodo("article", "result-card");
+    const head = nodo("div", "rc-head");
+    const meta = nodo("div", "rc-meta");
+    meta.appendChild(nodo("span", "rc-level", c.r + " · " + NIVELES[c.nv]));
+    const pc = a && a.t ? 100 * a.c / a.t : null;
+    const completo = a && a.c === a.t;
+    meta.appendChild(nodo("span", "status-badge " + (completo ? "st-ok" : "st-parcial"), pc === null ? "SIN ACTAS" : completo ? "ACTAS 100 %" : "PARCIAL · " + fp(pc) + " %"));
+    head.appendChild(meta);
+    const fila1 = nodo("div", "rc-title-row");
+    fila1.appendChild(nodo("h3", "rc-title", c.n));
+    fila1.appendChild(nodo("span", "margin-pill" + (f.cerrado ? " tight" : ""), (f.cerrado ? "Reñida · " : "") + "+" + fp(f.margen) + " pp"));
+    head.appendChild(fila1);
+    head.appendChild(nodo("div", "rc-sub", CARGOS[c.nv] + (c.dist > 1 ? " · " + fn(c.dist) + " distritos" : "")));
+    art.appendChild(head);
+
+    const body = nodo("div", "rc-body");
+    const umbral = nodo("div", "threshold-wrap");
+    const etq = nodo("div", "threshold-labels");
+    etq.appendChild(nodo("span", "", "Distribución de votos válidos"));
+    etq.appendChild(nodo("span", "", "1.º: " + f.top[0].p + " (" + fp(f.top[0].pct) + " %)"));
+    umbral.appendChild(etq);
+    const barra = nodo("div", "bar-canvas");
+    f.top.concat(f.otros ? [{ p: "Otras listas", c: D.meta.otros, pct: f.otros.pct }] : []).forEach((t) => {
+      const s = nodo("div", "bar-seg");
+      s.style.width = t.pct + "%";
+      s.style.background = t.c;
+      s.title = t.p + ": " + fp(t.pct) + " %";
+      barra.appendChild(s);
+    });
+    if (c.nv === "R") { const m = nodo("div", "threshold-marker"); m.title = "Umbral del 30 %"; barra.appendChild(m); }
+    umbral.appendChild(barra);
+    if (c.nv === "R") {
+      const tag = nodo("div", "threshold-tag");
+      tag.appendChild(nodo("span", "", "Umbral para ganar en 1.ª vuelta: 30 %"));
+      tag.appendChild(nodo("span", "", c.s ? "Bajo el 30 %: posible 2.ª elección" : "Supera el umbral"));
+      umbral.appendChild(tag);
+    }
+    body.appendChild(umbral);
+
+    const tabla = nodo("table", "dist-table");
+    const cab = nodo("tr");
+    [["Organización", ""], ["Votos", "num"], ["% válidos", "num"]].forEach(([t, k]) => cab.appendChild(nodo("th", k, t)));
+    const thead = nodo("thead");
+    thead.appendChild(cab);
+    tabla.appendChild(thead);
+    const cuerpo = nodo("tbody");
+    f.top.forEach((t, i) => {
+      const tr = nodo("tr", i === 0 ? "party-row-winner" : "");
+      const td = nodo("td");
+      const celda = nodo("div", "party-cell");
+      celda.appendChild(punto(t.c));
+      celda.appendChild(nodo("span", "party-name", t.p));
+      td.appendChild(celda);
+      tr.appendChild(td);
+      tr.appendChild(nodo("td", "num", fn(t.v)));
+      tr.appendChild(nodo("td", "num", fp(t.pct) + " %"));
+      cuerpo.appendChild(tr);
+    });
+    if (f.otros) {
+      const tr = nodo("tr", "party-row-otros");
+      tr.appendChild(nodo("td", "", "Otras listas"));
+      tr.appendChild(nodo("td", "num", fn(f.otros.v)));
+      tr.appendChild(nodo("td", "num", fp(f.otros.pct) + " %"));
+      cuerpo.appendChild(tr);
+    }
+    tabla.appendChild(cuerpo);
+    body.appendChild(tabla);
+
+    const tira = nodo("div", "turnout-strip");
+    const tl = nodo("div", "turnout-labels");
+    tl.appendChild(nodo("span", "", c.p ? "Participación: " + fp(c.p.pct) + " %" + (c.p.e ? " (" + fn(c.p.a) + " de " + fn(c.p.e) + ")" : "") : "Participación: sin dato"));
+    if (c.bn !== null) { tl.appendChild(nodo("span", "", "Válidos " + fp(100 - c.bn) + " % · Blancos y nulos " + fp(c.bn) + " %")); }
+    tira.appendChild(tl);
+    if (c.bn !== null) {
+      const tb = nodo("div", "turnout-bar");
+      const v1 = nodo("div"), v2 = nodo("div");
+      v1.style.width = (100 - c.bn) + "%"; v1.style.background = "var(--ink-secondary)";
+      v2.style.width = c.bn + "%"; v2.style.background = "var(--line-strong)";
+      tb.appendChild(v1); tb.appendChild(v2);
+      tira.appendChild(tb);
+    }
+    body.appendChild(tira);
+    art.appendChild(body);
+
+    const pie = nodo("div", "rc-foot");
+    pie.appendChild(nodo("span", "", "Votos válidos: " + fn(f.votos) + (pc === null ? "" : " · Actas " + fp(pc) + " %")));
+    const acc = nodo("div", "rc-actions");
+    const b1 = nodo("button", "btn btn-sm", "Expediente");
+    b1.type = "button";
+    b1.addEventListener("click", () => abrirExpediente(c));
+    const b2 = nodo("button", "btn btn-sm", "Ver en el mapa");
+    b2.type = "button";
+    b2.addEventListener("click", () => irAlMapa(c));
+    acc.appendChild(b1); acc.appendChild(b2);
+    pie.appendChild(acc);
+    art.appendChild(pie);
+    return art;
+  }
+  function pintarTarjetas(lista) {
+    const grid = $("tarjetas"), pag = $("paginacion");
+    grid.textContent = "";
+    pag.textContent = "";
+    if (!lista.length) { grid.appendChild(nodo("div", "panel-box vacio-grande", "No hay tarjetas para este filtro.")); return; }
+    const visibles = lista.slice(0, estado.pagina * PAGINA);
+    visibles.forEach((c) => grid.appendChild(crearTarjeta(c)));
+    pag.appendChild(nodo("span", "", "Mostrando " + fn(visibles.length) + " de " + fn(lista.length)));
+    if (visibles.length < lista.length) {
+      const b = nodo("button", "btn", "Mostrar " + fn(Math.min(PAGINA, lista.length - visibles.length)) + " más");
+      b.type = "button";
+      b.addEventListener("click", () => { estado.pagina += 1; pintarTarjetas(lista); });
+      pag.appendChild(b);
+    }
+  }
+  function pintarChips() {
+    const cont = $("chipsAmbito");
+    cont.textContent = "";
+    const chip = (texto, alQuitar) => {
+      const b = nodo("button", "chip-ambito", texto + " ✕");
+      b.type = "button";
+      b.setAttribute("aria-label", "Quitar el filtro " + texto);
+      b.addEventListener("click", alQuitar);
+      cont.appendChild(b);
+    };
+    if (estado.reg) { chip(regionNombre(estado.reg), limpiar); }
+    if (estado.sel) { const u = (vistaMapa().unidades.find((x) => x.i === estado.sel) || {}).n; chip(u || estado.sel, () => { estado.sel = ""; estado.pagina = 1; pintar(); }); }
+  }
+
+  // ---------------------------------------------------------------- expediente
+  function fila2(etq, valor) {
+    const d = nodo("div");
+    d.appendChild(nodo("span", "", etq));
+    d.appendChild(nodo("span", "num", valor));
+    return d;
+  }
+  function abrirExpediente(c) {
+    ultimoFoco = document.activeElement;
+    $("modalTitulo").textContent = c.n + " — " + c.r;
+    const cuerpo = $("modalCuerpo");
+    cuerpo.textContent = "";
+    const f = c.f, a = c.a, av = D.avance[{ R: "regional", P: "provincial", D: "distrital" }[c.nv]];
+    cuerpo.appendChild(nodo("p", "det", CARGOS[c.nv] + " · ventaja del 1.º sobre el 2.º: +" + fp(f.margen) + " puntos" + (c.nv === "R" ? (c.s ? " · bajo el 30 %: posible segunda elección (referencial)" : " · supera el 30 %") : "")));
+    const dos = nodo("div", "detail-two-col");
+    const izq = nodo("div", "subbox");
+    izq.appendChild(nodo("h4", "", "Resultado (votos válidos)"));
+    f.top.concat(f.otros ? [{ p: "Otras listas", c: D.meta.otros, pct: f.otros.pct, v: f.otros.v }] : []).forEach((t) => {
+      const bloque = nodo("div", "macro-row-head");
+      const n = nodo("span");
+      n.appendChild(punto(t.c));
+      n.appendChild(nodo("strong", "", t.p));
+      bloque.appendChild(n);
+      bloque.appendChild(nodo("span", "det", fn(t.v) + " · " + fp(t.pct) + " %"));
+      izq.appendChild(bloque);
+      const bg = nodo("div", "track-bg"), fill = nodo("div", "track-fill");
+      fill.style.width = t.pct + "%"; fill.style.background = t.c;
+      bg.appendChild(fill);
+      izq.appendChild(bg);
+      izq.appendChild(nodo("div", "", " ")).style.height = "0.5rem";
+    });
+    const der = nodo("div", "subbox");
+    der.appendChild(nodo("h4", "", "Actas y participación"));
+    const filas = nodo("div", "filas");
+    if (a) {
+      filas.appendChild(fila2("Actas totales", fn(a.t)));
+      filas.appendChild(fila2("Contabilizadas", fn(a.c) + " (" + fp(100 * a.c / a.t) + " %)"));
+      filas.appendChild(fila2("Para envío al JEE", fn(a.j)));
+      filas.appendChild(fila2("Pendientes", fn(a.p)));
+    }
+    if (c.p) {
+      filas.appendChild(fila2("Participación", fp(c.p.pct) + " %"));
+      if (c.p.e) {
+        filas.appendChild(fila2("Electores hábiles", fn(c.p.e)));
+        filas.appendChild(fila2("Asistentes / ausentes", fn(c.p.a) + " / " + fn(c.p.x)));
+      }
+    }
+    if (c.em) { filas.appendChild(fila2("Votos emitidos", fn(c.em))); }
+    filas.appendChild(fila2("Votos válidos", fn(f.votos)));
+    if (c.bn !== null) { filas.appendChild(fila2("Blancos y nulos", fp(c.bn) + " %")); }
+    filas.appendChild(fila2("Distritos considerados", fn(c.dist)));
+    if (av) { filas.appendChild(fila2("Corte de este cargo", av.corte_texto)); }
+    der.appendChild(filas);
+    dos.appendChild(izq);
+    dos.appendChild(der);
+    cuerpo.appendChild(dos);
+    const b = nodo("button", "btn", "Ver en el mapa");
+    b.type = "button";
+    b.addEventListener("click", () => { cerrarExpediente(); irAlMapa(c); });
+    cuerpo.appendChild(b);
+    $("modal").classList.add("open");
+    $("modalCerrar").focus();
+  }
+  function cerrarExpediente() {
+    $("modal").classList.remove("open");
+    if (ultimoFoco && ultimoFoco.focus) { ultimoFoco.focus(); }
+  }
+  function irAlMapa(c) {
+    estado.reg = c.reg;
+    const det = D.detalle[c.reg];
+    estado.sel = c.nv === "R" ? "" : (det && det.unidades.some((u) => u.i === c.dis) ? c.dis : c.prov) || "";
+    estado.pagina = 1;
+    pintar();
+    const esc = $("escenario");
+    if (esc.scrollIntoView) { esc.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  }
+
+  // ---------------------------------------------------------------- descargas
   const celda = (v) => {
     const s = v === null || v === undefined ? "" : String(v);
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
-  function descargarCsv() {
-    const cab = ["Nombre", "Primer lugar", "% primer lugar", "Segundo lugar", "% segundo lugar", "Ventaja (puntos)",
-      "Participacion %", "Electores habiles", "Asistentes", "Actas totales", "Actas contabilizadas", "Actas en el JEE", "Actas pendientes"];
-    const filas = filasVisibles().map((f) => {
-      const u = f.u, a = u.a || {}, p = u.p || {};
-      const top = u.f ? u.f.top : [];
-      return [u.n, top[0] ? top[0].p : "", top[0] ? top[0].pct : "", top[1] ? top[1].p : "", top[1] ? top[1].pct : "",
-        u.f && top.length > 1 ? u.f.margen : "", p.pct, p.e, p.a, a.t, a.c, a.j, a.p];
-    });
-    const texto = "\ufeff" + [cab].concat(filas).map((r) => r.map(celda).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob([texto], { type: "text/csv;charset=utf-8" }));
-    const enlace = document.createElement("a");
-    enlace.href = url;
-    enlace.download = "erm2026_" + (estado.vista || "regiones") + ".csv";
-    document.body.appendChild(enlace);
-    enlace.click();
-    enlace.remove();
+  function descargar(nombre, texto, tipo) {
+    const url = URL.createObjectURL(new Blob([texto], { type: tipo }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-
-  // ---- navegacion: #<codigo de region> abre el detalle; sin hash, la vista nacional
-  function pintarExplorador() {
-    const v = vistaActual();
-    $("ruta").textContent = estado.vista ? "Perú › " + v.n + " · " + v.sub : "Perú · " + v.sub;
-    $("volver").hidden = !estado.vista;
-    pintarModos();
-    dibujarMapa();
-    pintarTabla();
+  function exportarCsv() {
+    const cab = ["Nivel", "Region", "Circunscripcion", "Actas contabilizadas %", "Actas en el JEE", "Participacion %", "Blancos y nulos %", "Puesto", "Organizacion", "Votos", "% validos"];
+    const filas = [];
+    tarjetasFiltradas().forEach((c) => {
+      const comunes = [NIVELES[c.nv], c.r, c.n, c.a && c.a.t ? Math.round(10000 * c.a.c / c.a.t) / 100 : "", c.a ? c.a.j : "", c.p ? c.p.pct : "", c.bn === null ? "" : c.bn];
+      c.f.top.forEach((t, i) => filas.push(comunes.concat([i + 1, t.p, t.v, t.pct])));
+      if (c.f.otros) { filas.push(comunes.concat(["", "Otras listas", c.f.otros.v, c.f.otros.pct])); }
+    });
+    descargar("erm2026-resultados.csv", "\ufeff" + [cab].concat(filas).map((r) => r.map(celda).join(",")).join("\r\n"), "text/csv;charset=utf-8");
   }
-  function mostrar(codigo) {
-    const cod = codigo && D.detalle[codigo] ? codigo : "";
-    if (cod === estado.vista && $("mapa").firstChild) { return; }
-    estado.vista = cod;
-    estado.filtro = "";
-    $("buscar").value = "";
+  function exportarJson() {
+    descargar("erm2026-datos.json", JSON.stringify({ meta: D.meta, avance: D.avance, participacion: D.participacion, tarjetas: D.tarjetas }), "application/json");
+  }
+
+  // ---------------------------------------------------------------- navegacion y eventos
+  function limpiar() {
+    estado.reg = "";
+    estado.sel = "";
+    estado.pagina = 1;
     ocultar();
-    pintarExplorador();
-    document.title = (cod ? D.detalle[cod].n + " · " : "") + "ERM2026 · Conteo de ONPE";
+    pintar();
   }
-  function abrir(codigo) { location.hash = codigo; mostrar(codigo); }
-  function inicio() { location.hash = ""; mostrar(""); }
-  $("volver").addEventListener("click", inicio);
-  $("buscar").addEventListener("input", (e) => { estado.filtro = e.target.value; pintarTabla(); });
-  $("csv").addEventListener("click", descargarCsv);
-  window.addEventListener("hashchange", () => mostrar(location.hash.replace(/^#/, "")));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && estado.vista) { inicio(); } });
+  function pintar() {
+    const lista = tarjetasFiltradas();
+    const P = D.participacion, a = D.avance.provincial;
+    $("metaCorte").textContent = "Conteo al " + D.meta.corte_conteo_texto + (P ? " · Participación al " + P.captura_texto : "");
+    $("metaCircunscripciones").textContent = fn(lista.length) + " circunscripciones en esta vista";
+    $("metaActas").textContent = a ? "Actas contabilizadas (provincial): " + fp(100 * a.c / a.t, 3) + " %" : "Actas: sin datos";
+    $("metaParticipacion").textContent = P ? "Participación nacional: " + fp(P.pct_asistentes) + " %" : "Participación: sin datos";
+    pintarHallazgos(lista);
+    pintarMetricas();
+    pintarMapa();
+    pintarPanel();
+    pintarChips();
+    pintarTarjetas(lista);
+    document.title = (estado.reg ? regionNombre(estado.reg) + " · " : "") + "ERM2026 · Mapa y resultados del conteo de ONPE";
+    const hash = estado.reg ? "#" + estado.reg : "";
+    if (location.hash !== hash && (hash || location.hash)) { location.hash = hash; }
+  }
+  $("modoMapa").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-geo]");
+    if (!b || b.disabled) { return; }
+    estado.geo = b.dataset.geo;
+    pintarMapa();
+  });
+  $("nivelesFiltro").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-nivel]");
+    if (!b) { return; }
+    estado.nivel = b.dataset.nivel;
+    estado.pagina = 1;
+    $("nivelesFiltro").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+    pintar();
+  });
+  $("buscador").addEventListener("input", (e) => { estado.q = e.target.value; estado.pagina = 1; pintar(); });
+  $("orden").addEventListener("change", (e) => { estado.orden = e.target.value; estado.pagina = 1; pintar(); });
+  $("botonVolver").addEventListener("click", limpiar);
+  $("botonCsv").addEventListener("click", exportarCsv);
+  $("botonJson").addEventListener("click", exportarJson);
+  $("modalCerrar").addEventListener("click", cerrarExpediente);
+  $("modal").addEventListener("click", (e) => { if (e.target === $("modal")) { cerrarExpediente(); } });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") { return; }
+    if ($("modal").classList.contains("open")) { cerrarExpediente(); } else if (estado.reg || estado.sel) { limpiar(); }
+  });
+  window.addEventListener("hashchange", () => {
+    const cod = location.hash.replace(/^#/, "");
+    const valido = D.nacional.unidades.some((u) => u.i === cod) ? cod : "";
+    if (valido !== estado.reg) { estado.reg = valido; estado.sel = ""; estado.pagina = 1; pintar(); }
+  });
 
-  // ---- acerca de los datos
+  // ---------------------------------------------------------------- acerca de los datos
   function pintarAcerca() {
-    const cont = $("acerca-cuerpo"), P = D.participacion;
+    const cont = $("acercaCuerpo"), P = D.participacion;
     const bloque = (titulo, texto) => {
       const d = nodo("div");
       d.appendChild(nodo("h3", "", titulo));
@@ -685,25 +1195,27 @@
       cont.appendChild(d);
     };
     bloque("Fuente", "Resultados y avance de actas: portal de resultados de ONPE (endpoints públicos), con el último corte de cada distrito. Participación: sección de participación ciudadana de ONPE.");
-    bloque("Cortes", "Conteo: datos al " + D.meta.corte_conteo_texto + ". Participación: " + (P ? "captura del " + P.captura_texto : "sin datos") + ". Página generada el " + D.meta.generado.slice(0, 16).replace("T", " ") + ".");
-    bloque("Cómo se calcula", "Los votos de cada región o provincia suman los votos válidos de sus distritos. El primer lugar es el que va primero en votos válidos de agrupaciones políticas (sin blancos ni nulos). Lima (región) reúne los distritos de Lima que eligen gobernador, es decir, todos menos los de la provincia de Lima. Lima Metropolitana usa el voto para alcalde provincial.");
+    const cortes = D.cargos.filter((c) => D.avance[c.k]).map((c) => c.n + " " + D.avance[c.k].corte_texto).join("; ");
+    bloque("Cortes", "Conteo por cargo: " + cortes + ". Participación: " + (P ? "captura del " + P.captura_texto : "sin datos") + ". Página generada el " + D.meta.generado.slice(0, 16).replace("T", " ") + ".");
+    bloque("Cómo se calcula", "Los votos de cada región, provincia o distrito suman los votos válidos de sus distritos, con el último snapshot de cada uno. El primer lugar es el que va primero en votos válidos de organizaciones (sin blancos ni nulos). Lima (región) reúne los distritos de Lima que eligen gobernador, es decir, todos menos los de la provincia de Lima; Lima Metropolitana usa el voto para alcalde provincial. Blancos y nulos = votos emitidos menos votos válidos. Excepción: cuando ONPE publica un cargo de un distrito con todos los votos como nulos y ningún voto válido, ese registro no se cuenta, así que los totales de su provincia y región no incluyen los votos de ese distrito en ese cargo. Los distritos afectados se listan en el aviso correspondiente.");
     bloque("Marca del 30 %", "Para gobernador regional, el primer lugar necesita al menos 30 % de los votos válidos para ganar sin segunda elección. La marca es informativa; la lista oficial la define el JNE.");
-    bloque("Participación", "Asistentes y ausentes se calculan sobre los electores hábiles y solo consideran las actas contabilizadas. En los distritos de Lima Metropolitana solo hay el porcentaje de participación, sin cantidades.");
+    bloque("Votos y cargos", "ONPE publica votos, no la asignación de escaños ni de regidores, así que esta página no la muestra. La comparativa del panel lateral contrasta el % de votos con el % de circunscripciones que lidera cada organización.");
     bloque("Glosario", "JEE: Jurado Electoral Especial, que resuelve las actas observadas o impugnadas. Acta contabilizada: acta cuyos votos ya se sumaron al resultado. Ventaja: diferencia, en puntos porcentuales, entre el primer y el segundo lugar.");
     bloque("Límites", "Son resultados parciales y no oficiales: no sustituyen a los de ONPE ni a los del JNE. Los contornos están simplificados para visualizar, no para medir superficies. La página no hace proyecciones.");
-    D.meta.avisos.forEach((a) => bloque("Aviso", a));
-    const e = nodo("p", "", "Código y datos de ejemplo: ");
+    D.meta.avisos.forEach((x) => bloque("Aviso", x));
+    const p = nodo("p", "", "Código y datos de ejemplo: ");
     const a = nodo("a", "", D.meta.repo);
     a.href = "https://" + D.meta.repo;
-    e.appendChild(a);
-    cont.appendChild(e);
+    p.appendChild(a);
+    cont.appendChild(p);
   }
 
   pintarAvance();
   pintarParticipacion();
-  pintarResumen();
   pintarAcerca();
-  mostrar(location.hash.replace(/^#/, ""));
+  const inicial = location.hash.replace(/^#/, "");
+  if (D.nacional.unidades.some((u) => u.i === inicial)) { estado.reg = inicial; }
+  pintar();
 })();
 </script>
 </body>

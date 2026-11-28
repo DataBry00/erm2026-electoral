@@ -1,4 +1,4 @@
-"""Pruebas de analisis/dashboard.py: avance, participacion, detalle, resumen, eleccion de archivo y HTML. Sin red."""
+"""Pruebas de analisis/dashboard.py: avance, participacion, mapa, tarjetas, eleccion de archivo y HTML. Sin red."""
 
 from __future__ import annotations
 
@@ -31,6 +31,7 @@ MOD = _cargar("dashboard")
 
 SOMOS, APP, POPULAR = "SOMOS PERÚ", "ALIANZA PARA EL PROGRESO", "RENOVACIÓN POPULAR PERÚ"
 CORTE = "2026-10-31T22:05:00.000Z"
+PROVINCIAS = {"010100": "CHACHAPOYAS", "010200": "BAGUA", "140100": "LIMA", "140200": "BARRANCA", "240100": "CALLAO"}
 
 
 def _rect(x0, y0, x1, y1):
@@ -94,17 +95,22 @@ def _geo_lima():
     )
 
 
-def _snap(cargo, ubigeo, votos, total=10, jee=0, pend=0, participacion=None):
-    totales = {
-        "totalActas": total,
-        "contabilizadas": total - jee - pend,
-        "enviadasJee": jee,
-        "pendientesJee": pend,
-    }
+def _snap(cargo, ubigeo, votos, total=10, jee=0, pend=0, participacion=None, emitidos=None, validos=None):
+    totales = {"totalActas": total, "contabilizadas": total - jee - pend, "enviadasJee": jee, "pendientesJee": pend}
     if participacion is not None:
         totales["participacionCiudadana"] = participacion
+    if emitidos is not None:
+        totales["totalVotosEmitidos"] = emitidos
+        totales["totalVotosValidos"] = validos
     return {
-        "meta": {"cargo": cargo, "ubigeo": ubigeo, "fecha_actualizacion": CORTE, "capturado_en": CORTE},
+        "meta": {
+            "cargo": cargo,
+            "ubigeo": ubigeo,
+            "distrito": f"DIST {ubigeo}",
+            "provincia": PROVINCIAS.get(ubigeo[:4] + "00", "SIN NOMBRE"),
+            "fecha_actualizacion": CORTE,
+            "capturado_en": CORTE,
+        },
         "totales": totales,
         "participantes": [
             {"codigoAgrupacionPolitica": str(10 + k), "nombreAgrupacionPolitica": n, "totalVotosValidos": v}
@@ -117,16 +123,18 @@ def _snap(cargo, ubigeo, votos, total=10, jee=0, pend=0, participacion=None):
 
 def _snapshots():
     s = [
-        _snap("regional", "010101", {SOMOS: 100, APP: 50}),
-        _snap("regional", "010102", {SOMOS: 10, APP: 5}, jee=2),
-        _snap("regional", "010201", {APP: 80, SOMOS: 20}),
-        _snap("regional", "140105", {POPULAR: 100000}),  # provincia de Lima: no aporta a ninguna region con gobernador
+        _snap("regional", "010101", {SOMOS: 100, APP: 50}, emitidos=180, validos=150),
+        _snap("regional", "010102", {SOMOS: 10, APP: 5}, jee=2, emitidos=20, validos=15),
+        _snap("regional", "010201", {APP: 80, SOMOS: 20}, emitidos=120, validos=100),
+        _snap("regional", "140105", {POPULAR: 100000}),  # provincia de Lima: no elige gobernador
         _snap("regional", "140201", {SOMOS: 30, APP: 25, POPULAR: 5}),
         _snap("regional", "240101", {POPULAR: 70, SOMOS: 60}, jee=1),
         _snap("provincial", "140101", {APP: 90, SOMOS: 10}, participacion=75.5),
         _snap("provincial", "140102", {SOMOS: 70, APP: 69}, jee=3, participacion=60.25),
         _snap("provincial", "010101", {SOMOS: 5, APP: 4}),
+        _snap("provincial", "010201", {APP: 3, SOMOS: 1}),
         _snap("distrital", "010101", {SOMOS: 5}),
+        _snap("distrital", "140101", {APP: 50, SOMOS: 20, POPULAR: 5}, participacion=70.0),
     ]
     return {(x["meta"]["cargo"], x["meta"]["ubigeo"]): x for x in s}
 
@@ -158,34 +166,36 @@ def _participacion(alcance="completo", ok=True):
 
 
 def _datos(part="si"):
-    return MOD.construir(
-        _base(),
-        _snapshots(),
-        _geo_deptos(),
-        _geo_lima(),
-        _participacion() if part == "si" else None,
-    )
+    return MOD.construir(_base(), _snapshots(), _geo_deptos(), _geo_lima(), _participacion() if part == "si" else None)
 
 
 def _nac(datos):
     return {u["i"]: u for u in datos["nacional"]["unidades"]}
 
 
+def _tarjetas(datos):
+    return {t["id"]: t for t in datos["tarjetas"]}
+
+
+# --- mapa nacional y detalle -------------------------------------------------------------------------------
+
+
 def test_avance_por_cargo_suma_las_actas_de_los_ultimos_snapshots():
     av = _datos()["avance"]
     assert set(av) == {"provincial", "regional", "distrital"}, "no hay consejero: no aparece"
-    assert av["provincial"]["t"] == 30 and av["provincial"]["j"] == 3 and av["provincial"]["c"] == 27
+    assert av["provincial"]["t"] == 40 and av["provincial"]["j"] == 3 and av["provincial"]["c"] == 37
     assert av["regional"]["t"] == 60 and av["regional"]["j"] == 3 and av["regional"]["p"] == 0
-    assert av["provincial"]["distritos"] == 3 and av["provincial"]["corte_texto"] == "31/10/2026 22:05 UTC"
+    assert av["provincial"]["distritos"] == 4 and av["provincial"]["corte_texto"] == "31/10/2026 22:05 UTC"
 
 
-def test_la_vista_nacional_trae_participacion_y_actas_de_cada_region():
+def test_la_vista_nacional_trae_participacion_actas_y_blancos_nulos_de_cada_region():
     nac = _nac(_datos())
     assert nac["010000"]["p"] == {"e": 1500, "a": 1090, "x": 410, "pct": round(100 * 1090 / 1500, 3)}
     assert nac["140100"]["p"]["e"] == 8000, "Lima Metropolitana sale de la provincia de Lima"
     assert nac["140000"]["p"]["e"] == 700, "Lima (region) = departamento de Lima menos la provincia de Lima"
-    assert nac["010000"]["a"] == {"t": 30, "c": 28, "j": 2, "p": 0}
-    assert nac["140100"]["a"]["j"] == 3 and nac["240000"]["a"]["j"] == 1
+    assert nac["010000"]["a"] == {"t": 30, "c": 28, "j": 2, "p": 0} and nac["140100"]["a"]["j"] == 3
+    assert nac["010000"]["em"] == 320 and nac["010000"]["bn"] == round(100 * (320 - 265) / 320, 2)
+    assert nac["010000"]["ab"] == "AMA" and nac["240000"]["bn"] is None, "sin totales de votos no se inventa el %"
 
 
 def test_el_detalle_por_provincia_lleva_votos_participacion_y_actas():
@@ -212,11 +222,11 @@ def test_los_distritos_de_lima_metropolitana_traen_la_participacion_de_sus_actas
     assert det["140103"]["p"] is None and det["140103"]["a"] is None and det["140103"]["f"] is None
 
 
-def test_sin_participacion_la_pagina_igual_se_construye_y_lo_dice():
+def test_sin_participacion_la_pagina_igual_se_construye():
     datos = _datos(part=None)
     assert datos["participacion"] is None
     assert all(u["p"] is None for u in datos["nacional"]["unidades"])
-    assert datos["detalle"]["010000"]["unidades"][0]["p"] is None
+    assert all(t["p"] is None or t["nv"] == "D" for t in datos["tarjetas"])
 
 
 def test_el_bloque_de_participacion_lleva_captura_y_verificacion():
@@ -242,30 +252,93 @@ def test_los_avisos_cubren_participacion_incompleta_o_sin_verificar_y_actas_que_
     assert any("no suman el total de actas" in a for a in datos["meta"]["avisos"])
 
 
-def test_el_resumen_cuenta_lideres_ajustados_segunda_eleccion_y_actas_en_el_jee():
-    snaps = _snapshots()
-    snaps[("regional", "240101")] = _snap(
-        "regional", "240101", {SOMOS: 26, APP: 25, POPULAR: 25, "AHORA NACIÓN": 24}, jee=1
-    )
-    snaps[("regional", "010101")] = _snap("regional", "010101", {"MOVIMIENTO REGIONAL X": 100, SOMOS: 50})
-    datos = MOD.construir(_base(), snaps, _geo_deptos(), _geo_lima(), _participacion())
-    r = datos["resumen"]
-    por_nombre = {x["p"]: x for x in r["partidos"]}
-    assert por_nombre["Somos Perú"]["n"] >= 1 and r["partidos"][-1]["p"] == "Otros partidos y movimientos"
-    assert r["regiones"] == 4 and r["segunda_eleccion"] == 1 and r["sin_datos"] == 0
-    assert [x["n"] for x in r["jee"]][:1] == ["Lima Metropolitana"] and r["jee"][0]["j"] == 3
-    assert all(x["j"] > 0 for x in r["jee"])
-
-
-def test_geometria_cargos_y_color_de_otros_para_la_interfaz():
+def test_geometria_cargos_y_marca_de_regiones_diminutas():
     datos = _datos()
     assert [c["k"] for c in datos["cargos"]] == ["provincial", "regional", "consejero", "distrital"]
-    assert datos["meta"]["otros"] == NAC.OTROS and "Callao" not in [d["n"] for d in datos["detalle"].values()]
-    assert "240000" not in datos["detalle"] and _nac(datos)["240000"]["chico"] and not _nac(datos)["010000"]["chico"]
+    assert datos["meta"]["otros"] == NAC.OTROS and "240000" not in datos["detalle"]
+    nac = _nac(datos)
+    assert nac["240000"]["chico"] and not nac["010000"]["chico"] and nac["010000"]["d"] == "010000"
+    assert nac["140100"]["c"] == "Alcalde provincial" and nac["010000"]["c"] == "Gobernador regional"
     for u in datos["nacional"]["unidades"]:
         for poligono in u["g"]:
             for anillo in poligono:
                 assert len(anillo) % 2 == 0 and anillo[:2] == anillo[-2:]
+
+
+# --- votos y tarjetas ---------------------------------------------------------------------------------------
+
+
+def test_ficha_lista_las_cinco_primeras_y_agrupa_el_resto():
+    ranking = [{"agrupacion": f"LISTA {i}", "votos": 100 - 10 * i, "pct": float(100 - 10 * i) / 4.0} for i in range(7)]
+    res = {"ranking": ranking, "actas_totales": 10, "actas_contabilizadas": 9, "votos_validos": 400}
+    f = MOD.ficha(res)
+    assert len(f["top"]) == 5 and f["top"][0]["v"] == 100 and f["top"][4]["v"] == 60
+    assert f["otros"] == {"pct": round(12.5 + 10.0, 2), "v": 50 + 40}
+    assert f["margen"] == 2.5 and f["actas"] == 90.0 and f["cerrado"] is False
+    assert MOD.ficha({**res, "ranking": ranking[:3]})["otros"] is None and MOD.ficha(None) is None
+
+
+def test_blancos_y_nulos_salen_de_votos_emitidos_menos_validos():
+    snaps = [
+        _snap("regional", "010101", {SOMOS: 1}, emitidos=1000, validos=900),
+        _snap("regional", "010102", {SOMOS: 1}, emitidos=500, validos=450),
+    ]
+    assert MOD.votos_emitidos(snaps) == (1500, 10.0)
+    assert MOD.votos_emitidos([_snap("regional", "010101", {SOMOS: 1})]) == (0, None), "sin totales no hay porcentaje"
+    assert MOD.votos_emitidos([_snap("regional", "010101", {SOMOS: 1}, emitidos=10, validos=20)])[1] is None
+
+
+def test_hay_una_tarjeta_por_gobernador_alcalde_provincial_y_alcalde_distrital():
+    datos = _datos()
+    por_nivel = {n: [t["id"] for t in datos["tarjetas"] if t["nv"] == n] for n in "RPD"}
+    assert por_nivel["R"] == ["R010000", "R140000", "R240000"]
+    assert sorted(por_nivel["P"]) == ["P010100", "P010200", "P140100"] and sorted(por_nivel["D"]) == [
+        "D010101",
+        "D140101",
+    ]
+    assert [t["nv"] for t in datos["tarjetas"]] == ["R", "R", "R", "P", "P", "P", "D", "D"], (
+        "regional, provincial y distrital"
+    )
+
+
+def test_cada_tarjeta_sabe_a_que_region_del_mapa_pertenece():
+    t = _tarjetas(_datos())
+    assert t["R010000"]["reg"] == "010000" and t["R010000"]["r"] == "Amazonas" and t["R140000"]["r"] == "Lima (región)"
+    assert t["P140100"]["reg"] == "140100" and t["P140100"]["r"] == "Lima Metropolitana", "la provincia de Lima"
+    assert t["D140101"]["reg"] == "140100" and t["D140101"]["prov"] == "140100" and t["D140101"]["dis"] == "140101"
+    assert t["P010100"]["reg"] == "010000" and t["P010100"]["prov"] == "010100" and t["P010100"]["dis"] is None
+    assert t["R010000"]["prov"] is None and t["R010000"]["dis"] is None
+
+
+def test_las_tarjetas_traen_nombre_votos_participacion_y_actas_de_su_nivel():
+    t = _tarjetas(_datos())
+    assert t["P010100"]["n"] == "Chachapoyas" and t["D140101"]["n"] == "Dist 140101"
+    assert t["P010100"]["f"]["top"][0]["p"] == "Somos Perú" and t["P010100"]["f"]["top"][0]["pct"] == round(
+        100 * 5 / 9, 2
+    )
+    assert t["R010000"]["p"]["e"] == 1500 and t["P140100"]["p"]["e"] == 8000, "participacion de ONPE con cantidades"
+    assert t["D140101"]["p"] == {"e": None, "a": None, "x": None, "pct": 70.0}, "de un distrito solo el porcentaje"
+    assert t["P140100"]["a"]["j"] == 3 and t["P140100"]["dist"] == 2 and t["D140101"]["dist"] == 1
+    assert t["R010000"]["bn"] == round(100 * (320 - 265) / 320, 2) and t["R010000"]["em"] == 320
+
+
+def test_solo_el_gobernador_tiene_la_marca_de_segunda_eleccion():
+    snaps = _snapshots()
+    snaps[("regional", "240101")] = _snap(
+        "regional", "240101", {SOMOS: 26, APP: 25, POPULAR: 25, "AHORA NACIÓN": 24}, jee=1
+    )
+    snaps[("provincial", "010101")] = _snap(
+        "provincial", "010101", {SOMOS: 26, APP: 25, POPULAR: 25, "AHORA NACIÓN": 24}
+    )
+    t = _tarjetas(MOD.construir(_base(), snaps, _geo_deptos(), _geo_lima(), _participacion()))
+    assert t["R240000"]["s"] is True and t["R010000"]["s"] is False
+    assert t["P010100"]["s"] is False, "el 30 % es solo para gobernador regional"
+
+
+def test_una_circunscripcion_sin_votos_no_tiene_tarjeta():
+    snaps = _snapshots()
+    snaps[("distrital", "010101")] = _snap("distrital", "010101", {})
+    assert "D010101" not in _tarjetas(MOD.construir(_base(), snaps, _geo_deptos(), _geo_lima(), None))
 
 
 def test_elegir_participacion_prefiere_el_ultimo_archivo_con_provincias():
@@ -285,6 +358,9 @@ def test_elegir_participacion_prefiere_el_ultimo_archivo_con_provincias():
     assert MOD.elegir_participacion(d)[0]["alcance"] == "solo_departamentos", "un esquema desconocido se salta"
 
 
+# --- HTML y comando -----------------------------------------------------------------------------------------
+
+
 def test_el_html_incrusta_los_datos_y_escapa_las_etiquetas():
     datos = _datos()
     datos["nacional"]["unidades"][0]["n"] = "Raro </script><b>x</b>"
@@ -299,29 +375,17 @@ def test_el_html_incrusta_los_datos_y_escapa_las_etiquetas():
 def test_la_plantilla_tiene_un_unico_marcador_y_los_ids_que_usa_el_script():
     plantilla = MOD.PLANTILLA.read_text(encoding="utf-8")
     assert plantilla.count(MOD.MARCADOR) == 1
-    ids = (
-        "tema",
-        "avance-cargos",
-        "avance-cuerpo",
-        "part-cuerpo",
-        "res-partidos",
-        "res-datos",
-        "ruta",
-        "volver",
-        "modos",
-        "mapa",
-        "leyenda",
-        "buscar",
-        "csv",
-        "tabla",
-        "acerca-cuerpo",
-        "tarjeta",
-        "datos",
-    )
-    for ident in ids:
-        assert f'id="{ident}"' in plantilla, ident
-    usados = set(re.findall(r'\$\("([a-z-]+)"\)', plantilla))
-    assert usados <= set(ids), usados - set(ids)
+    usados = set(re.findall(r'\$\("([A-Za-z-]+)"\)', plantilla))
+    definidos = set(re.findall(r'\bid="([A-Za-z-]+)"', plantilla))
+    assert usados and usados <= definidos, usados - definidos
+
+
+def test_la_plantilla_no_depende_de_servidores_externos():
+    plantilla = MOD.PLANTILLA.read_text(encoding="utf-8")
+    externos = re.findall(r"""(?:src|href)=["']https?://[^"']*""", plantilla)
+    assert not externos, externos
+    for prohibido in ("fonts.googleapis", "cdn.jsdelivr", "raw.githubusercontent", "fetch("):
+        assert prohibido not in plantilla, prohibido
 
 
 def _correr(argv):
@@ -353,9 +417,18 @@ def test_main_escribe_el_dashboard_y_resume_en_pantalla():
         codigo, texto = _correr(["--data-dir", str(d), "--salida", str(salida)])
     assert codigo == 0, texto
     html = (salida / "04_dashboard.html").read_text(encoding="utf-8")
-    assert "<svg" in html and "Amazonas" in html
+    assert 'id="escenario"' in html and "Amazonas" in html
     assert "Alcalde provincial" in texto and "Participacion: 74.685 %" in texto and "Escrito:" in texto
+    assert "Tarjetas: 3 regionales, 3 provinciales, 2 distritales" in texto
     assert "Callao" in texto, "Callao se lista como region sin detalle"
+
+
+def test_main_permite_elegir_la_carpeta_y_el_nombre_del_archivo():
+    d = _carpeta()
+    with mock.patch.object(MOD, "ultimos", return_value=_snapshots()):
+        codigo, texto = _correr(["--data-dir", str(d), "--salida", str(d / "docs"), "--nombre", "index.html"])
+    assert codigo == 0, texto
+    assert (d / "docs" / "index.html").exists() and not (d / "docs" / "04_dashboard.html").exists()
 
 
 def test_main_sin_participacion_avisa_y_sigue():
@@ -371,3 +444,49 @@ def test_main_sin_mapa_base_sale_con_2_y_sin_snapshots_con_1():
     with mock.patch.object(MOD, "ultimos", return_value={}):
         codigo, texto = _correr(["--data-dir", str(_carpeta())])
     assert codigo == 1 and "No hay snapshots" in texto
+
+
+def _snap_nulo(emitidos=2417, validos=0, actas=100.0, primero="VOTOS NULOS"):
+    return {
+        "totales": {
+            "totalVotosEmitidos": emitidos,
+            "totalVotosValidos": validos,
+            "actasContabilizadas": actas,
+            "participacionCiudadana": 100.0,
+        },
+        "participantes": [
+            {"nombreAgrupacionPolitica": primero, "totalVotosValidos": emitidos if primero == "VOTOS NULOS" else 10}
+        ],
+    }
+
+
+def test_registro_nulo_se_detecta():
+    assert MOD.es_registro_nulo(_snap_nulo())
+
+
+def test_registro_nulo_no_marca_casos_normales_ni_parciales():
+    assert not MOD.es_registro_nulo(None)
+    assert not MOD.es_registro_nulo(_snap_nulo(actas=38.462))
+    assert not MOD.es_registro_nulo(_snap_nulo(validos=525))
+    assert not MOD.es_registro_nulo(_snap_nulo(emitidos=0))
+    assert not MOD.es_registro_nulo(_snap_nulo(primero="ALIANZA PARA EL PROGRESO"))
+
+
+def test_votos_emitidos_ignora_registro_nulo():
+    normal = {"totales": {"totalVotosEmitidos": 1000, "totalVotosValidos": 800}}
+    assert MOD.votos_emitidos([_snap_nulo(), normal]) == (1000, 20.0)
+
+
+def test_participacion_distrito_ignora_registro_nulo():
+    assert MOD.participacion_distrito(_snap_nulo()) is None
+
+
+def test_aviso_registros_nulos_lista_distrito_y_cargos():
+    snap = _snap_nulo()
+    snap["meta"] = {"distrito": "BALSAPUERTO", "provincia": "ALTO AMAZONAS", "departamento": "LORETO"}
+    normal = {"totales": {"totalVotosEmitidos": 10, "totalVotosValidos": 8}, "meta": {}}
+    texto = MOD.aviso_registros_nulos(
+        {("regional", "150202"): snap, ("provincial", "150202"): snap, ("regional", "999999"): normal}
+    )
+    assert "Balsapuerto" in texto and "Loreto" in texto and "999999" not in texto
+    assert MOD.aviso_registros_nulos({("regional", "999999"): normal}) is None
