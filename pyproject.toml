@@ -15,6 +15,7 @@ dev = ["pytest>=8", "ruff==0.17.3"]
 erm2026-poller = "erm2026.poller:main"
 erm2026-validar = "erm2026.validar:main"
 erm2026-analytics = "erm2026.analytics:main"
+erm2026-participacion = "erm2026.participacion:main"
 
 [tool.setuptools]
 packages = ["erm2026"]

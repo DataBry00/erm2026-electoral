@@ -43,3 +43,6 @@ data/ejemplo/validacion/
 
 # Salidas de los comandos del README
 salidas_ejemplo/
+
+# Participacion ciudadana bajada de ONPE (se regenera con erm2026.participacion)
+data/participacion/

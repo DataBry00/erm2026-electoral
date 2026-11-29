@@ -96,14 +96,16 @@ python -m erm2026.poller --provincia 140100 --una-vez                           
 python -m erm2026.poller --departamento cusco                                    # cada 300 s hasta Ctrl+C
 python -m erm2026.validar --departamento cusco                                   # compara con los totales oficiales
 python -m erm2026.analytics --cargo provincial                                   # consolida y resume un cargo
+python -m erm2026.participacion                                                  # participación ciudadana por departamento y provincia (--solo-departamentos: más rápido)
+python analisis/dashboard.py                                                     # página interactiva del conteo (escribe analisis/salidas/04_dashboard.html)
 ```
 
-Los comandos también existen como `erm2026-poller`, `erm2026-validar` y `erm2026-analytics`. Por defecto el poller
+Los comandos también existen como `erm2026-poller`, `erm2026-validar`, `erm2026-analytics` y `erm2026-participacion`. Por defecto el poller
 descarga los cargos provincial y regional; `--forzar` guarda siempre y `--refrescar-ubigeos` vuelve a leer los nombres de
 distrito desde ONPE.
 
 Todo se escribe en `data/`: `snapshots/` (un JSON por cargo, distrito y corte), `cuarentena/`, `estado.json`
-(checkpoint), `ubigeos/` (caché de nombres), `validacion/`, `logs/poller.log`, `consolidado_votos.csv` y `rupturas.csv`.
+(checkpoint), `ubigeos/` (caché de nombres), `validacion/`, `participacion/`, `logs/poller.log`, `consolidado_votos.csv` y `rupturas.csv`.
 Esta carpeta está ignorada por git, salvo `data/ejemplo`, `data/geo` y el catálogo `data/ubigeos/v1.json`.
 
 `validar` clasifica cada grupo como OK, DESFASE, ERROR, AVISO, INCOMPLETO, SIN_OFICIAL o FALLO y termina con código 0
@@ -135,8 +137,8 @@ Esta carpeta está ignorada por git, salvo `data/ejemplo`, `data/geo` y el catá
 ## Estructura
 
 ```text
-erm2026/            paquete: constantes, ubigeos, snapshots, cliente_onpe, validadores, geo, poller, validar, analytics
-analisis/           scripts de análisis (avance_actas, margenes, mapa_jee_lima, mapa_nacional, construir_mapa_base) y salidas/ con los resultados versionados
+erm2026/            paquete: constantes, ubigeos, snapshots, cliente_onpe, validadores, geo, poller, validar, analytics, participacion
+analisis/           scripts de análisis (avance_actas, margenes, mapa_jee_lima, mapa_nacional, construir_mapa_base, dashboard) y salidas/ con los resultados versionados
 data/ejemplo/       muestra de datos reales (Lima provincia) para ejecutar los análisis sin red
 data/geo/           GeoJSON de ONPE de la provincia de Lima y mapa base nacional (peru_base.geojson, 26 regiones; se regenera con analisis/construir_mapa_base.py)
 tests/              pruebas sin red; tests/fixtures guarda respuestas reales de ONPE
