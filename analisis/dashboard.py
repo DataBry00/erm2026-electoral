@@ -287,6 +287,11 @@ def region_de_ubigeo(ubigeo: str) -> str:
     return ubigeo[:2] + "0000"
 
 
+def n_registros_nulos(snaps: list[dict]) -> int:
+    """Cuantos snapshots son registros todo nulos (se excluyen del resultado de la tarjeta)."""
+    return sum(1 for x in snaps if es_registro_nulo(x))
+
+
 def tarjeta(nivel: str, codigo: str, nombre: str, region: str, nombre_region: str, snaps: list[dict], part, **extra):
     """Tarjeta de una circunscripcion (R regional, P provincial, D distrital); None si aun no tiene votos."""
     res = mapa_nacional.resumen_region(snaps)
@@ -305,6 +310,7 @@ def tarjeta(nivel: str, codigo: str, nombre: str, region: str, nombre_region: st
         "em": emitidos or None,
         "bn": bn,
         "nr": all(es_registro_nulo(x) for x in snaps),
+        "ex": n_registros_nulos(snaps),
         "dist": len(snaps),
         "s": nivel == "R" and bool(mapa_nacional.va_a_segunda_eleccion(region, res)),
         "prov": None,

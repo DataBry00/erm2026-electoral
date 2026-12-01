@@ -490,3 +490,9 @@ def test_aviso_registros_nulos_lista_distrito_y_cargos():
     )
     assert "Balsapuerto" in texto and "Loreto" in texto and "999999" not in texto
     assert MOD.aviso_registros_nulos({("regional", "999999"): normal}) is None
+
+
+def test_n_registros_nulos_cuenta_solo_los_nulos():
+    normal = {"totales": {"totalVotosEmitidos": 10, "totalVotosValidos": 8}}
+    assert MOD.n_registros_nulos([_snap_nulo(), normal, _snap_nulo()]) == 2
+    assert MOD.n_registros_nulos([normal]) == 0

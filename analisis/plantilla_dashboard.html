@@ -566,6 +566,11 @@
     c.appendChild(nodo("div", "insight-detail", detalle));
     return c;
   }
+  function detalleMargen(c) {
+    const t = c.f.top;
+    if (t.length > 1 && t[0].v === t[1].v) { return "Empate exacto: " + fn(t[0].v) + " votos cada una · " + NIVELES[c.nv]; }
+    return "Ventaja de " + fp(c.f.margen) + " puntos · " + NIVELES[c.nv] + " · " + fn(c.f.votos) + " votos válidos";
+  }
   function pintarHallazgos(lista) {
     const g = $("hallazgos");
     g.textContent = "";
@@ -588,10 +593,10 @@
     const jee = base.reduce((s, c) => s + (c.a ? c.a.j : 0), 0);
     const segunda = lista.filter((c) => c.nv === "R" && c.s);
     g.appendChild(hallazgo("Lidera más circunscripciones", lider.p, lider.n + " de " + fn(lista.length) + " circunscripciones en esta vista", lider.c === D.meta.otros ? null : lider.c));
-    g.appendChild(hallazgo("Elección más reñida", reñida ? reñida.n : "—", reñida ? "Ventaja de " + fp(reñida.f.margen) + " puntos · " + NIVELES[reñida.nv] : "Hace falta más de una lista"));
-    g.appendChild(hallazgo("Mayor ventaja", holgada ? holgada.n : "—", holgada ? "Ventaja de " + fp(holgada.f.margen) + " puntos · " + NIVELES[holgada.nv] : "Hace falta más de una lista"));
+    g.appendChild(hallazgo("Elección más reñida", reñida ? reñida.n : "—", reñida ? detalleMargen(reñida) : "Hace falta más de una lista"));
+    g.appendChild(hallazgo("Mayor ventaja", holgada ? holgada.n : "—", holgada ? detalleMargen(holgada) : "Hace falta más de una lista"));
     g.appendChild(hallazgo("Blancos y nulos", bn === null ? "—" : fp(bn) + " %", "Del total de votos emitidos (" + (base[0] ? CARGOS[base[0].nv].toLowerCase() : "sin datos") + ")"));
-    g.appendChild(hallazgo("Actas en el JEE", fn(jee), conJee.length ? "En " + fn(conJee.length) + " circunscripciones; la mayor, " + conJee[0].n + " (" + fn(conJee[0].a.j) + ")" : "Ninguna circunscripción tiene actas en el JEE"));
+    g.appendChild(hallazgo("Actas en el JEE", fn(jee), conJee.length ? "En " + fn(conJee.length) + (conJee.length === 1 ? " circunscripción" : " circunscripciones") + "; la mayor, " + conJee[0].n + " (" + fn(conJee[0].a.j) + ")" : "Ninguna circunscripción tiene actas en el JEE"));
     g.appendChild(hallazgo("Primer lugar bajo el 30 %", fn(segunda.length), segunda.length ? segunda.slice(0, 3).map((c) => c.n).join(", ") + (segunda.length > 3 ? " y " + (segunda.length - 3) + " más" : "") + " · referencial, lo define el JNE" : "Ningún gobernador regional en esta vista, o todos superan el 30 %"));
   }
 
@@ -909,6 +914,11 @@
     fila1.appendChild(nodo("span", "margin-pill" + (f.cerrado ? " tight" : ""), (f.cerrado ? "Reñida · " : "") + "+" + fp(f.margen) + " pp"));
     head.appendChild(fila1);
     head.appendChild(nodo("div", "rc-sub", CARGOS[c.nv] + (c.dist > 1 ? " · " + fn(c.dist) + " distritos" : "")));
+    if (c.ex) {
+      const aviso = nodo("div", "rc-sub", "Aviso: " + fn(c.ex) + (c.ex === 1 ? " distrito sin votos válidos en ONPE" : " distritos sin votos válidos en ONPE") + "; no entran en este resultado");
+      aviso.style.color = "#e0a030";
+      head.appendChild(aviso);
+    }
     art.appendChild(head);
 
     const body = nodo("div", "rc-body");
