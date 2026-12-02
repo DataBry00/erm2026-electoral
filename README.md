@@ -97,7 +97,7 @@ python -m erm2026.poller --departamento cusco                                   
 python -m erm2026.validar --departamento cusco                                   # compara con los totales oficiales
 python -m erm2026.analytics --cargo provincial                                   # consolida y resume un cargo
 python -m erm2026.participacion                                                  # participación ciudadana por departamento y provincia (--solo-departamentos: más rápido)
-python analisis/dashboard.py                                                     # página interactiva del conteo (escribe analisis/salidas/04_dashboard.html)
+python analisis/dashboard.py                                                     # página interactiva del conteo (escribe analisis/salidas/04_dashboard.html; --salida docs --nombre index.html la deja en docs/)
 ```
 
 Los comandos también existen como `erm2026-poller`, `erm2026-validar`, `erm2026-analytics` y `erm2026-participacion`. Por defecto el poller
@@ -142,8 +142,24 @@ analisis/           scripts de análisis (avance_actas, margenes, mapa_jee_lima,
 data/ejemplo/       muestra de datos reales (Lima provincia) para ejecutar los análisis sin red
 data/geo/           GeoJSON de ONPE de la provincia de Lima y mapa base nacional (peru_base.geojson, 26 regiones; se regenera con analisis/construir_mapa_base.py)
 tests/              pruebas sin red; tests/fixtures guarda respuestas reales de ONPE
-docs/               documentos de cada fase y hallazgos sobre ubigeos
+docs/               documentos de cada fase y hallazgos sobre ubigeos, más index.html (la página del dashboard, generada)
 ```
+
+## Dashboard
+
+Página interactiva con el avance de actas, la participación, un mapa por región y provincia, hallazgos y una tarjeta por circunscripción. Para regenerarla con datos al día:
+
+```bash
+python -m erm2026.participacion                      # participación (unos 2,5 min; incluye provincias)
+python analisis/dashboard.py --salida docs --nombre index.html
+```
+
+El conteo sale del último snapshot de cada distrito en `data/snapshots/` (se actualiza con el poller). Los datos crudos no se versionan (`.gitignore`), así que para regenerar la página hay que volver a descargarlos.
+
+- **Registros nulos:** a veces ONPE publica un cargo de un distrito con todos los votos como nulos y ningún voto válido. Esos registros se excluyen de los totales de blancos y nulos y de la participación, y se listan en un aviso de la página, generado desde los datos. Las tarjetas de región y provincia indican cuántos distritos se excluyeron.
+- **Empates:** si las dos primeras listas tienen los mismos votos, el hallazgo lo dice como empate exacto.
+- **Límites:** son resultados parciales y no oficiales. El mapa por distrito existe solo para Lima Metropolitana; el resto llega hasta provincias. Los distritos con registro nulo no tienen tarjeta distrital.
+- **Publicar la página:** `docs/index.html` y `docs/.nojekyll` están pensados para GitHub Pages (rama `main`, carpeta `/docs`), que exige un repositorio público en cuentas gratuitas.
 
 ## Pruebas y calidad
 
