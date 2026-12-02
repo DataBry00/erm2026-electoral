@@ -101,9 +101,14 @@
   .dona-caja { display: flex; align-items: center; justify-content: center; gap: 14px; background: var(--surface-alt); border-radius: 8px; padding: 10px; }
   .dona { width: 96px; height: 96px; }
   .dona circle { stroke-width: 5; }
+  .leyenda-fila { display: flex; align-items: center; gap: 0.1rem; white-space: nowrap; }
   .dona-pista { stroke: var(--line); } .dona-asis { stroke: var(--accent); } .dona-aus { stroke: var(--aus); }
   .nota { margin-top: 12px; color: var(--ink-secondary); font-size: 0.8rem; }
   .nota .ok { color: var(--ok-fg); } .nota .mal { color: var(--warn-fg); }
+
+  .result-card th.num, .result-card td.num { white-space: nowrap; padding-left: 0.6rem; }
+  .threshold-labels, .threshold-tag { flex-wrap: wrap; }
+  .threshold-labels span:last-child, .threshold-tag span:last-child { margin-left: auto; text-align: right; }
 
   /* hallazgos */
   .insights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
@@ -519,9 +524,15 @@
     const d = nodo("div", "dona-caja");
     d.appendChild(dona(P.pct_asistentes, P.pct_ausentes));
     const l = nodo("div", "det");
-    const i1 = nodo("div"); i1.appendChild(punto("var(--accent)")); i1.appendChild(document.createTextNode("Asistentes"));
-    const i2 = nodo("div"); i2.appendChild(punto("var(--aus)")); i2.appendChild(document.createTextNode("Ausentes"));
-    l.appendChild(i1); l.appendChild(i2); l.appendChild(nodo("div", "", "Pendientes: " + fn(P.pendientes)));
+    const fila = (color, texto) => {
+      const r = nodo("div", "leyenda-fila");
+      r.appendChild(punto(color));
+      r.appendChild(nodo("span", "", texto));
+      return r;
+    };
+    l.appendChild(fila("var(--accent)", "Asistentes " + fp(P.pct_asistentes) + " %"));
+    l.appendChild(fila("var(--aus)", "Ausentes " + fp(P.pct_ausentes) + " %"));
+    l.appendChild(nodo("div", "", "Pendientes: " + fn(P.pendientes)));
     d.appendChild(l);
     caja.appendChild(d);
     cuerpo.appendChild(caja);
@@ -560,7 +571,7 @@
     const arriba = nodo("div");
     arriba.appendChild(nodo("div", "insight-tag", etiqueta));
     const v = nodo("div", "insight-value", valor);
-    if (color) { v.style.color = color; }
+    if (color) { v.style.borderLeft = "5px solid " + color; v.style.paddingLeft = "0.55rem"; }
     arriba.appendChild(v);
     c.appendChild(arriba);
     c.appendChild(nodo("div", "insight-detail", detalle));
@@ -911,7 +922,7 @@
     head.appendChild(meta);
     const fila1 = nodo("div", "rc-title-row");
     fila1.appendChild(nodo("h3", "rc-title", c.n));
-    fila1.appendChild(nodo("span", "margin-pill" + (f.cerrado ? " tight" : ""), (f.cerrado ? "Reñida · " : "") + "+" + fp(f.margen) + " pp"));
+    fila1.appendChild(nodo("span", "margin-pill" + (f.cerrado ? " tight" : ""), (f.cerrado ? "Reñida · " : "Ventaja ") + "+" + fp(f.margen) + " pp"));
     head.appendChild(fila1);
     head.appendChild(nodo("div", "rc-sub", CARGOS[c.nv] + (c.dist > 1 ? " · " + fn(c.dist) + " distritos" : "")));
     if (c.ex) {
@@ -957,7 +968,7 @@
       const td = nodo("td");
       const celda = nodo("div", "party-cell");
       celda.appendChild(punto(t.c));
-      celda.appendChild(nodo("span", "party-name", t.p));
+      { const pn = nodo("span", "party-name", t.p); pn.title = t.p; celda.appendChild(pn); }
       td.appendChild(celda);
       tr.appendChild(td);
       tr.appendChild(nodo("td", "num", fn(t.v)));
