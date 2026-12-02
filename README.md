@@ -101,7 +101,7 @@ python analisis/dashboard.py                                                    
 ```
 
 Los comandos también existen como `erm2026-poller`, `erm2026-validar`, `erm2026-analytics` y `erm2026-participacion`. Por defecto el poller
-descarga los cargos provincial y regional; `--forzar` guarda siempre y `--refrescar-ubigeos` vuelve a leer los nombres de
+descarga los cargos provincial y regional (`--cargos consejero distrital` añade los otros dos); `--forzar` guarda siempre y `--refrescar-ubigeos` vuelve a leer los nombres de
 distrito desde ONPE.
 
 Todo se escribe en `data/`: `snapshots/` (un JSON por cargo, distrito y corte), `cuarentena/`, `estado.json`
@@ -150,9 +150,12 @@ docs/               documentos de cada fase y hallazgos sobre ubigeos, más inde
 Página interactiva con el avance de actas, la participación, un mapa por región y provincia, hallazgos y una tarjeta por circunscripción. Para regenerarla con datos al día:
 
 ```bash
+python -m erm2026.poller --departamento cusco --cargos provincial regional consejero distrital --una-vez   # repetir por departamento (acepta varios)
 python -m erm2026.participacion                      # participación (unos 2,5 min; incluye provincias)
 python analisis/dashboard.py --salida docs --nombre index.html
 ```
+
+La página usa los cuatro cargos, y el poller por defecto solo baja dos: si se omiten `consejero` y `distrital`, esas tarjetas quedan con un corte anterior.
 
 El conteo sale del último snapshot de cada distrito en `data/snapshots/` (se actualiza con el poller). Los datos crudos no se versionan (`.gitignore`), así que para regenerar la página hay que volver a descargarlos.
 
