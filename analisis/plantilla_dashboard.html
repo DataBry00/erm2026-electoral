@@ -98,8 +98,8 @@
   .part { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
   .dato { background: var(--surface-alt); border-radius: 8px; padding: 12px 14px; }
   .dato .num { display: block; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 1.35rem; font-weight: 700; }
-  .dona-caja { display: flex; align-items: center; justify-content: center; gap: 14px; background: var(--surface-alt); border-radius: 8px; padding: 10px; }
-  .dona { width: 96px; height: 96px; }
+  .dona-caja { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 14px; background: var(--surface-alt); border-radius: 8px; padding: 10px; }
+  .dona { width: 96px; height: 96px; flex: none; }
   .dona circle { stroke-width: 5; }
   .leyenda-fila { display: flex; align-items: center; gap: 0.1rem; white-space: nowrap; }
   .dona-pista { stroke: var(--line); } .dona-asis { stroke: var(--accent); } .dona-aus { stroke: var(--aus); }
@@ -156,8 +156,18 @@
   .scope-name { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700; }
   .macro-bars { display: flex; flex-direction: column; gap: 0.9rem; flex-grow: 1; }
   .macro-row-head { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; margin-bottom: 0.28rem; }
-  .dual-track { display: grid; grid-template-columns: 74px 1fr 46px; gap: 0.5rem; align-items: center; font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-secondary); margin-bottom: 0.2rem; }
+  .dual-track { display: grid; grid-template-columns: 92px 1fr 46px; gap: 0.5rem; align-items: center; font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-secondary); margin-bottom: 0.2rem; }
   .dual-track .der { text-align: right; }
+  .niveles { display: grid; gap: 10px; margin-bottom: 14px; }
+  .niveles-franja { background: var(--surface-alt); border-radius: 8px; padding: 10px 12px; display: grid; gap: 7px; font-size: 0.82rem; }
+  .niveles-franja .etq-franja { font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; opacity: 0.75; }
+  .niveles-franja .fila { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+  .niveles-franja .etq { font-family: var(--font-mono); font-size: 0.7rem; opacity: 0.8; }
+  .niveles-franja .org { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .niveles-franja .org strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .niveles-franja .val { font-family: var(--font-mono); font-size: 0.75rem; }
+  .niveles-franja .nota-franja { font-size: 0.74rem; opacity: 0.75; border-top: 1px solid var(--line); padding-top: 6px; }
+  @media (max-width: 520px) { .niveles-franja .fila { grid-template-columns: minmax(0, 1fr) auto; } .niveles-franja .etq { grid-column: 1 / -1; } }
   .track-bg { height: 9px; background: var(--surface-alt); border-radius: 99px; overflow: hidden; }
   .track-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
   .dept-summary-box { margin-top: auto; padding-top: 0.85rem; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; text-align: center; }
@@ -336,7 +346,8 @@
     <div class="explorer-toolbar">
       <div class="toolbar-left">
         <div class="seg-control" id="nivelesFiltro" role="group" aria-label="Cargo">
-          <button class="seg-btn active" type="button" data-nivel="ALL">Todos</button>
+          <button class="seg-btn active" type="button" data-nivel="AUTO">Según selección</button>
+          <button class="seg-btn" type="button" data-nivel="ALL">Todos</button>
           <button class="seg-btn" type="button" data-nivel="R">Regional</button>
           <button class="seg-btn" type="button" data-nivel="P">Provincial</button>
           <button class="seg-btn" type="button" data-nivel="D">Distrital</button>
@@ -384,7 +395,7 @@
   const $ = (id) => document.getElementById(id);
   const NS = "http://www.w3.org/2000/svg";
   const raiz = document.documentElement;
-  const PAGINA = 24;
+  const PAGINA = 12;
   const NIVELES = { R: "Regional", P: "Provincial", D: "Distrital" };
   const CARGOS = { R: "Gobernador regional", P: "Alcalde provincial", D: "Alcalde distrital" };
   const METRICAS = [["primero", "Primer lugar"], ["participacion", "Participación"], ["jee", "Actas en el JEE"]];
@@ -400,7 +411,7 @@
     "200000": [5, 6], "050000": [3, 7], "040000": [4, 7], "170000": [4, 8], "220000": [5, 8],
   };
   const estado = {
-    reg: "", sel: "", geo: "GEO", metrica: "primero", nivel: "ALL", q: "", orden: "ORIGINAL", pagina: 1,
+    reg: "", sel: "", geo: "GEO", metrica: "primero", nivel: "AUTO", vista: "", f30: false, fjee: false, q: "", orden: "ORIGINAL", pagina: 1,
     cargo: D.avance.provincial ? "provincial" : Object.keys(D.avance)[0] || "",
   };
   let ultimoFoco = null, tipoPuntero = "mouse", tocado = "";
@@ -544,12 +555,160 @@
   }
 
   // ---------------------------------------------------------------- tarjetas: filtro, orden y hallazgos
-  function tarjetasFiltradas() {
+  function nivelSel() {
+    if (!estado.sel) { return ""; }
+    return D.tarjetas.some((c) => c.nv === "D" && c.dis === estado.sel) ? "D" : "P";
+  }
+  function nombreSel() {
+    if (!estado.sel) { return ""; }
+    const c = D.tarjetas.find((x) => (x.nv === "D" && x.dis === estado.sel) || (x.nv === "P" && x.prov === estado.sel));
+    return c ? c.n : ((vistaMapa().unidades.find((u) => u.i === estado.sel)) || {}).n || "";
+  }
+  // niveles de tarjeta visibles: segun la seleccion, salvo que se fuerce uno
+  function nivelesVisibles() {
+    if (estado.nivel === "ALL") { return "RPD"; }
+    if (estado.nivel !== "AUTO") { return estado.nivel; }
+    const s = nivelSel();
+    if (s === "D") { return "D"; }
+    if (s === "P") { return "PD"; }
+    return estado.reg ? "RP" : "R";
+  }
+  // unidades que alimentan el panel cuando hay provincia o distrito seleccionado
+  function unidadesDeSel() {
+    const con = (c) => c.f && c.f.top.length;
+    if (nivelSel() === "D") { return D.tarjetas.filter((c) => c.nv === "D" && c.dis === estado.sel && con(c)); }
+    const hijos = D.tarjetas.filter((c) => c.nv === "D" && c.prov === estado.sel && con(c));
+    return hijos.length ? hijos : D.tarjetas.filter((c) => c.nv === "P" && c.prov === estado.sel && con(c));
+  }
+  function pctDe(f, t) {
+    return t.pct !== undefined && t.pct !== null ? t.pct : (f.votos ? 100 * t.v / f.votos : 0);
+  }
+  function filaOrg(t, pct) {
+    const bloque = nodo("div");
+    const cab = nodo("div", "macro-row-head");
+    const nom = nodo("span");
+    nom.appendChild(punto(t.c));
+    const s = nodo("strong", "", t.p);
+    s.title = t.p;
+    nom.appendChild(s);
+    cab.appendChild(nom);
+    cab.appendChild(nodo("span", "det", fn(t.v) + " votos"));
+    bloque.appendChild(cab);
+    const pista = nodo("div", "dual-track");
+    pista.appendChild(nodo("span", "", "% válidos"));
+    const bg = nodo("div", "track-bg"), fill = nodo("div", "track-fill");
+    fill.style.width = Math.min(100, pct).toFixed(1) + "%";
+    fill.style.background = t.c;
+    bg.appendChild(fill);
+    pista.appendChild(bg);
+    pista.appendChild(nodo("span", "der", fp(pct) + "%"));
+    bloque.appendChild(pista);
+    return bloque;
+  }
+  // cargos que se pueden comparar en la provincia (o el distrito de Lima Metropolitana) elegida
+  function nivelesDeSeleccion() {
+    const det = estado.reg && estado.sel ? D.detalle[estado.reg] : null;
+    const u = det ? det.unidades.find((x) => x.i === estado.sel) : null;
+    if (!u) { return []; }
+    const conF = (o) => o && o.f && o.f.top && o.f.top.length;
+    const filas = [];
+    if (det.unidad === "provincias") {
+      if (conF(u)) { filas.push({ k: "G", t: "Gobernador", f: u.f, p: u.p }); }
+      const cp = D.tarjetas.find((x) => x.nv === "P" && x.prov === estado.sel);
+      if (conF(cp)) { filas.push({ k: "A", t: "Alcalde provincial", f: cp.f, p: cp.p }); }
+      const ds = D.tarjetas.filter((x) => x.nv === "D" && x.prov === estado.sel && conF(x));
+      if (ds.length) { filas.push({ k: "D", t: "Distritos", ds }); }
+    } else {
+      if (conF(u)) { filas.push({ k: "A", t: "Alcalde provincial", f: u.f, p: u.p }); }
+      const cd = D.tarjetas.find((x) => x.nv === "D" && x.dis === estado.sel);
+      if (conF(cd)) { filas.push({ k: "L", t: "Alcalde distrital", f: cd.f, p: cd.p }); }
+    }
+    return filas;
+  }
+  function liderDe(fi) {
+    if (fi.f) { const t = fi.f.top[0]; return { p: t.p, c: t.c, txt: fp(pctDe(fi.f, t)) + " %" }; }
+    const gana = new Map();
+    fi.ds.forEach((x) => {
+      const t = x.f.top[0];
+      if (!gana.has(t.p)) { gana.set(t.p, { p: t.p, c: t.c, n: 0 }); }
+      gana.get(t.p).n += 1;
+    });
+    const m = [...gana.values()].sort((a, b) => b.n - a.n || (a.p < b.p ? -1 : 1))[0];
+    return { p: m.p, c: m.c, txt: m.n + " de " + fi.ds.length };
+  }
+  function pintarNiveles() {
+    const previo = $("panelNiveles");
+    if (previo) { previo.remove(); }
+    const filas = nivelesDeSeleccion();
+    if (!filas.length) { return; }
+    const activa = filas.find((x) => x.k === estado.vista) || filas[0];
+    const caja = nodo("div", "niveles");
+    caja.id = "panelNiveles";
+    const franja = nodo("div", "niveles-franja");
+    franja.appendChild(nodo("div", "etq-franja", "¿Quién lidera en cada cargo?"));
+    const lideres = filas.map(liderDe);
+    filas.forEach((fi, i) => {
+      const l = lideres[i];
+      const r = nodo("div", "fila");
+      r.appendChild(nodo("span", "etq", fi.t));
+      const org = nodo("span", "org");
+      org.appendChild(punto(l.c));
+      const s = nodo("strong", "", l.p);
+      s.title = l.p;
+      org.appendChild(s);
+      r.appendChild(org);
+      r.appendChild(nodo("span", "val", l.txt));
+      franja.appendChild(r);
+    });
+    const distintos = new Set(lideres.map((l) => l.p)).size > 1;
+    franja.appendChild(nodo("div", "nota-franja", distintos ? "Los líderes cambian según el cargo." : "El mismo líder en todos los cargos."));
+    caja.appendChild(franja);
+    const tabs = nodo("div", "seg-control");
+    tabs.setAttribute("role", "group");
+    tabs.setAttribute("aria-label", "Cargo del panel");
+    filas.forEach((fi) => {
+      const b = nodo("button", "seg-btn" + (fi === activa ? " active" : ""), fi.t);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(fi === activa));
+      b.addEventListener("click", () => { estado.vista = fi.k; pintarPanel(); pintarNiveles(); });
+      tabs.appendChild(b);
+    });
+    caja.appendChild(tabs);
+    const barras = $("barrasComparativa");
+    barras.insertAdjacentElement("beforebegin", caja);
+    if (activa.f) {
+      const f = activa.f;
+      barras.textContent = "";
+      f.top.forEach((t) => barras.appendChild(filaOrg(t, pctDe(f, t))));
+      if (f.otros) {
+        const po = f.otros.pct !== undefined && f.otros.pct !== null ? f.otros.pct : (f.votos ? 100 * f.otros.v / f.votos : 0);
+        barras.appendChild(nodo("p", "panel-caption", "Otras listas: " + fn(f.otros.v) + " votos · " + fp(po) + " %"));
+      }
+      const resumen = $("resumenAmbito");
+      resumen.textContent = "";
+      const vent = f.top.length > 1 ? pctDe(f, f.top[0]) - pctDe(f, f.top[1]) : null;
+      const pp = activa.p && activa.p.pct !== undefined && activa.p.pct !== null ? fp(activa.p.pct) + " %" : "—";
+      [["Votos válidos", fn(f.votos)], ["Ventaja", vent === null ? "—" : fp(vent) + " pp"], ["Participación", pp]].forEach(([t, x]) => {
+        const m = nodo("div", "mini-stat");
+        m.appendChild(nodo("div", "mini-stat-lbl", t));
+        m.appendChild(nodo("div", "mini-stat-val", x));
+        resumen.appendChild(m);
+      });
+    } else {
+      barras.appendChild(nodo("p", "panel-caption", "Cada organización postula en distritos distintos: estos porcentajes no son comparables con los de gobernador o alcalde provincial."));
+    }
+  }
+  function tarjetasFiltradas(soloAlcance) {
+    const vis = soloAlcance ? "" : nivelesVisibles();
     const q = sinTildes(estado.q.trim());
     const lista = D.tarjetas.filter((c) => {
       if (estado.reg && c.reg !== estado.reg) { return false; }
       if (estado.sel && c.prov !== estado.sel && c.dis !== estado.sel) { return false; }
-      if (estado.nivel !== "ALL" && c.nv !== estado.nivel) { return false; }
+      if (!soloAlcance) {
+        if (!vis.includes(c.nv)) { return false; }
+        if (estado.f30 && !c.s) { return false; }
+        if (estado.fjee && !(c.a && c.a.j > 0)) { return false; }
+      }
       return !q || sinTildes(c.n).includes(q) || sinTildes(c.r).includes(q) || c.f.top.some((t) => sinTildes(t.p).includes(q));
     });
     if (estado.orden === "TIGHTEST") { lista.sort((a, b) => a.f.margen - b.f.margen); }
@@ -850,18 +1009,19 @@
   function pintarPanel() {
     const v = vistaMapa();
     const nombre = estado.reg ? regionNombre(estado.reg) : "Todo el Perú";
-    const sel = estado.sel ? (v.unidades.find((u) => u.i === estado.sel) || {}).n : "";
+    const sel = estado.sel ? nombreSel() : "";
     $("nombreAmbito").textContent = sel ? nombre + " › " + sel : nombre;
     const accion = $("accionAmbito");
     accion.textContent = "";
     if (estado.reg || estado.sel) {
-      const b = nodo("button", "btn btn-sm", "✕ Ver todo el Perú");
+      const b = nodo("button", "btn btn-sm", estado.sel ? "← Volver a " + nombre : "✕ Ver todo el Perú");
       b.type = "button";
-      b.addEventListener("click", limpiar);
+      b.addEventListener("click", estado.sel ? () => { estado.sel = ""; estado.pagina = 1; pintar(); } : limpiar);
       accion.appendChild(b);
     } else { accion.appendChild(nodo("span", "panel-caption", "Selecciona una región")); }
 
-    const con = v.unidades.filter((u) => u.f);
+    const nsel = nivelSel();
+    const con = nsel ? unidadesDeSel() : v.unidades.filter((u) => u.f);
     const totalVotos = con.reduce((s, u) => s + u.f.votos, 0);
     const por = new Map();
     con.forEach((u) => u.f.top.forEach((t, i) => {
@@ -881,7 +1041,7 @@
       nom.appendChild(punto(e.c));
       nom.appendChild(nodo("strong", "", e.p));
       cab.appendChild(nom);
-      cab.appendChild(nodo("span", "det", e.gana + " de " + con.length + " circunscripciones"));
+      cab.appendChild(nodo("span", "det", e.gana + " de " + con.length + (con.length === 1 ? " circunscripción" : nsel === "P" && con[0] && con[0].nv === "D" ? " distritos" : " circunscripciones")));
       bloque.appendChild(cab);
       [["% de votos", vp, 0.65], ["% que lidera", cp, 1]].forEach(([t, x, op]) => {
         const pista = nodo("div", "dual-track");
@@ -900,7 +1060,8 @@
     const resumen = $("resumenAmbito");
     resumen.textContent = "";
     const regU = estado.reg ? D.nacional.unidades.find((u) => u.i === estado.reg) : null;
-    const part = regU ? (regU.p ? regU.p.pct : null) : (D.participacion ? D.participacion.pct_asistentes : null);
+    const cSel = nsel ? D.tarjetas.find((x) => nsel === "D" ? (x.nv === "D" && x.dis === estado.sel) : (x.nv === "P" && x.prov === estado.sel)) : null;
+    const part = cSel ? (cSel.p ? cSel.p.pct : null) : regU ? (regU.p ? regU.p.pct : null) : (D.participacion ? D.participacion.pct_asistentes : null);
     [["Votos válidos", fn(totalVotos)], ["Circunscripciones", fn(con.length)], ["Participación", part === null ? "—" : fp(part) + " %"]].forEach(([t, x]) => {
       const m = nodo("div", "mini-stat");
       m.appendChild(nodo("div", "mini-stat-lbl", t));
@@ -1041,7 +1202,7 @@
       cont.appendChild(b);
     };
     if (estado.reg) { chip(regionNombre(estado.reg), limpiar); }
-    if (estado.sel) { const u = (vistaMapa().unidades.find((x) => x.i === estado.sel) || {}).n; chip(u || estado.sel, () => { estado.sel = ""; estado.pagina = 1; pintar(); }); }
+    if (estado.sel) { const u = nombreSel(); chip(u || estado.sel, () => { estado.sel = ""; estado.pagina = 1; pintar(); }); }
   }
 
   // ---------------------------------------------------------------- expediente
@@ -1139,7 +1300,7 @@
   function exportarCsv() {
     const cab = ["Nivel", "Region", "Circunscripcion", "Actas contabilizadas %", "Actas en el JEE", "Participacion %", "Blancos y nulos %", "Puesto", "Organizacion", "Votos", "% validos"];
     const filas = [];
-    tarjetasFiltradas().forEach((c) => {
+    tarjetasFiltradas(true).forEach((c) => {
       const comunes = [NIVELES[c.nv], c.r, c.n, c.a && c.a.t ? Math.round(10000 * c.a.c / c.a.t) / 100 : "", c.a ? c.a.j : "", c.p ? c.p.pct : "", c.bn === null ? "" : c.bn];
       c.f.top.forEach((t, i) => filas.push(comunes.concat([i + 1, t.p, t.v, t.pct])));
       if (c.f.otros) { filas.push(comunes.concat(["", "Otras listas", c.f.otros.v, c.f.otros.pct])); }
@@ -1162,13 +1323,14 @@
     const lista = tarjetasFiltradas();
     const P = D.participacion, a = D.avance.provincial;
     $("metaCorte").textContent = "Conteo al " + D.meta.corte_conteo_texto + (P ? " · Participación al " + P.captura_texto : "");
-    $("metaCircunscripciones").textContent = fn(lista.length) + " circunscripciones en esta vista";
+    $("metaCircunscripciones").textContent = fn(tarjetasFiltradas(true).length) + " circunscripciones en esta vista";
     $("metaActas").textContent = a ? "Actas contabilizadas (provincial): " + fp(100 * a.c / a.t, 3) + " %" : "Actas: sin datos";
     $("metaParticipacion").textContent = P ? "Participación nacional: " + fp(P.pct_asistentes) + " %" : "Participación: sin datos";
-    pintarHallazgos(lista);
+    pintarHallazgos(tarjetasFiltradas(true));
     pintarMetricas();
     pintarMapa();
     pintarPanel();
+    pintarNiveles();
     pintarChips();
     pintarTarjetas(lista);
     document.title = (estado.reg ? regionNombre(estado.reg) + " · " : "") + "ERM2026 · Mapa y resultados del conteo de ONPE";
@@ -1194,11 +1356,30 @@
   $("botonVolver").addEventListener("click", limpiar);
   $("botonCsv").addEventListener("click", exportarCsv);
   $("botonJson").addEventListener("click", exportarJson);
+  (() => {
+    const caja = nodo("div", "seg-control");
+    caja.setAttribute("role", "group");
+    caja.setAttribute("aria-label", "Filtros rápidos");
+    [["f30", "Bajo el 30 %"], ["fjee", "Con actas en el JEE"]].forEach(([k, t]) => {
+      const b = nodo("button", "seg-btn", t);
+      b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => {
+        estado[k] = !estado[k];
+        b.classList.toggle("active", estado[k]);
+        b.setAttribute("aria-pressed", String(estado[k]));
+        estado.pagina = 1;
+        pintar();
+      });
+      caja.appendChild(b);
+    });
+    $("nivelesFiltro").insertAdjacentElement("afterend", caja);
+  })();
   $("modalCerrar").addEventListener("click", cerrarExpediente);
   $("modal").addEventListener("click", (e) => { if (e.target === $("modal")) { cerrarExpediente(); } });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") { return; }
-    if ($("modal").classList.contains("open")) { cerrarExpediente(); } else if (estado.reg || estado.sel) { limpiar(); }
+    if ($("modal").classList.contains("open")) { cerrarExpediente(); } else if (estado.sel) { estado.sel = ""; estado.pagina = 1; pintar(); } else if (estado.reg) { limpiar(); }
   });
   window.addEventListener("hashchange", () => {
     const cod = location.hash.replace(/^#/, "");

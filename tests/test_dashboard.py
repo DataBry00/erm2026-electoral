@@ -377,6 +377,8 @@ def test_la_plantilla_tiene_un_unico_marcador_y_los_ids_que_usa_el_script():
     assert plantilla.count(MOD.MARCADOR) == 1
     usados = set(re.findall(r'\$\("([A-Za-z-]+)"\)', plantilla))
     definidos = set(re.findall(r'\bid="([A-Za-z-]+)"', plantilla))
+    # ids que el propio script crea en tiempo de ejecucion (caja.id = "...")
+    definidos |= set(re.findall(r'\.id\s*=\s*"([A-Za-z-]+)"', plantilla))
     assert usados and usados <= definidos, usados - definidos
 
 
