@@ -498,3 +498,20 @@ def test_n_registros_nulos_cuenta_solo_los_nulos():
     normal = {"totales": {"totalVotosEmitidos": 10, "totalVotosValidos": 8}}
     assert MOD.n_registros_nulos([_snap_nulo(), normal, _snap_nulo()]) == 2
     assert MOD.n_registros_nulos([normal]) == 0
+
+
+def test_los_textos_de_la_cabecera_se_pueden_cambiar_y_se_escapan(tmp_path):
+    meta = {"eyebrow": "Segunda eleccion", "titulo": "Titulo <b>", "nota": "Corte del 23/11."}
+    ruta = tmp_path / "x.html"
+    MOD.escribir_html({"meta": meta}, ruta)
+    html = ruta.read_text(encoding="utf-8")
+    assert "Segunda eleccion" in html and "Titulo &lt;b&gt;" in html
+    assert MOD.TITULO_BASE not in html and MOD.EYEBROW_BASE not in html
+    assert MOD.NOTA_BASE + " Corte del 23/11." in html
+
+
+def test_sin_textos_nuevos_la_plantilla_queda_igual(tmp_path):
+    ruta = tmp_path / "y.html"
+    MOD.escribir_html({}, ruta)
+    esperado = MOD.PLANTILLA.read_text(encoding="utf-8").replace(MOD.MARCADOR, "{}")
+    assert ruta.read_text(encoding="utf-8") == esperado
