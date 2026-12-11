@@ -195,6 +195,7 @@ prueba de humo que corre los comandos de «Prueba rápida sin red» sobre la mue
 - [`docs/ubigeos-hallazgos-erm2026.md`](docs/ubigeos-hallazgos-erm2026.md): hallazgos sobre códigos y nombres de distritos.
 - [`docs/bitacora-cusco-erm2026.md`](docs/bitacora-cusco-erm2026.md): bitácora de la captura de Cusco.
 - [`docs/cierre-mejoras-erm2026.md`](docs/cierre-mejoras-erm2026.md): cierre de mejoras.
+- [`docs/segunda-eleccion-regional-erm2026.md`](docs/segunda-eleccion-regional-erm2026.md): descarga y página de la segunda elección regional, con su bitácora de comandos.
 
 ## Limitaciones
 
