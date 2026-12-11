@@ -98,6 +98,8 @@ def regiones(datos: dict) -> dict[str, dict]:
         if provincia:
             salida[LIMA_REGION] = restar(u, provincia)
             salida[LIMA_PROVINCIA] = {k: v for k, v in provincia.items() if k != "departamento"}
+        else:
+            salida[LIMA_REGION] = dict(u)
     return salida
 
 
@@ -150,10 +152,12 @@ def descargar(
     inicio, peticiones, avisos = time.monotonic(), 0, []
     aviso = progreso or (lambda texto: None)
 
-    def pedir_totales(contexto: str, *args, **kwargs) -> dict:
+    def pedir_totales(contexto: str, *args, opcional: bool = False, **kwargs) -> dict | None:
         nonlocal peticiones
         peticiones += 1
         fila = cliente.participacion_totales(*args, **kwargs)
+        if opcional and not fila:
+            return None
         u = unidad(fila, contexto)
         _contrastar(u, fila, contexto, avisos)
         return u
@@ -184,7 +188,16 @@ def descargar(
             if not codigos_prov:
                 raise ErrorOnpe(f"ONPE no devolvio provincias para el departamento {dep}")
         for prov in codigos_prov:
-            u = pedir_totales(f"la provincia {prov}", "ubigeo_nivel_02", nivel1=dep, nivel2=prov)
+            lima_opcional = solo_departamentos and prov == LIMA_PROVINCIA
+            u = pedir_totales(
+                f"la provincia {prov}", "ubigeo_nivel_02", nivel1=dep, nivel2=prov, opcional=lima_opcional
+            )
+            if u is None:
+                avisos.append(
+                    f"ONPE no devolvio la participacion de la provincia {prov}: Lima (region) se toma tal como "
+                    "la publica ONPE, sin separar Lima Metropolitana."
+                )
+                continue
             provincias[prov] = {"departamento": dep, **u}
         aviso(f"Departamento {dep} ({n}/{len(departamentos_codigos)}): {departamentos[dep]['electores']:,} electores")
     datos = {
@@ -227,10 +240,21 @@ def main(argv=None, cliente=None) -> int:
     ap = argparse.ArgumentParser(description="Participacion ciudadana de ONPE por pais, departamento y provincia.")
     ap.add_argument("--data-dir", default=str(DIR_DATOS), help="carpeta de datos (por defecto data)")
     ap.add_argument("--solo-departamentos", action="store_true", help="no baja las provincias (salvo la de Lima)")
+    ap.add_argument(
+        "--departamentos-esperados",
+        type=int,
+        default=DEPARTAMENTOS_ESPERADOS,
+        help="departamentos que debe devolver ONPE (por defecto 25; la segunda eleccion regional tuvo 15)",
+    )
     args = ap.parse_args(argv)
 
     try:
-        datos = descargar(cliente or ClienteOnpe(), args.solo_departamentos, progreso=print)
+        datos = descargar(
+            cliente or ClienteOnpe(),
+            args.solo_departamentos,
+            progreso=print,
+            departamentos_esperados=args.departamentos_esperados,
+        )
     except ErrorOnpe as exc:
         print(f"No se pudo descargar la participacion: {exc}")
         return 2
