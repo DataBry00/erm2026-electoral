@@ -45,13 +45,13 @@ El generador busca los mapas en `<data-dir>/geo`. Para no copiarlos se usa un en
 
 ## Página
 
-    python analisis/dashboard.py --data-dir data_ser2026 --salida docs --nombre segunda-eleccion.html --eyebrow "Especial electoral · Segunda Elección Regional 2026" --titulo "Mapa nacional y resultados del conteo de la segunda elección regional" --nota "Solo hubo segunda elección para gobernador regional en 15 regiones; el resto del mapa aparece sin datos."
+    python analisis/dashboard.py --data-dir data_ser2026 --salida docs --nombre segunda-eleccion.html --eyebrow "Especial electoral · Segunda Elección Regional 2026" --titulo "Mapa nacional y resultados del conteo de la segunda elección regional" --nota "Solo hubo segunda elección para gobernador regional en 15 regiones; el resto del mapa aparece sin datos." --enlace-texto "Ver la primera elección" --enlace-url index.html
 
 - `--eyebrow`, `--titulo` y `--nota` cambian los textos de la cabecera (se escapan como texto, no como HTML). Sin ellos la página sale con los de la primera elección.
+- Las dos páginas se enlazan entre sí con `--enlace-texto` y `--enlace-url` (ruta relativa; van juntas). La primera lleva `--enlace-texto "Ver la segunda elección regional" --enlace-url segunda-eleccion.html`. El texto se escapa y se rechazan las direcciones que empiezan por `javascript:`, `data:` o `vbscript:`.
 - CONFIRMADO: al principio ONPE publicó cinco distritos con todos los votos en cero, mientras llegaban sus actas. Al corte documentado solo queda uno sin votos.
 
 ## Pendiente
 
-- PENDIENTE: enlazar las dos páginas entre sí; hoy `segunda-eleccion.html` solo se encuentra si se conoce la dirección.
 - PENDIENTE: repetir la descarga cuando ONPE resuelva las actas del JEE (Loreto, Piura, Tumbes y Moquegua son las más ajustadas), con el mismo comando del poller y luego la participación y la página.
 - PENDIENTE: llevar al repositorio el resumen por región que hoy es un script local.

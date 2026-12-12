@@ -512,6 +512,8 @@ def construir(
 EYEBROW_BASE = "Especial electoral · Elecciones Regionales y Municipales 2026"
 TITULO_BASE = "Mapa nacional y resultados del conteo regional y municipal"
 NOTA_BASE = "Son resultados parciales de ONPE, no oficiales."
+LEAD_META = '<div class="lead-meta">'
+ESTILO_ENLACE = "color:inherit;font-weight:600;text-decoration:underline"
 
 
 def aplicar_textos(plantilla: str, meta: dict) -> str:
@@ -527,6 +529,17 @@ def aplicar_textos(plantilla: str, meta: dict) -> str:
         if plantilla.count(NOTA_BASE) != 1:
             raise ValueError(f"la plantilla debe contener {NOTA_BASE!r} exactamente una vez")
         plantilla = plantilla.replace(NOTA_BASE, NOTA_BASE + " " + escape(meta["nota"]))
+    if meta.get("enlace_texto") and meta.get("enlace_url"):
+        url = str(meta["enlace_url"]).strip()
+        if url.lower().startswith(("javascript:", "data:", "vbscript:")):
+            raise ValueError("enlace_url no puede usar un esquema ejecutable")
+        if plantilla.count(LEAD_META) != 1:
+            raise ValueError(f"la plantilla debe contener {LEAD_META!r} exactamente una vez")
+        enlace = (
+            f'<p class="lead-copy"><a href="{escape(url)}" style="{ESTILO_ENLACE}">'
+            f"{escape(meta['enlace_texto'])} &rarr;</a></p>\n      "
+        )
+        plantilla = plantilla.replace(LEAD_META, enlace + LEAD_META)
     return plantilla
 
 
@@ -575,7 +588,11 @@ def main(argv=None) -> int:
     ap.add_argument("--eyebrow", default=None, help="texto sobre el titulo (por defecto el de la primera eleccion)")
     ap.add_argument("--titulo", default=None, help="titulo de la pagina (por defecto el de la primera eleccion)")
     ap.add_argument("--nota", default=None, help="frase que se anade al texto de la cabecera")
+    ap.add_argument("--enlace-texto", default=None, help="texto de un enlace en la cabecera")
+    ap.add_argument("--enlace-url", default=None, help="direccion del enlace (ruta relativa o https)")
     args = ap.parse_args(argv)
+    if bool(args.enlace_texto) != bool(args.enlace_url):
+        ap.error("--enlace-texto y --enlace-url van juntos")
 
     data_dir = Path(args.data_dir)
     geo_dir = data_dir / "geo"
@@ -600,7 +617,7 @@ def main(argv=None) -> int:
     part, aviso_part = elegir_participacion(data_dir)
 
     datos = construir(base, snapshots, geo_deptos, geo_lima, part)
-    for clave in ("eyebrow", "titulo", "nota"):
+    for clave in ("eyebrow", "titulo", "nota", "enlace_texto", "enlace_url"):
         if getattr(args, clave):
             datos["meta"][clave] = getattr(args, clave)
     ruta = args.salida / args.nombre

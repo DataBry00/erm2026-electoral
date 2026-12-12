@@ -515,3 +515,22 @@ def test_sin_textos_nuevos_la_plantilla_queda_igual(tmp_path):
     MOD.escribir_html({}, ruta)
     esperado = MOD.PLANTILLA.read_text(encoding="utf-8").replace(MOD.MARCADOR, "{}")
     assert ruta.read_text(encoding="utf-8") == esperado
+
+
+def test_el_enlace_entre_paginas_se_escapa_y_aparece_una_vez(tmp_path):
+    meta = {"enlace_texto": "Ver <b>otra</b>", "enlace_url": "segunda-eleccion.html?a=1&b=2"}
+    ruta = tmp_path / "z.html"
+    MOD.escribir_html({"meta": meta}, ruta)
+    html = ruta.read_text(encoding="utf-8")
+    assert '<p class="lead-copy"><a href="segunda-eleccion.html?a=1&amp;b=2"' in html
+    assert "Ver &lt;b&gt;otra&lt;/b&gt; &rarr;</a>" in html
+    assert html.count(MOD.LEAD_META) == 1
+
+
+def test_el_enlace_rechaza_esquemas_ejecutables(tmp_path):
+    meta = {"enlace_texto": "x", "enlace_url": "javascript:alert(1)"}
+    try:
+        MOD.escribir_html({"meta": meta}, tmp_path / "w.html")
+    except ValueError:
+        return
+    raise AssertionError("debio rechazar javascript:")
