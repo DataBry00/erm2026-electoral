@@ -508,12 +508,35 @@ def construir(
 # --------------------------------------------------------------------------- salida
 
 
+# Textos fijos de la cabecera: se pueden cambiar por pagina (p. ej. la segunda eleccion regional).
+EYEBROW_BASE = "Especial electoral · Elecciones Regionales y Municipales 2026"
+TITULO_BASE = "Mapa nacional y resultados del conteo regional y municipal"
+NOTA_BASE = "Son resultados parciales de ONPE, no oficiales."
+
+
+def aplicar_textos(plantilla: str, meta: dict) -> str:
+    """Cambia eyebrow, titulo y nota de la cabecera si meta los trae; sin ellos deja la plantilla igual."""
+    from html import escape
+
+    for base, nuevo in ((EYEBROW_BASE, meta.get("eyebrow")), (TITULO_BASE, meta.get("titulo"))):
+        if nuevo:
+            if plantilla.count(base) != 1:
+                raise ValueError(f"la plantilla debe contener {base!r} exactamente una vez")
+            plantilla = plantilla.replace(base, escape(nuevo))
+    if meta.get("nota"):
+        if plantilla.count(NOTA_BASE) != 1:
+            raise ValueError(f"la plantilla debe contener {NOTA_BASE!r} exactamente una vez")
+        plantilla = plantilla.replace(NOTA_BASE, NOTA_BASE + " " + escape(meta["nota"]))
+    return plantilla
+
+
 def escribir_html(datos: dict, ruta: Path) -> None:
     plantilla = PLANTILLA.read_text(encoding="utf-8")
     if plantilla.count(MARCADOR) != 1:
         raise ValueError(f"la plantilla debe contener {MARCADOR} exactamente una vez")
     carga = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     ruta.parent.mkdir(parents=True, exist_ok=True)
+    plantilla = aplicar_textos(plantilla, datos.get("meta", {}))
     ruta.write_text(plantilla.replace(MARCADOR, carga), encoding="utf-8")
 
 
@@ -549,6 +572,9 @@ def main(argv=None) -> int:
     ap.add_argument("--geojson", default=None, help="por defecto <data-dir>/geo/peru_base.geojson")
     ap.add_argument("--salida", type=Path, default=DIR_SALIDAS, help="carpeta donde escribe el HTML")
     ap.add_argument("--nombre", default=SALIDA, help=f"nombre del archivo HTML (por defecto {SALIDA})")
+    ap.add_argument("--eyebrow", default=None, help="texto sobre el titulo (por defecto el de la primera eleccion)")
+    ap.add_argument("--titulo", default=None, help="titulo de la pagina (por defecto el de la primera eleccion)")
+    ap.add_argument("--nota", default=None, help="frase que se anade al texto de la cabecera")
     args = ap.parse_args(argv)
 
     data_dir = Path(args.data_dir)
@@ -574,6 +600,9 @@ def main(argv=None) -> int:
     part, aviso_part = elegir_participacion(data_dir)
 
     datos = construir(base, snapshots, geo_deptos, geo_lima, part)
+    for clave in ("eyebrow", "titulo", "nota"):
+        if getattr(args, clave):
+            datos["meta"][clave] = getattr(args, clave)
     ruta = args.salida / args.nombre
     escribir_html(datos, ruta)
     meta = datos["meta"]
