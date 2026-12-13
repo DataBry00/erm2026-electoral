@@ -1,6 +1,6 @@
 # Segunda elección regional (6-dic-2026)
 
-Documento de la fase que añade la segunda elección regional al proyecto. Convención: **CONFIRMADO** (visto en una corrida real), **HIPÓTESIS** (explicación probable sin comprobar) y **PENDIENTE**. Describe el estado al corte del 10-dic-2026: 05:25 UTC para los resultados y 05:39 UTC para la participación.
+Documento de la fase que añade la segunda elección regional al proyecto. Convención: **CONFIRMADO** (visto en una corrida real), **HIPÓTESIS** (explicación probable sin comprobar) y **PENDIENTE**. El corte de cada versión de la página se lee en la propia página ("Datos al ..." y la fecha de la participación). Las cifras de resultados no se copian aquí porque cambian mientras el JEE resuelve actas.
 
 ## Qué cubre
 
@@ -49,9 +49,9 @@ El generador busca los mapas en `<data-dir>/geo`. Para no copiarlos se usa un en
 
 - `--eyebrow`, `--titulo` y `--nota` cambian los textos de la cabecera (se escapan como texto, no como HTML). Sin ellos la página sale con los de la primera elección.
 - Las dos páginas se enlazan entre sí con `--enlace-texto` y `--enlace-url` (ruta relativa; van juntas). La primera lleva `--enlace-texto "Ver la segunda elección regional" --enlace-url segunda-eleccion.html`. El texto se escapa y se rechazan las direcciones que empiezan por `javascript:`, `data:` o `vbscript:`.
-- CONFIRMADO: al principio ONPE publicó cinco distritos con todos los votos en cero, mientras llegaban sus actas. Al corte documentado solo queda uno sin votos.
+- CONFIRMADO: al principio ONPE publicó cinco distritos con todos los votos en cero, mientras llegaban sus actas. Al 12-dic-2026 ya no queda ninguno.
 
 ## Pendiente
 
-- PENDIENTE: repetir la descarga cuando ONPE resuelva las actas del JEE (Loreto, Piura, Tumbes y Moquegua son las más ajustadas), con el mismo comando del poller y luego la participación y la página.
+- PENDIENTE: repetir la descarga cuando ONPE resuelva las actas del JEE (al 13-dic-2026, Loreto y Piura son las más ajustadas y siguen con actas en el JEE; Tumbes y Moquegua ya cerraron al 100 % de actas), con el mismo comando del poller y luego la participación y la página.
 - PENDIENTE: llevar al repositorio el resumen por región que hoy es un script local.
