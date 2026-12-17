@@ -421,6 +421,24 @@ def bloque_participacion(datos: dict | None) -> dict | None:
     }
 
 
+def ficha_historial(historial: dict | None, codigo: str) -> dict | None:
+    """Resumen de la primera eleccion de una region, para mostrarlo junto a la segunda; None si no hay historial."""
+    reg = (historial or {}).get("regiones", {}).get(codigo)
+    f = ficha(reg) if reg else None
+    if not f:
+        return None
+    return {"f": f, "corte": fecha_texto(reg.get("corte")), "va": bool(reg.get("va_a_segunda"))}
+
+
+def con_historial(lista: list[dict], historial: dict | None) -> list[dict]:
+    """Agrega a las tarjetas regionales el resumen de la primera eleccion."""
+    for t in lista:
+        h = ficha_historial(historial, t["reg"]) if t["nv"] == "R" else None
+        if h:
+            t["h"] = h
+    return lista
+
+
 def construir(
     base: dict,
     snapshots: dict[tuple[str, str], dict],
@@ -428,6 +446,7 @@ def construir(
     geo_lima: dict | None,
     part: dict | None = None,
     ahora: datetime | None = None,
+    historial: dict | None = None,
 ) -> dict:
     """Datos de la pagina: mapa nacional, detalle por region, tarjetas, avance y participacion. No toca el disco."""
     resultados = mapa_nacional.resultados_por_region(base, snapshots)
@@ -467,6 +486,9 @@ def construir(
             f["properties"].get("abrev"),
         )
         u["s"] = bool(res) and mapa_nacional.va_a_segunda_eleccion(codigo, res)
+        h = ficha_historial(historial, codigo)
+        if h:
+            u["h"] = h
         unidades.append(u)
 
     cortes = [r["corte_max"] for r in resultados.values() if r]
@@ -495,13 +517,17 @@ def construir(
             "sin_datos": mapa_nacional.SIN_DATOS,
             "otros": mapa_nacional.OTROS,
             "avisos": avisos,
+            "modo": "segunda" if historial else None,
+            "historial": {"eleccion": historial.get("eleccion"), "generado": historial.get("generado")}
+            if historial
+            else None,
         },
-        "cargos": [{"k": c, "n": ETIQUETAS_CARGO[c]} for c in CARGOS],
+        "cargos": [{"k": c, "n": ETIQUETAS_CARGO[c]} for c in CARGOS if not historial or c in avances],
         "avance": avances,
         "participacion": bloque,
         "nacional": {"n": "Perú", "sub": "Primer lugar por región", "unidades": unidades},
         "detalle": detalles,
-        "tarjetas": tarjetas(base, snapshots, part),
+        "tarjetas": con_historial(tarjetas(base, snapshots, part), historial),
     }
 
 
@@ -590,6 +616,11 @@ def main(argv=None) -> int:
     ap.add_argument("--nota", default=None, help="frase que se anade al texto de la cabecera")
     ap.add_argument("--enlace-texto", default=None, help="texto de un enlace en la cabecera")
     ap.add_argument("--enlace-url", default=None, help="direccion del enlace (ruta relativa o https)")
+    ap.add_argument(
+        "--historial",
+        default=None,
+        help="JSON con el resumen de la primera eleccion por region (analisis/resumen_primera_eleccion.py)",
+    )
     args = ap.parse_args(argv)
     if bool(args.enlace_texto) != bool(args.enlace_url):
         ap.error("--enlace-texto y --enlace-url van juntos")
@@ -616,7 +647,13 @@ def main(argv=None) -> int:
     geo_lima = leer_json(geo_dir / f"provincia_{mapa_nacional.LIMA_METROPOLITANA}.geojson")
     part, aviso_part = elegir_participacion(data_dir)
 
-    datos = construir(base, snapshots, geo_deptos, geo_lima, part)
+    historial = None
+    if args.historial:
+        historial = leer_json(Path(args.historial))
+        if not historial or "regiones" not in historial:
+            print(f"No se pudo leer el historial {args.historial}.")
+            return 2
+    datos = construir(base, snapshots, geo_deptos, geo_lima, part, historial=historial)
     for clave in ("eyebrow", "titulo", "nota", "enlace_texto", "enlace_url"):
         if getattr(args, clave):
             datos["meta"][clave] = getattr(args, clave)
@@ -633,6 +670,10 @@ def main(argv=None) -> int:
         print(
             f"  {ETIQUETAS_CARGO[cargo]:<20} {a['t']:>7,} actas | JEE {a['j']:>4} | pendientes {a['p']:>4} | {a['corte_texto']}"
         )
+    if historial:
+        con_h = [u for u in datos["nacional"]["unidades"] if u.get("h")]
+        fueron = sum(1 for u in con_h if u["h"]["va"])
+        print(f"Historial de la primera eleccion: {len(con_h)} regiones ({fueron} fueron a segunda eleccion)")
     p = datos["participacion"]
     print(f"Participacion: {p['pct_asistentes']} % ({p['captura_texto']})" if p else "Participacion: sin datos")
     for texto in ([aviso_part] if aviso_part else []) + meta["avisos"]:

@@ -534,3 +534,42 @@ def test_el_enlace_rechaza_esquemas_ejecutables(tmp_path):
     except ValueError:
         return
     raise AssertionError("debio rechazar javascript:")
+
+
+def test_el_historial_de_la_primera_eleccion_se_agrega_a_la_region_y_a_su_tarjeta():
+    historial = {
+        "regiones": {
+            "010000": {
+                "va_a_segunda": True,
+                "corte": "2026-11-23T19:00:00.000Z",
+                "votos_validos": 100,
+                "actas_contabilizadas": 9,
+                "actas_totales": 10,
+                "ranking": [
+                    {"agrupacion": "PARTIDO A", "votos": 60, "pct": 60.0},
+                    {"agrupacion": "PARTIDO B", "votos": 40, "pct": 40.0},
+                ],
+            }
+        }
+    }
+    h = MOD.ficha_historial(historial, "010000")
+    assert h["va"] is True and h["f"]["votos"] == 100 and h["f"]["actas"] == 90.0
+    assert [x["pct"] for x in h["f"]["top"]] == [60.0, 40.0]
+    assert MOD.ficha_historial(historial, "020000") is None
+    assert MOD.ficha_historial(None, "010000") is None
+    tarjetas = [{"nv": "R", "reg": "010000"}, {"nv": "P", "reg": "010000"}, {"nv": "R", "reg": "020000"}]
+    salida = MOD.con_historial(tarjetas, historial)
+    assert "h" in salida[0] and "h" not in salida[1] and "h" not in salida[2]
+
+
+def test_la_plantilla_distingue_la_pagina_de_la_segunda_eleccion():
+    plantilla = MOD.PLANTILLA.read_text(encoding="utf-8")
+    assert 'D.meta.modo === "segunda"' in plantilla
+    assert "Sin segunda elección" in plantilla
+    assert "Cargo en disputa: Gobernador regional" in plantilla
+
+
+def test_la_plantilla_muestra_la_primera_eleccion_en_tarjetas_y_expediente():
+    plantilla = MOD.PLANTILLA.read_text(encoding="utf-8")
+    assert "Primera elección · corte " in plantilla
+    assert "Primera elección (historial)" in plantilla

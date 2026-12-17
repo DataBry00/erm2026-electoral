@@ -1,0 +1,1735 @@
+{
+ "esquema": 1,
+ "eleccion": "Primera eleccion (ERM2026)",
+ "fuente": "snapshots de ONPE (data/snapshots)",
+ "generado": "2026-12-14",
+ "regiones": {
+  "010000": {
+   "nombre": "Amazonas",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": true,
+   "distritos": 84,
+   "votos_validos": 203907,
+   "actas_contabilizadas": 1263,
+   "actas_totales": 1263,
+   "corte": "2026-10-31T18:15:34.175Z",
+   "ranking": [
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 52822,
+     "pct": 25.905
+    },
+    {
+     "agrupacion": "MOVIMIENTO REGIONAL AMAZONENSE UNIDOS AL CAMPO",
+     "votos": 48024,
+     "pct": 23.552
+    },
+    {
+     "agrupacion": "MOVIMIENTO REGIONAL VICTORIA AMAZONENSE",
+     "votos": 45688,
+     "pct": 22.406
+    },
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 44429,
+     "pct": 21.789
+    },
+    {
+     "agrupacion": "JUNTOS POR EL PERÚ",
+     "votos": 12055,
+     "pct": 5.912
+    },
+    {
+     "agrupacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+     "votos": 889,
+     "pct": 0.436
+    }
+   ]
+  },
+  "020000": {
+   "nombre": "Áncash",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": true,
+   "distritos": 166,
+   "votos_validos": 593865,
+   "actas_contabilizadas": 3427,
+   "actas_totales": 3427,
+   "corte": "2026-10-31T19:20:28.074Z",
+   "ranking": [
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 130186,
+     "pct": 21.922
+    },
+    {
+     "agrupacion": "PODEMOS PERÚ",
+     "votos": 98775,
+     "pct": 16.633
+    },
+    {
+     "agrupacion": "PARTIDO DEMÓCRATA VERDE",
+     "votos": 97114,
+     "pct": 16.353
+    },
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 85602,
+     "pct": 14.414
+    },
+    {
+     "agrupacion": "PARTIDO PAÍS PARA TODOS",
+     "votos": 48057,
+     "pct": 8.092
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 30917,
+     "pct": 5.206
+    },
+    {
+     "agrupacion": "RENOVACIÓN POPULAR PERÚ",
+     "votos": 28327,
+     "pct": 4.77
+    },
+    {
+     "agrupacion": "JUNTOS POR EL PERÚ",
+     "votos": 27414,
+     "pct": 4.616
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+     "votos": 18603,
+     "pct": 3.133
+    },
+    {
+     "agrupacion": "PARTIDO FRENTE DE LA ESPERANZA 2021",
+     "votos": 15158,
+     "pct": 2.552
+    },
+    {
+     "agrupacion": "ALIANZA ELECTORAL VENCEREMOS",
+     "votos": 13712,
+     "pct": 2.309
+    },
+    {
+     "agrupacion": "SOCIOS POR ANCASH",
+     "votos": 0,
+     "pct": 0.0
+    }
+   ]
+  },
+  "030000": {
+   "nombre": "Apurímac",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": false,
+   "distritos": 85,
+   "votos_validos": 223901,
+   "actas_contabilizadas": 1305,
+   "actas_totales": 1305,
+   "corte": "2026-10-31T19:56:00.197Z",
+   "ranking": [
+    {
+     "agrupacion": "AHORA NACIÓN - AN",
+     "votos": 84390,
+     "pct": 37.691
+    },
+    {
+     "agrupacion": "PROGRESEMOS",
+     "votos": 78113,
+     "pct": 34.887
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 56442,
+     "pct": 25.208
+    },
+    {
+     "agrupacion": "JUNTOS POR EL PERÚ",
+     "votos": 3656,
+     "pct": 1.633
+    },
+    {
+     "agrupacion": "PARTIDO DEMÓCRATA UNIDO PERÚ",
+     "votos": 1300,
+     "pct": 0.581
+    }
+   ]
+  },
+  "040000": {
+   "nombre": "Arequipa",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": true,
+   "distritos": 109,
+   "votos_validos": 846442,
+   "actas_contabilizadas": 4194,
+   "actas_totales": 4194,
+   "corte": "2026-10-31T19:52:00.198Z",
+   "ranking": [
+    {
+     "agrupacion": "FUERZA AREQUIPEÑA",
+     "votos": 213332,
+     "pct": 25.203
+    },
+    {
+     "agrupacion": "AHORA NACIÓN - AN",
+     "votos": 122503,
+     "pct": 14.473
+    },
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 108032,
+     "pct": 12.763
+    },
+    {
+     "agrupacion": "MOVIMIENTO REGIONAL AREQUIPA AVANCEMOS",
+     "votos": 105676,
+     "pct": 12.485
+    },
+    {
+     "agrupacion": "YO AREQUIPA",
+     "votos": 58786,
+     "pct": 6.945
+    },
+    {
+     "agrupacion": "RENOVACIÓN POPULAR PERÚ",
+     "votos": 46667,
+     "pct": 5.513
+    },
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 40736,
+     "pct": 4.813
+    },
+    {
+     "agrupacion": "AREQUIPA, TRADICIÓN Y FUTURO",
+     "votos": 40560,
+     "pct": 4.792
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 33585,
+     "pct": 3.968
+    },
+    {
+     "agrupacion": "ALIANZA ELECTORAL VENCEREMOS",
+     "votos": 26868,
+     "pct": 3.174
+    },
+    {
+     "agrupacion": "PARTIDO APRISTA PERUANO",
+     "votos": 17834,
+     "pct": 2.107
+    },
+    {
+     "agrupacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+     "votos": 14774,
+     "pct": 1.745
+    },
+    {
+     "agrupacion": "SALVEMOS AL PERÚ",
+     "votos": 6326,
+     "pct": 0.747
+    },
+    {
+     "agrupacion": "PARTIDO CÍVICO OBRAS",
+     "votos": 5426,
+     "pct": 0.641
+    },
+    {
+     "agrupacion": "COALICIÓN TRANSFORMADORA TIERRA VERDE",
+     "votos": 5337,
+     "pct": 0.631
+    }
+   ]
+  },
+  "050000": {
+   "nombre": "Ayacucho",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": false,
+   "distritos": 124,
+   "votos_validos": 318798,
+   "actas_contabilizadas": 1890,
+   "actas_totales": 1890,
+   "corte": "2026-10-31T20:00:35.290Z",
+   "ranking": [
+    {
+     "agrupacion": "LIBERTAD POPULAR",
+     "votos": 111952,
+     "pct": 35.117
+    },
+    {
+     "agrupacion": "PODEMOS PERÚ",
+     "votos": 106529,
+     "pct": 33.416
+    },
+    {
+     "agrupacion": "APP - TRABAJA AYACUCHO",
+     "votos": 64812,
+     "pct": 20.33
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+     "votos": 23110,
+     "pct": 7.249
+    },
+    {
+     "agrupacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+     "votos": 6754,
+     "pct": 2.119
+    },
+    {
+     "agrupacion": "PARTIDO DEL BUEN GOBIERNO",
+     "votos": 3859,
+     "pct": 1.21
+    },
+    {
+     "agrupacion": "FUERZA CIUDADANA",
+     "votos": 981,
+     "pct": 0.308
+    },
+    {
+     "agrupacion": "VISIÓN PERÚ",
+     "votos": 801,
+     "pct": 0.251
+    }
+   ]
+  },
+  "060000": {
+   "nombre": "Cajamarca",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": true,
+   "distritos": 127,
+   "votos_validos": 747117,
+   "actas_contabilizadas": 4232,
+   "actas_totales": 4232,
+   "corte": "2026-10-31T17:05:32.820Z",
+   "ranking": [
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 221918,
+     "pct": 29.703
+    },
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 173056,
+     "pct": 23.163
+    },
+    {
+     "agrupacion": "MOVIMIENTO POLITICO REGIONAL CAJAMARCA RENACE",
+     "votos": 148929,
+     "pct": 19.934
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+     "votos": 101368,
+     "pct": 13.568
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 38238,
+     "pct": 5.118
+    },
+    {
+     "agrupacion": "JUNTOS POR EL PERÚ",
+     "votos": 25547,
+     "pct": 3.419
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO TODO CON EL PUEBLO",
+     "votos": 17497,
+     "pct": 2.342
+    },
+    {
+     "agrupacion": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+     "votos": 14409,
+     "pct": 1.929
+    },
+    {
+     "agrupacion": "ALIANZA ELECTORAL VENCEREMOS",
+     "votos": 6155,
+     "pct": 0.824
+    }
+   ]
+  },
+  "070000": {
+   "nombre": "Cusco",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": false,
+   "distritos": 116,
+   "votos_validos": 641159,
+   "actas_contabilizadas": 3934,
+   "actas_totales": 3934,
+   "corte": "2026-10-31T17:10:29.207Z",
+   "ranking": [
+    {
+     "agrupacion": "ALIANZA ELECTORAL VENCEREMOS",
+     "votos": 213307,
+     "pct": 33.269
+    },
+    {
+     "agrupacion": "AHORA NACIÓN - AN",
+     "votos": 122470,
+     "pct": 19.101
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PRIN",
+     "votos": 113944,
+     "pct": 17.772
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+     "votos": 80395,
+     "pct": 12.539
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 29425,
+     "pct": 4.589
+    },
+    {
+     "agrupacion": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+     "votos": 23524,
+     "pct": 3.669
+    },
+    {
+     "agrupacion": "PARTIDO DEMÓCRATA VERDE",
+     "votos": 19792,
+     "pct": 3.087
+    },
+    {
+     "agrupacion": "FRENTE REGIONAL TÚPAC",
+     "votos": 15420,
+     "pct": 2.405
+    },
+    {
+     "agrupacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+     "votos": 12861,
+     "pct": 2.006
+    },
+    {
+     "agrupacion": "PARTIDO CÍVICO OBRAS",
+     "votos": 6467,
+     "pct": 1.009
+    },
+    {
+     "agrupacion": "COALICIÓN TRANSFORMADORA TIERRA VERDE",
+     "votos": 3554,
+     "pct": 0.554
+    },
+    {
+     "agrupacion": "PROGRESEMOS",
+     "votos": 0,
+     "pct": 0.0
+    }
+   ]
+  },
+  "080000": {
+   "nombre": "Huancavelica",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": false,
+   "distritos": 102,
+   "votos_validos": 231269,
+   "actas_contabilizadas": 1264,
+   "actas_totales": 1264,
+   "corte": "2026-10-31T20:00:35.290Z",
+   "ranking": [
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 78519,
+     "pct": 33.951
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+     "votos": 72585,
+     "pct": 31.386
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 38655,
+     "pct": 16.714
+    },
+    {
+     "agrupacion": "PODEMOS PERÚ",
+     "votos": 28869,
+     "pct": 12.483
+    },
+    {
+     "agrupacion": "AHORA NACIÓN - AN",
+     "votos": 7205,
+     "pct": 3.115
+    },
+    {
+     "agrupacion": "BATALLA PERÚ",
+     "votos": 5436,
+     "pct": 2.351
+    }
+   ]
+  },
+  "090000": {
+   "nombre": "Huánuco",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": false,
+   "distritos": 84,
+   "votos_validos": 377218,
+   "actas_contabilizadas": 2330,
+   "actas_totales": 2330,
+   "corte": "2026-10-31T19:20:28.074Z",
+   "ranking": [
+    {
+     "agrupacion": "PARTIDO PAÍS PARA TODOS",
+     "votos": 122388,
+     "pct": 32.445
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+     "votos": 63795,
+     "pct": 16.912
+    },
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 47808,
+     "pct": 12.674
+    },
+    {
+     "agrupacion": "MOVIMIENTO INDEPENDIENTE REGIONAL HUÁNUCO PRIMERO",
+     "votos": 40756,
+     "pct": 10.804
+    },
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 34920,
+     "pct": 9.257
+    },
+    {
+     "agrupacion": "AHORA NACIÓN - AN",
+     "votos": 26983,
+     "pct": 7.153
+    },
+    {
+     "agrupacion": "MOVIMIENTO POLÍTICO UNIDOS POR EL DESARROLLO DE HUÁNUCO - UDH",
+     "votos": 21953,
+     "pct": 5.82
+    },
+    {
+     "agrupacion": "LIBERTAD POPULAR",
+     "votos": 12381,
+     "pct": 3.282
+    },
+    {
+     "agrupacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+     "votos": 6234,
+     "pct": 1.653
+    },
+    {
+     "agrupacion": "PODEMOS PERÚ",
+     "votos": 0,
+     "pct": 0.0
+    }
+   ]
+  },
+  "100000": {
+   "nombre": "Ica",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": false,
+   "distritos": 43,
+   "votos_validos": 520169,
+   "actas_contabilizadas": 2434,
+   "actas_totales": 2434,
+   "corte": "2026-10-31T22:05:32.639Z",
+   "ranking": [
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 159984,
+     "pct": 30.756
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 93786,
+     "pct": 18.03
+    },
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 81982,
+     "pct": 15.761
+    },
+    {
+     "agrupacion": "RENOVACIÓN POPULAR PERÚ",
+     "votos": 76161,
+     "pct": 14.642
+    },
+    {
+     "agrupacion": "PROGRESEMOS",
+     "votos": 50989,
+     "pct": 9.802
+    },
+    {
+     "agrupacion": "PODEMOS PERÚ",
+     "votos": 22113,
+     "pct": 4.251
+    },
+    {
+     "agrupacion": "FUERZA POPULAR",
+     "votos": 20416,
+     "pct": 3.925
+    },
+    {
+     "agrupacion": "PARTIDO POPULAR CRISTIANO - PPC",
+     "votos": 9645,
+     "pct": 1.854
+    },
+    {
+     "agrupacion": "ALIANZA ELECTORAL VENCEREMOS",
+     "votos": 5093,
+     "pct": 0.979
+    }
+   ]
+  },
+  "110000": {
+   "nombre": "Junín",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": true,
+   "distritos": 124,
+   "votos_validos": 681707,
+   "actas_contabilizadas": 3680,
+   "actas_totales": 3680,
+   "corte": "2026-10-31T22:05:32.639Z",
+   "ranking": [
+    {
+     "agrupacion": "PODEMOS PERÚ",
+     "votos": 197712,
+     "pct": 29.002
+    },
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 184598,
+     "pct": 27.079
+    },
+    {
+     "agrupacion": "RENOVACIÓN POPULAR PERÚ",
+     "votos": 113564,
+     "pct": 16.659
+    },
+    {
+     "agrupacion": "BATALLA PERÚ",
+     "votos": 79426,
+     "pct": 11.651
+    },
+    {
+     "agrupacion": "JUNTOS POR EL PERÚ",
+     "votos": 40640,
+     "pct": 5.962
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 29514,
+     "pct": 4.329
+    },
+    {
+     "agrupacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+     "votos": 19249,
+     "pct": 2.824
+    },
+    {
+     "agrupacion": "FUERZA POPULAR",
+     "votos": 17004,
+     "pct": 2.494
+    }
+   ]
+  },
+  "120000": {
+   "nombre": "La Libertad",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": true,
+   "distritos": 84,
+   "votos_validos": 907100,
+   "actas_contabilizadas": 5297,
+   "actas_totales": 5297,
+   "corte": "2026-10-31T17:05:32.820Z",
+   "ranking": [
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 225473,
+     "pct": 24.856
+    },
+    {
+     "agrupacion": "PODEMOS PERÚ",
+     "votos": 222219,
+     "pct": 24.498
+    },
+    {
+     "agrupacion": "PARTIDO PATRIÓTICO DEL PERÚ",
+     "votos": 167284,
+     "pct": 18.442
+    },
+    {
+     "agrupacion": "PARTIDO APRISTA PERUANO",
+     "votos": 91381,
+     "pct": 10.074
+    },
+    {
+     "agrupacion": "RENOVACIÓN POPULAR PERÚ",
+     "votos": 60421,
+     "pct": 6.661
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 51128,
+     "pct": 5.636
+    },
+    {
+     "agrupacion": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+     "votos": 47276,
+     "pct": 5.212
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+     "votos": 41918,
+     "pct": 4.621
+    }
+   ]
+  },
+  "130000": {
+   "nombre": "Lambayeque",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": true,
+   "distritos": 38,
+   "votos_validos": 652973,
+   "actas_contabilizadas": 3583,
+   "actas_totales": 3583,
+   "corte": "2026-10-31T17:56:00.421Z",
+   "ranking": [
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 185284,
+     "pct": 28.375
+    },
+    {
+     "agrupacion": "FUERZA POPULAR",
+     "votos": 128340,
+     "pct": 19.655
+    },
+    {
+     "agrupacion": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+     "votos": 70064,
+     "pct": 10.73
+    },
+    {
+     "agrupacion": "JUNTOS POR EL PERÚ",
+     "votos": 53114,
+     "pct": 8.134
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 45539,
+     "pct": 6.974
+    },
+    {
+     "agrupacion": "PARTIDO APRISTA PERUANO",
+     "votos": 43333,
+     "pct": 6.636
+    },
+    {
+     "agrupacion": "RENOVACIÓN POPULAR PERÚ",
+     "votos": 40714,
+     "pct": 6.235
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+     "votos": 31874,
+     "pct": 4.881
+    },
+    {
+     "agrupacion": "PARTIDO POPULAR CRISTIANO - PPC",
+     "votos": 22688,
+     "pct": 3.475
+    },
+    {
+     "agrupacion": "FE EN EL PERÚ",
+     "votos": 10706,
+     "pct": 1.64
+    },
+    {
+     "agrupacion": "AHORA NACIÓN - AN",
+     "votos": 10510,
+     "pct": 1.61
+    },
+    {
+     "agrupacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+     "votos": 4172,
+     "pct": 0.639
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PUEBLO CONSCIENTE",
+     "votos": 2384,
+     "pct": 0.365
+    },
+    {
+     "agrupacion": "ALIANZA ELECTORAL VENCEREMOS",
+     "votos": 2276,
+     "pct": 0.349
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO TODO CON EL PUEBLO",
+     "votos": 1975,
+     "pct": 0.302
+    }
+   ]
+  },
+  "140000": {
+   "nombre": "Lima (región)",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": true,
+   "distritos": 128,
+   "votos_validos": 571128,
+   "actas_contabilizadas": 2881,
+   "actas_totales": 2881,
+   "corte": "2026-11-15T18:50:26.358Z",
+   "ranking": [
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 93171,
+     "pct": 16.314
+    },
+    {
+     "agrupacion": "ALIANZA RENOVACIÓN POPULAR Y TORO",
+     "votos": 91643,
+     "pct": 16.046
+    },
+    {
+     "agrupacion": "APP - LA CHOLITA",
+     "votos": 76788,
+     "pct": 13.445
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+     "votos": 47719,
+     "pct": 8.355
+    },
+    {
+     "agrupacion": "FUERZA POPULAR",
+     "votos": 45199,
+     "pct": 7.914
+    },
+    {
+     "agrupacion": "AHORA NACIÓN - AN",
+     "votos": 41473,
+     "pct": 7.262
+    },
+    {
+     "agrupacion": "PODEMOS PERÚ",
+     "votos": 39600,
+     "pct": 6.934
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PRIN",
+     "votos": 38437,
+     "pct": 6.73
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 30593,
+     "pct": 5.357
+    },
+    {
+     "agrupacion": "PROGRESEMOS",
+     "votos": 24293,
+     "pct": 4.254
+    },
+    {
+     "agrupacion": "CONCERTACIÓN PARA EL DESARROLLO REGIONAL - LIMA",
+     "votos": 23186,
+     "pct": 4.06
+    },
+    {
+     "agrupacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+     "votos": 9255,
+     "pct": 1.62
+    },
+    {
+     "agrupacion": "PARTIDO DEL BUEN GOBIERNO",
+     "votos": 7230,
+     "pct": 1.266
+    },
+    {
+     "agrupacion": "PARTIDO POPULAR CRISTIANO - PPC",
+     "votos": 2541,
+     "pct": 0.445
+    }
+   ]
+  },
+  "140100": {
+   "nombre": "Lima Metropolitana",
+   "cargo": "Alcalde provincial",
+   "va_a_segunda": false,
+   "distritos": 43,
+   "votos_validos": 5616501,
+   "actas_contabilizadas": 26351,
+   "actas_totales": 26351,
+   "corte": "2026-11-15T05:50:26.477Z",
+   "ranking": [
+    {
+     "agrupacion": "RENOVACIÓN POPULAR PERÚ",
+     "votos": 1554928,
+     "pct": 27.685
+    },
+    {
+     "agrupacion": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+     "votos": 1505835,
+     "pct": 26.811
+    },
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 847409,
+     "pct": 15.088
+    },
+    {
+     "agrupacion": "PODEMOS PERÚ",
+     "votos": 450590,
+     "pct": 8.023
+    },
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 244136,
+     "pct": 4.347
+    },
+    {
+     "agrupacion": "AHORA NACIÓN - AN",
+     "votos": 200345,
+     "pct": 3.567
+    },
+    {
+     "agrupacion": "FUERZA POPULAR",
+     "votos": 147661,
+     "pct": 2.629
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 135502,
+     "pct": 2.413
+    },
+    {
+     "agrupacion": "JUNTOS POR EL PERÚ",
+     "votos": 105558,
+     "pct": 1.879
+    },
+    {
+     "agrupacion": "PARTIDO CÍVICO OBRAS",
+     "votos": 89741,
+     "pct": 1.598
+    },
+    {
+     "agrupacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+     "votos": 52092,
+     "pct": 0.927
+    },
+    {
+     "agrupacion": "PROGRESEMOS",
+     "votos": 50526,
+     "pct": 0.9
+    },
+    {
+     "agrupacion": "PARTIDO FRENTE DE LA ESPERANZA 2021",
+     "votos": 41708,
+     "pct": 0.743
+    },
+    {
+     "agrupacion": "PARTIDO DEL BUEN GOBIERNO",
+     "votos": 37172,
+     "pct": 0.662
+    },
+    {
+     "agrupacion": "PARTIDO APRISTA PERUANO",
+     "votos": 28145,
+     "pct": 0.501
+    },
+    {
+     "agrupacion": "PARTIDO POPULAR CRISTIANO - PPC",
+     "votos": 26348,
+     "pct": 0.469
+    },
+    {
+     "agrupacion": "PARTIDO DEMÓCRATA VERDE",
+     "votos": 21187,
+     "pct": 0.377
+    },
+    {
+     "agrupacion": "PARTIDO MORADO",
+     "votos": 17060,
+     "pct": 0.304
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO NACIONAL PERÚ LIBRE",
+     "votos": 15242,
+     "pct": 0.271
+    },
+    {
+     "agrupacion": "ALIANZA ELECTORAL VENCEREMOS",
+     "votos": 10420,
+     "pct": 0.186
+    },
+    {
+     "agrupacion": "PARTIDO PATRIÓTICO DEL PERÚ",
+     "votos": 10275,
+     "pct": 0.183
+    },
+    {
+     "agrupacion": "COALICIÓN TRANSFORMADORA TIERRA VERDE",
+     "votos": 7451,
+     "pct": 0.133
+    },
+    {
+     "agrupacion": "FUERZA CIUDADANA",
+     "votos": 4694,
+     "pct": 0.084
+    },
+    {
+     "agrupacion": "VISIÓN PERÚ",
+     "votos": 4663,
+     "pct": 0.083
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PUEBLO CONSCIENTE",
+     "votos": 3977,
+     "pct": 0.071
+    },
+    {
+     "agrupacion": "BATALLA PERÚ",
+     "votos": 3836,
+     "pct": 0.068
+    }
+   ]
+  },
+  "150000": {
+   "nombre": "Loreto",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": true,
+   "distritos": 54,
+   "votos_validos": 417850,
+   "actas_contabilizadas": 2714,
+   "actas_totales": 2714,
+   "corte": "2026-11-23T19:00:32.674Z",
+   "ranking": [
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 116726,
+     "pct": 27.935
+    },
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 106442,
+     "pct": 25.474
+    },
+    {
+     "agrupacion": "RENOVACIÓN POPULAR PERÚ",
+     "votos": 63493,
+     "pct": 15.195
+    },
+    {
+     "agrupacion": "FUERZA POPULAR",
+     "votos": 37402,
+     "pct": 8.951
+    },
+    {
+     "agrupacion": "PARTIDO PAÍS PARA TODOS",
+     "votos": 28958,
+     "pct": 6.93
+    },
+    {
+     "agrupacion": "PERÚ MODERNO",
+     "votos": 21218,
+     "pct": 5.078
+    },
+    {
+     "agrupacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+     "votos": 13757,
+     "pct": 3.292
+    },
+    {
+     "agrupacion": "PODEMOS PERÚ",
+     "votos": 11407,
+     "pct": 2.73
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 11083,
+     "pct": 2.652
+    },
+    {
+     "agrupacion": "AHORA NACIÓN - AN",
+     "votos": 4743,
+     "pct": 1.135
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO NACIONAL PERÚ LIBRE",
+     "votos": 2621,
+     "pct": 0.627
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+     "votos": 0,
+     "pct": 0.0
+    }
+   ]
+  },
+  "160000": {
+   "nombre": "Madre de Dios",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": false,
+   "distritos": 11,
+   "votos_validos": 88970,
+   "actas_contabilizadas": 511,
+   "actas_totales": 511,
+   "corte": "2026-10-31T16:46:00.194Z",
+   "ranking": [
+    {
+     "agrupacion": "AHORA NACIÓN - AN",
+     "votos": 32267,
+     "pct": 36.267
+    },
+    {
+     "agrupacion": "ALIANZA LIBERTAD MADREDIOSENSE",
+     "votos": 12155,
+     "pct": 13.662
+    },
+    {
+     "agrupacion": "JUNTOS POR EL PERÚ",
+     "votos": 8879,
+     "pct": 9.98
+    },
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 7424,
+     "pct": 8.344
+    },
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 6346,
+     "pct": 7.133
+    },
+    {
+     "agrupacion": "PROGRESEMOS",
+     "votos": 5193,
+     "pct": 5.837
+    },
+    {
+     "agrupacion": "ALIANZA ELECTORAL VENCEREMOS",
+     "votos": 3762,
+     "pct": 4.228
+    },
+    {
+     "agrupacion": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+     "votos": 3488,
+     "pct": 3.92
+    },
+    {
+     "agrupacion": "PARTIDO PAÍS PARA TODOS",
+     "votos": 2784,
+     "pct": 3.129
+    },
+    {
+     "agrupacion": "RENOVACIÓN POPULAR PERÚ",
+     "votos": 2335,
+     "pct": 2.624
+    },
+    {
+     "agrupacion": "PARTIDO DEL BUEN GOBIERNO",
+     "votos": 2156,
+     "pct": 2.423
+    },
+    {
+     "agrupacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+     "votos": 1794,
+     "pct": 2.016
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+     "votos": 387,
+     "pct": 0.435
+    }
+   ]
+  },
+  "170000": {
+   "nombre": "Moquegua",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": true,
+   "distritos": 21,
+   "votos_validos": 115500,
+   "actas_contabilizadas": 572,
+   "actas_totales": 572,
+   "corte": "2026-10-31T19:52:00.198Z",
+   "ranking": [
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 30051,
+     "pct": 26.018
+    },
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 29054,
+     "pct": 25.155
+    },
+    {
+     "agrupacion": "KAUSACHUN",
+     "votos": 20274,
+     "pct": 17.553
+    },
+    {
+     "agrupacion": "PROGRESEMOS",
+     "votos": 8799,
+     "pct": 7.618
+    },
+    {
+     "agrupacion": "PARTIDO POPULAR CRISTIANO - PPC",
+     "votos": 6360,
+     "pct": 5.506
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+     "votos": 5658,
+     "pct": 4.899
+    },
+    {
+     "agrupacion": "JUNTOS POR EL PERÚ",
+     "votos": 5544,
+     "pct": 4.8
+    },
+    {
+     "agrupacion": "PODEMOS PERÚ",
+     "votos": 5027,
+     "pct": 4.352
+    },
+    {
+     "agrupacion": "VAMOS MOQUEGUA",
+     "votos": 1925,
+     "pct": 1.667
+    },
+    {
+     "agrupacion": "PARTIDO DEL BUEN GOBIERNO",
+     "votos": 1894,
+     "pct": 1.64
+    },
+    {
+     "agrupacion": "ALIANZA ELECTORAL VENCEREMOS",
+     "votos": 914,
+     "pct": 0.791
+    }
+   ]
+  },
+  "180000": {
+   "nombre": "Pasco",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": true,
+   "distritos": 29,
+   "votos_validos": 132476,
+   "actas_contabilizadas": 789,
+   "actas_totales": 789,
+   "corte": "2026-10-31T19:20:28.074Z",
+   "ranking": [
+    {
+     "agrupacion": "PARTIDO FRENTE DE LA ESPERANZA 2021",
+     "votos": 37854,
+     "pct": 28.574
+    },
+    {
+     "agrupacion": "PODEMOS PERÚ",
+     "votos": 32206,
+     "pct": 24.311
+    },
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 24584,
+     "pct": 18.557
+    },
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 13423,
+     "pct": 10.132
+    },
+    {
+     "agrupacion": "ALIANZA REGIONAL POR EL PERÚ",
+     "votos": 11509,
+     "pct": 8.688
+    },
+    {
+     "agrupacion": "RENOVACIÓN POPULAR PERÚ",
+     "votos": 4407,
+     "pct": 3.327
+    },
+    {
+     "agrupacion": "PARTIDO DEMÓCRATA VERDE",
+     "votos": 3669,
+     "pct": 2.77
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+     "votos": 3468,
+     "pct": 2.618
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 1356,
+     "pct": 1.024
+    }
+   ]
+  },
+  "190000": {
+   "nombre": "Piura",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": true,
+   "distritos": 65,
+   "votos_validos": 992504,
+   "actas_contabilizadas": 5239,
+   "actas_totales": 5262,
+   "corte": "2026-10-31T17:56:00.421Z",
+   "ranking": [
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 218604,
+     "pct": 22.026
+    },
+    {
+     "agrupacion": "PODEMOS PERÚ",
+     "votos": 178702,
+     "pct": 18.005
+    },
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 177545,
+     "pct": 17.889
+    },
+    {
+     "agrupacion": "MOVIMIENTO INDEPENDIENTE FUERZA REGIONAL",
+     "votos": 111774,
+     "pct": 11.262
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+     "votos": 101494,
+     "pct": 10.226
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 47848,
+     "pct": 4.821
+    },
+    {
+     "agrupacion": "RENOVACIÓN POPULAR PERÚ",
+     "votos": 44843,
+     "pct": 4.518
+    },
+    {
+     "agrupacion": "PARTIDO PAÍS PARA TODOS",
+     "votos": 38654,
+     "pct": 3.895
+    },
+    {
+     "agrupacion": "FUERZA POPULAR",
+     "votos": 37721,
+     "pct": 3.801
+    },
+    {
+     "agrupacion": "PARTIDO POPULAR CRISTIANO - PPC",
+     "votos": 14609,
+     "pct": 1.472
+    },
+    {
+     "agrupacion": "PARTIDO APRISTA PERUANO",
+     "votos": 8620,
+     "pct": 0.869
+    },
+    {
+     "agrupacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+     "votos": 3786,
+     "pct": 0.381
+    },
+    {
+     "agrupacion": "SALVEMOS AL PERÚ",
+     "votos": 3347,
+     "pct": 0.337
+    },
+    {
+     "agrupacion": "PARTIDO PATRIÓTICO DEL PERÚ",
+     "votos": 2568,
+     "pct": 0.259
+    },
+    {
+     "agrupacion": "PARTIDO DE LOS TRABAJADORES Y EMPRENDEDORES PTE PERÚ - COMUNIDAD POLÍTICA INKA PERÚ",
+     "votos": 1299,
+     "pct": 0.131
+    },
+    {
+     "agrupacion": "VISIÓN PERÚ",
+     "votos": 1090,
+     "pct": 0.11
+    }
+   ]
+  },
+  "200000": {
+   "nombre": "Puno",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": true,
+   "distritos": 110,
+   "votos_validos": 689514,
+   "actas_contabilizadas": 3380,
+   "actas_totales": 3380,
+   "corte": "2026-10-31T19:56:00.197Z",
+   "ranking": [
+    {
+     "agrupacion": "ASI - JUNTOS POR EL PERÚ",
+     "votos": 154982,
+     "pct": 22.477
+    },
+    {
+     "agrupacion": "AHORA NACIÓN - AN",
+     "votos": 146183,
+     "pct": 21.201
+    },
+    {
+     "agrupacion": "PARTIDO PAÍS PARA TODOS",
+     "votos": 138534,
+     "pct": 20.092
+    },
+    {
+     "agrupacion": "PROGRESEMOS",
+     "votos": 131369,
+     "pct": 19.052
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+     "votos": 47175,
+     "pct": 6.842
+    },
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 24608,
+     "pct": 3.569
+    },
+    {
+     "agrupacion": "PARTIDO CÍVICO OBRAS",
+     "votos": 22682,
+     "pct": 3.29
+    },
+    {
+     "agrupacion": "ALIANZA ELECTORAL VENCEREMOS",
+     "votos": 17824,
+     "pct": 2.585
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO PUEBLO CONSCIENTE",
+     "votos": 6157,
+     "pct": 0.893
+    }
+   ]
+  },
+  "210000": {
+   "nombre": "San Martín",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": false,
+   "distritos": 78,
+   "votos_validos": 479514,
+   "actas_contabilizadas": 2525,
+   "actas_totales": 2525,
+   "corte": "2026-10-31T18:15:34.175Z",
+   "ranking": [
+    {
+     "agrupacion": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+     "votos": 149749,
+     "pct": 31.229
+    },
+    {
+     "agrupacion": "RENOVACIÓN POPULAR PERÚ",
+     "votos": 109056,
+     "pct": 22.743
+    },
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 106809,
+     "pct": 22.274
+    },
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 47848,
+     "pct": 9.978
+    },
+    {
+     "agrupacion": "FUERZA POPULAR",
+     "votos": 35466,
+     "pct": 7.396
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 19584,
+     "pct": 4.084
+    },
+    {
+     "agrupacion": "UNION REGIONAL",
+     "votos": 11002,
+     "pct": 2.294
+    }
+   ]
+  },
+  "220000": {
+   "nombre": "Tacna",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": true,
+   "distritos": 28,
+   "votos_validos": 218948,
+   "actas_contabilizadas": 1034,
+   "actas_totales": 1034,
+   "corte": "2026-10-31T19:52:00.198Z",
+   "ranking": [
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 64233,
+     "pct": 29.337
+    },
+    {
+     "agrupacion": "AHORA NACIÓN - AN",
+     "votos": 38557,
+     "pct": 17.61
+    },
+    {
+     "agrupacion": "RENOVACIÓN POPULAR PERÚ",
+     "votos": 29802,
+     "pct": 13.611
+    },
+    {
+     "agrupacion": "MOVIMIENTO INDEPENDIENTE REGIONAL FUERZA TACNA",
+     "votos": 19208,
+     "pct": 8.773
+    },
+    {
+     "agrupacion": "PODEMOS PERÚ",
+     "votos": 17029,
+     "pct": 7.778
+    },
+    {
+     "agrupacion": "PROGRESEMOS",
+     "votos": 15108,
+     "pct": 6.9
+    },
+    {
+     "agrupacion": "PARTIDO PAÍS PARA TODOS",
+     "votos": 9550,
+     "pct": 4.362
+    },
+    {
+     "agrupacion": "UNIDOS POR TACNA",
+     "votos": 7564,
+     "pct": 3.455
+    },
+    {
+     "agrupacion": "PARTIDO DEMÓCRATA UNIDO PERÚ",
+     "votos": 7207,
+     "pct": 3.292
+    },
+    {
+     "agrupacion": "PARTIDO CÍVICO OBRAS",
+     "votos": 3532,
+     "pct": 1.613
+    },
+    {
+     "agrupacion": "PARTIDO DEL BUEN GOBIERNO",
+     "votos": 2674,
+     "pct": 1.221
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO TODO CON EL PUEBLO",
+     "votos": 1763,
+     "pct": 0.805
+    },
+    {
+     "agrupacion": "PERÚ MODERNO",
+     "votos": 1447,
+     "pct": 0.661
+    },
+    {
+     "agrupacion": "ALIANZA ELECTORAL VENCEREMOS",
+     "votos": 1274,
+     "pct": 0.582
+    }
+   ]
+  },
+  "230000": {
+   "nombre": "Tumbes",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": true,
+   "distritos": 13,
+   "votos_validos": 116671,
+   "actas_contabilizadas": 621,
+   "actas_totales": 621,
+   "corte": "2026-10-31T17:56:00.421Z",
+   "ranking": [
+    {
+     "agrupacion": "FE EN EL PERÚ",
+     "votos": 33804,
+     "pct": 28.974
+    },
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 23647,
+     "pct": 20.268
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 18853,
+     "pct": 16.159
+    },
+    {
+     "agrupacion": "PODEMOS PERÚ",
+     "votos": 17840,
+     "pct": 15.291
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO NACIONAL PERÚ LIBRE",
+     "votos": 10038,
+     "pct": 8.604
+    },
+    {
+     "agrupacion": "RENOVACION TUMBESINA",
+     "votos": 3115,
+     "pct": 2.67
+    },
+    {
+     "agrupacion": "PARTIDO POLÍTICO TODO CON EL PUEBLO",
+     "votos": 2501,
+     "pct": 2.144
+    },
+    {
+     "agrupacion": "PARTIDO APRISTA PERUANO",
+     "votos": 2035,
+     "pct": 1.744
+    },
+    {
+     "agrupacion": "BATALLA PERÚ",
+     "votos": 1675,
+     "pct": 1.436
+    },
+    {
+     "agrupacion": "PARTIDO DEL BUEN GOBIERNO",
+     "votos": 1125,
+     "pct": 0.964
+    },
+    {
+     "agrupacion": "ALIANZA ELECTORAL VENCEREMOS",
+     "votos": 906,
+     "pct": 0.777
+    },
+    {
+     "agrupacion": "ALIANZA REGIONAL POR EL PERÚ",
+     "votos": 595,
+     "pct": 0.51
+    },
+    {
+     "agrupacion": "PARTIDO MORADO",
+     "votos": 537,
+     "pct": 0.46
+    }
+   ]
+  },
+  "240000": {
+   "nombre": "Callao",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": false,
+   "distritos": 7,
+   "votos_validos": 574959,
+   "actas_contabilizadas": 2900,
+   "actas_totales": 2900,
+   "corte": "2026-10-31T22:05:32.639Z",
+   "ranking": [
+    {
+     "agrupacion": "RENOVACIÓN POPULAR PERÚ",
+     "votos": 297046,
+     "pct": 51.664
+    },
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 89590,
+     "pct": 15.582
+    },
+    {
+     "agrupacion": "FUERZA POPULAR",
+     "votos": 64371,
+     "pct": 11.196
+    },
+    {
+     "agrupacion": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+     "votos": 50555,
+     "pct": 8.793
+    },
+    {
+     "agrupacion": "PARTIDO DEL BUEN GOBIERNO",
+     "votos": 35037,
+     "pct": 6.094
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 15334,
+     "pct": 2.667
+    },
+    {
+     "agrupacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+     "votos": 12415,
+     "pct": 2.159
+    },
+    {
+     "agrupacion": "PARTIDO POPULAR CRISTIANO - PPC",
+     "votos": 10611,
+     "pct": 1.846
+    }
+   ]
+  },
+  "250000": {
+   "nombre": "Ucayali",
+   "cargo": "Gobernador regional",
+   "va_a_segunda": false,
+   "distritos": 19,
+   "votos_validos": 235869,
+   "actas_contabilizadas": 1562,
+   "actas_totales": 1562,
+   "corte": "2026-10-31T18:15:34.175Z",
+   "ranking": [
+    {
+     "agrupacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+     "votos": 81070,
+     "pct": 34.371
+    },
+    {
+     "agrupacion": "RENOVACIÓN POPULAR PERÚ",
+     "votos": 50520,
+     "pct": 21.419
+    },
+    {
+     "agrupacion": "ACCIÓN POPULAR",
+     "votos": 38481,
+     "pct": 16.315
+    },
+    {
+     "agrupacion": "ALIANZA PARA EL PROGRESO",
+     "votos": 28241,
+     "pct": 11.973
+    },
+    {
+     "agrupacion": "FUERZA POPULAR",
+     "votos": 25750,
+     "pct": 10.917
+    },
+    {
+     "agrupacion": "PARTIDO PAÍS PARA TODOS",
+     "votos": 7304,
+     "pct": 3.097
+    },
+    {
+     "agrupacion": "PARTIDO DEL BUEN GOBIERNO",
+     "votos": 3011,
+     "pct": 1.277
+    },
+    {
+     "agrupacion": "VISIÓN PERÚ",
+     "votos": 1492,
+     "pct": 0.633
+    }
+   ]
+  }
+ }
+}

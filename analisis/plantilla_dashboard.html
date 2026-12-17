@@ -454,6 +454,10 @@
   // ---------------------------------------------------------------- estado del conteo
   function pintarAvance() {
     const cargos = $("cargosAvance"), cuerpo = $("avanceCuerpo");
+    if (!D.avance[estado.cargo]) {
+      const con = D.cargos.find((c) => D.avance[c.k]);
+      if (con) { estado.cargo = con.k; }
+    }
     cargos.textContent = "";
     cuerpo.textContent = "";
     D.cargos.forEach((c) => {
@@ -767,7 +771,7 @@
     g.appendChild(hallazgo("Mayor ventaja", holgada ? holgada.n : "—", holgada ? detalleMargen(holgada) : "Hace falta más de una lista"));
     g.appendChild(hallazgo("Blancos y nulos", bn === null ? "—" : fp(bn) + " %", "Del total de votos emitidos (" + (base[0] ? CARGOS[base[0].nv].toLowerCase() : "sin datos") + ")"));
     g.appendChild(hallazgo("Actas en el JEE", fn(jee), conJee.length ? "En " + fn(conJee.length) + (conJee.length === 1 ? " circunscripción" : " circunscripciones") + "; la mayor, " + conJee[0].n + " (" + fn(conJee[0].a.j) + ")" : "Ninguna circunscripción tiene actas en el JEE"));
-    g.appendChild(hallazgo("Primer lugar bajo el 30 %", fn(segunda.length), segunda.length ? segunda.slice(0, 3).map((c) => c.n).join(", ") + (segunda.length > 3 ? " y " + (segunda.length - 3) + " más" : "") + " · referencial, lo define el JNE" : "Ningún gobernador regional en esta vista, o todos superan el 30 %"));
+    if (D.meta.modo !== "segunda") g.appendChild(hallazgo("Primer lugar bajo el 30 %", fn(segunda.length), segunda.length ? segunda.slice(0, 3).map((c) => c.n).join(", ") + (segunda.length > 3 ? " y " + (segunda.length - 3) + " más" : "") + " · referencial, lo define el JNE" : "Ningún gobernador regional en esta vista, o todos superan el 30 %"));
   }
 
   // ---------------------------------------------------------------- mapa
@@ -840,13 +844,16 @@
     if (u.nr) {
       tip.appendChild(nodo("div", "tt-meta", "ONPE reporta todos los votos como nulos en este distrito; no hay votos válidos para mostrar."));
     } else if (!u.f) {
-      tip.appendChild(nodo("div", "tt-meta", "Sin votos registrados todavía."));
+      tip.appendChild(nodo("div", "tt-meta", D.meta.modo === "segunda" ? "No tuvo segunda elección." : "Sin votos registrados todavía."));
     } else {
       u.f.top.slice(0, 2).forEach((t, i) => tip.appendChild(fila(t, i)));
       if (u.f.top.length > 1) { tip.appendChild(nodo("div", "tt-meta", "Ventaja de " + fp(u.f.margen) + " puntos")); }
     }
     if (u.p) { tip.appendChild(nodo("div", "tt-meta", "Participación " + fp(u.p.pct) + " %" + (u.p.e ? " · " + fn(u.p.a) + " de " + fn(u.p.e) + " electores" : ""))); }
     if (u.a) { tip.appendChild(nodo("div", "tt-meta", "Actas contabilizadas " + fp(100 * u.a.c / u.a.t) + " %" + (u.a.j ? " · " + fn(u.a.j) + " en el JEE" : ""))); }
+    if (D.meta.modo === "segunda" && u.h) {
+      tip.appendChild(nodo("div", "tt-meta", "Primera elección: " + u.h.f.top.slice(0, 2).map((t) => t.p + " " + fp(t.pct) + " %").join(" · ")));
+    }
     if (u.s) { tip.appendChild(nodo("div", "tt-alerta", "No llega al 30 %: posible segunda elección (referencial; lo define el JNE).")); }
     tip.appendChild(nodo("div", "tt-meta", u.d ? "Clic para ver sus " + D.detalle[u.d].unidad : "Clic para filtrar las tarjetas"));
   }
@@ -862,6 +869,7 @@
   const ocultar = () => { tip.style.display = "none"; };
 
   function clicEnUnidad(u) {
+    if (D.meta.modo === "segunda" && enRegiones() && !u.f) { return; }  // sin segunda elección: solo la tarjeta flotante
     if (enRegiones()) {
       estado.reg = estado.reg === u.i && !D.detalle[u.i] ? "" : u.i;
       estado.sel = "";
@@ -887,6 +895,7 @@
     el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clicEnUnidad(u); } });
   }
   function claseSeleccion(u) {
+    if (D.meta.modo === "segunda" && enRegiones() && !u.f) { return " dimmed"; }
     const activo = enRegiones() ? estado.reg : estado.sel;
     return activo ? (activo === u.i ? " selected" : " dimmed") : "";
   }
@@ -944,6 +953,7 @@
     });
     esc.appendChild(rejilla);
   }
+  const ETQ_SIN = D.meta.modo === "segunda" ? "Sin segunda elección" : "Sin datos";
   function pintarLeyenda(v, dom) {
     const ley = $("leyendaMapa");
     ley.textContent = "";
@@ -961,7 +971,7 @@
       ley.appendChild(rampa);
       ley.appendChild(nodo("span", "", fp(dom.max) + " %"));
       ley.appendChild(nodo("span", "", estado.metrica === "jee" ? "% de las actas enviadas al JEE" : "% de electores que asistieron"));
-      if (v.unidades.some((u) => valorDe(u, estado.metrica) === null)) { item("var(--map-empty)", "Sin datos"); }
+      if (v.unidades.some((u) => valorDe(u, estado.metrica) === null)) { item("var(--map-empty)", ETQ_SIN); }
       return;
     }
     const cuenta = new Map();
@@ -975,7 +985,7 @@
     });
     [...cuenta.values()].sort((a, b) => b.n - a.n || (a.p < b.p ? -1 : 1)).forEach((e) => item(e.c, e.p + " (" + e.n + ")"));
     if (otros) { item(D.meta.otros, "Otros partidos y movimientos"); }
-    if (sin) { item("var(--map-empty)", "Sin datos"); }
+    if (sin) { item("var(--map-empty)", ETQ_SIN); }
   }
   function pintarMapa() {
     const v = vistaMapa(), dom = dominio(v.unidades), esc = $("escenario");
@@ -983,7 +993,7 @@
     esc.textContent = "";
     $("tituloMapa").textContent = regiones ? "Mapa de ganadores por región" : v.n + ": " + v.unidad;
     $("subtituloMapa").textContent = regiones
-      ? "Gobernador regional; Lima Metropolitana, alcalde provincial · clic para ver el detalle"
+      ? (D.meta.modo === "segunda" ? "Segunda elección de gobernador regional · clic en una región con segunda elección para ver el detalle" : "Gobernador regional; Lima Metropolitana, alcalde provincial · clic para ver el detalle")
       : v.sub + " · clic en una circunscripción para filtrar las tarjetas";
     $("botonVolver").hidden = !(estado.reg || estado.sel);
     $("modoMapa").querySelectorAll("button").forEach((b) => {
@@ -1076,7 +1086,7 @@
     const art = nodo("article", "result-card");
     const head = nodo("div", "rc-head");
     const meta = nodo("div", "rc-meta");
-    meta.appendChild(nodo("span", "rc-level", c.r + " · " + NIVELES[c.nv]));
+    meta.appendChild(nodo("span", "rc-level", (D.meta.modo === "segunda" ? "Segunda elección · " : "") + c.r + " · " + NIVELES[c.nv]));
     const pc = a && a.t ? 100 * a.c / a.t : null;
     const completo = a && a.c === a.t;
     meta.appendChild(nodo("span", "status-badge " + (completo ? "st-ok" : "st-parcial"), pc === null ? "SIN ACTAS" : completo ? "ACTAS 100 %" : "PARCIAL · " + fp(pc) + " %"));
@@ -1107,9 +1117,9 @@
       s.title = t.p + ": " + fp(t.pct) + " %";
       barra.appendChild(s);
     });
-    if (c.nv === "R") { const m = nodo("div", "threshold-marker"); m.title = "Umbral del 30 %"; barra.appendChild(m); }
+    if (c.nv === "R" && D.meta.modo !== "segunda") { const m = nodo("div", "threshold-marker"); m.title = "Umbral del 30 %"; barra.appendChild(m); }
     umbral.appendChild(barra);
-    if (c.nv === "R") {
+    if (c.nv === "R" && D.meta.modo !== "segunda") {
       const tag = nodo("div", "threshold-tag");
       tag.appendChild(nodo("span", "", "Umbral para ganar en 1.ª vuelta: 30 %"));
       tag.appendChild(nodo("span", "", c.s ? "Bajo el 30 %: posible 2.ª elección" : "Supera el umbral"));
@@ -1160,6 +1170,24 @@
       tira.appendChild(tb);
     }
     body.appendChild(tira);
+    if (D.meta.modo === "segunda" && c.h) {
+      const hist = nodo("div", "rc-sub");
+      hist.style.cssText = "margin-top:0.75rem;padding-top:0.6rem;border-top:1px dashed var(--line-strong);opacity:0.85";
+      const titulo = nodo("div", "", "Primera elección · corte " + c.h.corte);
+      titulo.style.cssText = "font-weight:600;margin-bottom:0.25rem";
+      hist.appendChild(titulo);
+      c.h.f.top.slice(0, 3).forEach((t) => {
+        const fl = nodo("div", "party-cell");
+        fl.appendChild(punto(t.c));
+        fl.appendChild(nodo("span", "party-name", t.p + " · " + fp(t.pct) + " %"));
+        hist.appendChild(fl);
+      });
+      const mismo = c.h.f.top[0].p === f.top[0].p;
+      const nota = nodo("div", "", mismo ? "Mantiene el primer lugar de la primera elección." : "Cambió el orden: lideraba " + c.h.f.top[0].p + " en la primera.");
+      nota.style.cssText = "margin-top:0.25rem;font-style:italic";
+      hist.appendChild(nota);
+      body.appendChild(hist);
+    }
     art.appendChild(body);
 
     const pie = nodo("div", "rc-foot");
@@ -1218,7 +1246,7 @@
     const cuerpo = $("modalCuerpo");
     cuerpo.textContent = "";
     const f = c.f, a = c.a, av = D.avance[{ R: "regional", P: "provincial", D: "distrital" }[c.nv]];
-    cuerpo.appendChild(nodo("p", "det", CARGOS[c.nv] + " · ventaja del 1.º sobre el 2.º: +" + fp(f.margen) + " puntos" + (c.nv === "R" ? (c.s ? " · bajo el 30 %: posible segunda elección (referencial)" : " · supera el 30 %") : "")));
+    cuerpo.appendChild(nodo("p", "det", CARGOS[c.nv] + " · ventaja del 1.º sobre el 2.º: +" + fp(f.margen) + " puntos" + (c.nv === "R" && D.meta.modo !== "segunda" ? (c.s ? " · bajo el 30 %: posible segunda elección (referencial)" : " · supera el 30 %") : "")));
     const dos = nodo("div", "detail-two-col");
     const izq = nodo("div", "subbox");
     izq.appendChild(nodo("h4", "", "Resultado (votos válidos)"));
@@ -1261,6 +1289,21 @@
     dos.appendChild(izq);
     dos.appendChild(der);
     cuerpo.appendChild(dos);
+    if (D.meta.modo === "segunda" && c.h) {
+      const hb = nodo("div", "subbox");
+      hb.appendChild(nodo("h4", "", "Primera elección (historial)"));
+      hb.appendChild(nodo("p", "det", "Corte " + c.h.corte + " · actas contabilizadas " + fp(c.h.f.actas) + " % · votos válidos " + fn(c.h.f.votos)));
+      c.h.f.top.forEach((t) => {
+        const fila1 = nodo("div", "macro-row-head");
+        const n1 = nodo("span");
+        n1.appendChild(punto(t.c));
+        n1.appendChild(nodo("strong", "", t.p));
+        fila1.appendChild(n1);
+        fila1.appendChild(nodo("span", "det", fn(t.v) + " · " + fp(t.pct) + " %"));
+        hb.appendChild(fila1);
+      });
+      cuerpo.appendChild(hb);
+    }
     const b = nodo("button", "btn", "Ver en el mapa");
     b.type = "button";
     b.addEventListener("click", () => { cerrarExpediente(); irAlMapa(c); });
@@ -1321,10 +1364,12 @@
   }
   function pintar() {
     const lista = tarjetasFiltradas();
-    const P = D.participacion, a = D.avance.provincial;
+    const P = D.participacion, segunda = D.meta.modo === "segunda", a = D.avance[segunda ? "regional" : "provincial"];
     $("metaCorte").textContent = "Conteo al " + D.meta.corte_conteo_texto + (P ? " · Participación al " + P.captura_texto : "");
-    $("metaCircunscripciones").textContent = fn(tarjetasFiltradas(true).length) + " circunscripciones en esta vista";
-    $("metaActas").textContent = a ? "Actas contabilizadas (provincial): " + fp(100 * a.c / a.t, 3) + " %" : "Actas: sin datos";
+    $("metaCircunscripciones").textContent = segunda
+      ? "Cargo en disputa: Gobernador regional · " + fn(D.nacional.unidades.filter((u) => u.f).length) + " regiones con segunda elección"
+      : fn(tarjetasFiltradas(true).length) + " circunscripciones en esta vista";
+    $("metaActas").textContent = a ? "Actas contabilizadas (" + (segunda ? "gobernador regional" : "provincial") + "): " + fp(100 * a.c / a.t, 3) + " %" : "Actas: sin datos";
     $("metaParticipacion").textContent = P ? "Participación nacional: " + fp(P.pct_asistentes) + " %" : "Participación: sin datos";
     pintarHallazgos(tarjetasFiltradas(true));
     pintarMetricas();
@@ -1400,7 +1445,7 @@
     const cortes = D.cargos.filter((c) => D.avance[c.k]).map((c) => c.n + " " + D.avance[c.k].corte_texto).join("; ");
     bloque("Cortes", "Conteo por cargo: " + cortes + ". Participación: " + (P ? "captura del " + P.captura_texto : "sin datos") + ". Página generada el " + D.meta.generado.slice(0, 16).replace("T", " ") + ".");
     bloque("Cómo se calcula", "Los votos de cada región, provincia o distrito suman los votos válidos de sus distritos, con el último snapshot de cada uno. El primer lugar es el que va primero en votos válidos de organizaciones (sin blancos ni nulos). Lima (región) reúne los distritos de Lima que eligen gobernador, es decir, todos menos los de la provincia de Lima; Lima Metropolitana usa el voto para alcalde provincial. Blancos y nulos = votos emitidos menos votos válidos. Excepción: cuando ONPE publica un cargo de un distrito con todos los votos como nulos y ningún voto válido, ese registro no se cuenta, así que los totales de su provincia y región no incluyen los votos de ese distrito en ese cargo. Los distritos afectados se listan en el aviso correspondiente.");
-    bloque("Marca del 30 %", "Para gobernador regional, el primer lugar necesita al menos 30 % de los votos válidos para ganar sin segunda elección. La marca es informativa; la lista oficial la define el JNE.");
+    if (D.meta.modo !== "segunda") bloque("Marca del 30 %", "Para gobernador regional, el primer lugar necesita al menos 30 % de los votos válidos para ganar sin segunda elección. La marca es informativa; la lista oficial la define el JNE.");
     bloque("Votos y cargos", "ONPE publica votos, no la asignación de escaños ni de regidores, así que esta página no la muestra. La comparativa del panel lateral contrasta el % de votos con el % de circunscripciones que lidera cada organización.");
     bloque("Glosario", "JEE: Jurado Electoral Especial, que resuelve las actas observadas o impugnadas. Acta contabilizada: acta cuyos votos ya se sumaron al resultado. Ventaja: diferencia, en puntos porcentuales, entre el primer y el segundo lugar.");
     bloque("Límites", "Son resultados parciales y no oficiales: no sustituyen a los de ONPE ni a los del JNE. Los contornos están simplificados para visualizar, no para medir superficies. La página no hace proyecciones.");
