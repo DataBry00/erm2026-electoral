@@ -56,5 +56,5 @@ El generador busca los mapas en `<data-dir>/geo`. Para no copiarlos se usa un en
 
 ## Pendiente
 
-- PENDIENTE: repetir la descarga cuando ONPE resuelva las actas del JEE (al 15-dic-2026, solo Loreto sigue con actas en el JEE y es la más ajustada; las otras 14 regiones ya cerraron al 100 % de actas), con el mismo comando del poller y luego la participación y la página.
+- CONFIRMADO: en el corte del 17-dic-2026 no quedan actas en el JEE ni pendientes (42 929 actas), así que no hace falta repetir la descarga. La página publicada usa ese corte.
 - PENDIENTE: llevar al repositorio el resumen por región que hoy es un script local.
