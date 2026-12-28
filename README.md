@@ -12,6 +12,10 @@ del servidor, un validador que los compara con los totales oficiales y análisis
 Proyecto personal de portafolio (ingeniería y análisis de datos). Las capturas cubren los 25 departamentos (1892
 distritos, incluido el Callao) y los cargos provincial, regional, consejero y distrital.
 
+![Página de la segunda elección regional: mapa y resultados del conteo](docs/img/segunda-eleccion.png)
+
+*Página generada por el proyecto para la segunda elección regional (corte del 17-dic-2026).*
+
 ## Qué responde
 
 - **¿Cómo avanza el recuento?** Actas contabilizadas, enviadas al JEE y pendientes, por cargo y departamento, y cómo
