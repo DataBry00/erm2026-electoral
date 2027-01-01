@@ -38,6 +38,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from avance_actas import formatear_fechas
 from erm2026.constantes import CARGOS, CODIGOS_ESPECIALES, DIR_SALIDAS
 from erm2026.snapshots import leer_snapshots
 from erm2026.ubigeos import normalizar6, tabla_nombres
@@ -185,14 +186,6 @@ def estabilidad_entre_cortes(votos: pd.DataFrame, nombres: pd.Series) -> pd.Data
             }
         )
     return pd.DataFrame(filas)
-
-
-def formatear_fechas(df: pd.DataFrame, columnas) -> pd.DataFrame:
-    out = df.copy()
-    for c in columnas:
-        if c in out.columns:
-            out[c] = out[c].dt.strftime("%m-%d %H:%M")
-    return out
 
 
 def etiqueta(unidad: str) -> str:
