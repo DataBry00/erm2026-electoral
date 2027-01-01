@@ -47,3 +47,6 @@ salidas_ejemplo/
 # Participacion ciudadana bajada de ONPE (se regenera con erm2026.participacion)
 data/participacion/
 data_ser2026/
+
+# Dependencias de Node
+node_modules/

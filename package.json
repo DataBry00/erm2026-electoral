@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "test:web": "node --test tests/web/paginas.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "31.3.0"
+  }
+}
