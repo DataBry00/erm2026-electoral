@@ -478,3 +478,18 @@ def test_procesar_unidad_devuelve_que_paso():
     assert poller._procesar_unidad(c, "regional", D1, clave, estado, **destino) == "guardado"
     assert poller._procesar_unidad(c, "regional", D1, clave, estado, **destino) == "igual"  # corte nuevo, mismos datos
     assert poller._procesar_unidad(c, "regional", D1, clave, estado, **destino) == "sin_cambios"  # mismo corte ya visto
+
+
+def test_poller_un_204_reinicia_la_cuenta_de_fallos():
+    class Con204(_FallaSalvo):
+        def totales(self, *args, **kwargs):
+            if kwargs.get("nivel3") == "990105":
+                self.llamadas += 1
+                return None
+            return super().totales(*args, **kwargs)
+
+    c = Con204()
+    d = Path(tempfile.mkdtemp())
+    r = poller.ejecutar_ciclo(c, _distritos(9), ["regional"], Estado(d / "estado.json"), d / "snapshots")
+    assert c.llamadas == 9, "4 fallos, un 204 y otros 4: nunca llega a 5 seguidos"
+    assert r["vacios"] == 1, r

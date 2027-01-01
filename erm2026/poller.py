@@ -141,8 +141,6 @@ CONTADOR_DE = {
     "guardado": "guardados",
     "guardado_con_problemas": "guardados",
 }
-# Resultados que reinician la cuenta de fallos seguidos.
-REINICIAN_FALLOS = frozenset({"cuarentena", "igual", "guardado", "guardado_con_problemas"})
 
 
 def _procesar_unidad(
@@ -309,11 +307,10 @@ def ejecutar_ciclo(
                     log.error("%d fallos seguidos: ciclo detenido para no cargar al servidor.", fallos)
                     return resumen
             else:
+                fallos = 0  # cualquier respuesta correcta corta la racha de fallos
                 resumen[CONTADOR_DE[resultado]] += 1
                 if resultado == "guardado_con_problemas":
                     resumen["con_problemas"] += 1
-                if resultado in REINICIAN_FALLOS:
-                    fallos = 0
     # La transmision solo se marca como vista si el ciclo termino completo
     estado.marcar_transmision(alcance, fecha)
     estado.guardar()
