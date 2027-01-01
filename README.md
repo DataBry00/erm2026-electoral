@@ -31,6 +31,8 @@ distritos, incluido el Callao) y los cargos provincial, regional, consejero y di
 
 ## Ejemplos de resultados
 
+> Las salidas 01 a 04 son fotos de la primera elección con el conteo en curso, no resultados finales.
+
 Salidas versionadas en [`analisis/salidas/`](analisis/salidas) (resultados parciales). Las salidas 01 a 03 se
 calcularon con las capturas de Lima, Cajamarca, La Libertad y Cusco, verificadas hasta el
 **21 de octubre de 2026, 23:40 UTC**; la salida 04 usa los 25 departamentos, con el último corte de ONPE registrado
@@ -64,7 +66,7 @@ lista oficial la define el JNE). Los votos se suman por distrito y se validan co
 
 De las 15 regiones con segunda elección, en 7 ganó quien no iba primero. Tumbes, Moquegua, Piura y Loreto se
 definieron por menos de 1 punto. Los porcentajes son sobre votos válidos y no dicen de quién vinieron los votos.
-Se reproduce con `python analisis/comparar_elecciones.py`.
+Se reproduce con `python analisis/comparar_elecciones.py`. Usa el corte del 17-dic-2026 de la segunda elección.
 
 ![Margen final y remontadas en la segunda elección regional](analisis/salidas/06_margen_y_remontadas.png)
 
