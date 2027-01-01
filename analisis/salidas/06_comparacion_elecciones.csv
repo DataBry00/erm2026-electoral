@@ -1,0 +1,16 @@
+region,ganador,pct_ganador_1a,pct_ganador_2a,segundo,pct_segundo_1a,pct_segundo_2a,lider_1a,remontada,margen_2a_pp,cambio_ganador_pp,cambio_segundo_pp
+Tumbes,Somos Perú,20.27,50.06,Fe en el Perú,28.97,49.94,Fe en el Perú,True,0.12,29.79,20.97
+Moquegua,Somos Perú,25.16,50.11,Acción Popular,26.02,49.89,Acción Popular,True,0.22,24.95,23.87
+Piura,Alianza para el Progreso,22.03,50.2,Podemos Perú,18.0,49.8,Alianza para el Progreso,False,0.4,28.17,31.8
+Loreto,Alianza para el Progreso,25.47,50.44,Somos Perú,27.93,49.56,Somos Perú,True,0.88,24.97,21.63
+Junín,Alianza para el Progreso,27.08,54.17,Podemos Perú,29.0,45.83,Podemos Perú,True,8.34,27.09,16.83
+Tacna,Alianza para el Progreso,29.34,55.55,Ahora Nación,17.61,44.45,Alianza para el Progreso,False,11.1,26.21,26.84
+Lima (región),Somos Perú,16.31,55.65,Alianza Renovación Popular y Toro,16.05,44.35,Somos Perú,False,11.3,39.34,28.3
+Puno,Ahora Nación,21.2,57.15,Asi - Juntos por el Perú,22.48,42.85,Asi - Juntos por el Perú,True,14.3,35.95,20.37
+Lambayeque,Somos Perú,28.38,58.97,Fuerza Popular,19.66,41.03,Somos Perú,False,17.94,30.59,21.37
+Pasco,Frente de la Esperanza,28.57,59.2,Podemos Perú,24.31,40.8,Frente de la Esperanza,False,18.4,30.63,16.49
+La Libertad,Somos Perú,24.86,60.27,Podemos Perú,24.5,39.73,Somos Perú,False,20.54,35.41,15.23
+Cajamarca,Somos Perú,29.7,63.01,Alianza para el Progreso,23.16,36.99,Somos Perú,False,26.02,33.31,13.83
+Áncash,Podemos Perú,16.63,65.88,Alianza para el Progreso,21.92,34.12,Alianza para el Progreso,True,31.76,49.25,12.2
+Arequipa,Fuerza Arequipeña,25.2,67.43,Ahora Nación,14.47,32.57,Fuerza Arequipeña,False,34.86,42.23,18.1
+Amazonas,Movimiento Regional Amazonense Unido…,23.55,68.46,Somos Perú,25.91,31.54,Somos Perú,True,36.92,44.91,5.63

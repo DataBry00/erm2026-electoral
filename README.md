@@ -60,6 +60,14 @@ lista oficial la define el JNE). Los votos se suman por distrito y se validan co
 
 ![Mapa de actas enviadas al JEE por distrito de Lima](analisis/salidas/03_mapa_jee_lima_distrital.png)
 
+**Primera y segunda elección regional**
+
+De las 15 regiones con segunda elección, en 7 ganó quien no iba primero. Tumbes, Moquegua, Piura y Loreto se
+definieron por menos de 1 punto. Los porcentajes son sobre votos válidos y no dicen de quién vinieron los votos.
+Se reproduce con `python analisis/comparar_elecciones.py`.
+
+![Margen final y remontadas en la segunda elección regional](analisis/salidas/06_margen_y_remontadas.png)
+
 ## Instalación
 
 Requiere Python 3.12.
