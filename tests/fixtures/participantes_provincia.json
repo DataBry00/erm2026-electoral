@@ -19,8 +19,8 @@
    {
     "nombreAgrupacionPolitica": "BATALLA PERÚ",
     "codigoAgrupacionPolitica": 125,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 46",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 3545,
     "porcentajeVotosValidos": 0.068,
     "porcentajeVotosEmitidos": 0.063
@@ -28,8 +28,8 @@
    {
     "nombreAgrupacionPolitica": "PARTIDO POLÍTICO PUEBLO CONSCIENTE",
     "codigoAgrupacionPolitica": 130,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 47",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 3671,
     "porcentajeVotosValidos": 0.07,
     "porcentajeVotosEmitidos": 0.065
@@ -37,8 +37,8 @@
    {
     "nombreAgrupacionPolitica": "FUERZA CIUDADANA",
     "codigoAgrupacionPolitica": 132,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 48",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 4313,
     "porcentajeVotosValidos": 0.083,
     "porcentajeVotosEmitidos": 0.076
@@ -46,8 +46,8 @@
    {
     "nombreAgrupacionPolitica": "VISIÓN PERÚ",
     "codigoAgrupacionPolitica": 127,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 49",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 4372,
     "porcentajeVotosValidos": 0.084,
     "porcentajeVotosEmitidos": 0.077
@@ -55,8 +55,8 @@
    {
     "nombreAgrupacionPolitica": "COALICIÓN TRANSFORMADORA TIERRA VERDE",
     "codigoAgrupacionPolitica": 124,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 50",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 6931,
     "porcentajeVotosValidos": 0.133,
     "porcentajeVotosEmitidos": 0.123
@@ -64,8 +64,8 @@
    {
     "nombreAgrupacionPolitica": "PARTIDO PATRIÓTICO DEL PERÚ",
     "codigoAgrupacionPolitica": 104,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 51",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 9522,
     "porcentajeVotosValidos": 0.182,
     "porcentajeVotosEmitidos": 0.169
@@ -73,8 +73,8 @@
    {
     "nombreAgrupacionPolitica": "ALIANZA ELECTORAL VENCEREMOS",
     "codigoAgrupacionPolitica": 135,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 52",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 9658,
     "porcentajeVotosValidos": 0.185,
     "porcentajeVotosEmitidos": 0.171
@@ -82,8 +82,8 @@
    {
     "nombreAgrupacionPolitica": "PARTIDO POLÍTICO NACIONAL PERÚ LIBRE",
     "codigoAgrupacionPolitica": 99,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 53",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 14155,
     "porcentajeVotosValidos": 0.271,
     "porcentajeVotosEmitidos": 0.251
@@ -91,8 +91,8 @@
    {
     "nombreAgrupacionPolitica": "PARTIDO MORADO",
     "codigoAgrupacionPolitica": 101,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 54",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 15936,
     "porcentajeVotosValidos": 0.305,
     "porcentajeVotosEmitidos": 0.282
@@ -100,8 +100,8 @@
    {
     "nombreAgrupacionPolitica": "PARTIDO DEMÓCRATA VERDE",
     "codigoAgrupacionPolitica": 105,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 55",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 19709,
     "porcentajeVotosValidos": 0.377,
     "porcentajeVotosEmitidos": 0.349
@@ -109,8 +109,8 @@
    {
     "nombreAgrupacionPolitica": "PARTIDO POPULAR CRISTIANO - PPC",
     "codigoAgrupacionPolitica": 118,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 56",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 24541,
     "porcentajeVotosValidos": 0.47,
     "porcentajeVotosEmitidos": 0.434
@@ -118,8 +118,8 @@
    {
     "nombreAgrupacionPolitica": "PARTIDO APRISTA PERUANO",
     "codigoAgrupacionPolitica": 112,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 57",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 26345,
     "porcentajeVotosValidos": 0.504,
     "porcentajeVotosEmitidos": 0.466
@@ -127,8 +127,8 @@
    {
     "nombreAgrupacionPolitica": "PARTIDO DEL BUEN GOBIERNO",
     "codigoAgrupacionPolitica": 121,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 58",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 34584,
     "porcentajeVotosValidos": 0.662,
     "porcentajeVotosEmitidos": 0.612
@@ -136,8 +136,8 @@
    {
     "nombreAgrupacionPolitica": "PARTIDO FRENTE DE LA ESPERANZA 2021",
     "codigoAgrupacionPolitica": 102,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 59",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 38475,
     "porcentajeVotosValidos": 0.736,
     "porcentajeVotosEmitidos": 0.681
@@ -145,8 +145,8 @@
    {
     "nombreAgrupacionPolitica": "PROGRESEMOS",
     "codigoAgrupacionPolitica": 122,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 60",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 46830,
     "porcentajeVotosValidos": 0.896,
     "porcentajeVotosEmitidos": 0.829
@@ -154,8 +154,8 @@
    {
     "nombreAgrupacionPolitica": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
     "codigoAgrupacionPolitica": 107,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 61",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 48100,
     "porcentajeVotosValidos": 0.921,
     "porcentajeVotosEmitidos": 0.852
@@ -163,8 +163,8 @@
    {
     "nombreAgrupacionPolitica": "PARTIDO CÍVICO OBRAS",
     "codigoAgrupacionPolitica": 117,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 62",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 83579,
     "porcentajeVotosValidos": 1.6,
     "porcentajeVotosEmitidos": 1.48
@@ -172,8 +172,8 @@
    {
     "nombreAgrupacionPolitica": "JUNTOS POR EL PERÚ",
     "codigoAgrupacionPolitica": 96,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 63",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 98079,
     "porcentajeVotosValidos": 1.877,
     "porcentajeVotosEmitidos": 1.736
@@ -181,8 +181,8 @@
    {
     "nombreAgrupacionPolitica": "ACCIÓN POPULAR",
     "codigoAgrupacionPolitica": 93,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 64",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 126313,
     "porcentajeVotosValidos": 2.418,
     "porcentajeVotosEmitidos": 2.236
@@ -190,8 +190,8 @@
    {
     "nombreAgrupacionPolitica": "FUERZA POPULAR",
     "codigoAgrupacionPolitica": 97,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 65",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 136825,
     "porcentajeVotosValidos": 2.619,
     "porcentajeVotosEmitidos": 2.422
@@ -199,8 +199,8 @@
    {
     "nombreAgrupacionPolitica": "AHORA NACIÓN - AN",
     "codigoAgrupacionPolitica": 123,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 66",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 186571,
     "porcentajeVotosValidos": 3.571,
     "porcentajeVotosEmitidos": 3.303
@@ -208,8 +208,8 @@
    {
     "nombreAgrupacionPolitica": "ALIANZA PARA EL PROGRESO",
     "codigoAgrupacionPolitica": 95,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 67",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 225800,
     "porcentajeVotosValidos": 4.322,
     "porcentajeVotosEmitidos": 3.998
@@ -217,8 +217,8 @@
    {
     "nombreAgrupacionPolitica": "PODEMOS PERÚ",
     "codigoAgrupacionPolitica": 100,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 68",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 418104,
     "porcentajeVotosValidos": 8.002,
     "porcentajeVotosEmitidos": 7.402
@@ -226,8 +226,8 @@
    {
     "nombreAgrupacionPolitica": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
     "codigoAgrupacionPolitica": 94,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 69",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 788842,
     "porcentajeVotosValidos": 15.098,
     "porcentajeVotosEmitidos": 13.966
@@ -235,8 +235,8 @@
    {
     "nombreAgrupacionPolitica": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
     "codigoAgrupacionPolitica": 98,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 70",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 1401925,
     "porcentajeVotosValidos": 26.833,
     "porcentajeVotosEmitidos": 24.82
@@ -244,8 +244,8 @@
    {
     "nombreAgrupacionPolitica": "RENOVACIÓN POPULAR PERÚ",
     "codigoAgrupacionPolitica": 137,
-    "nombreCandidato": \"CANDIDATO DE PRUEBA\",
-    "dniCandidato": \"00000000\",
+    "nombreCandidato": "CANDIDATO DE PRUEBA 71",
+    "dniCandidato": "00000000",
     "totalVotosValidos": 1447978,
     "porcentajeVotosValidos": 27.714,
     "porcentajeVotosEmitidos": 25.635
