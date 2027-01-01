@@ -1,74 +1,77 @@
-# ERM2026 — seguimiento del conteo de ONPE
+# ERM2026: del portal de ONPE a datos validados y comparables
 
 ![CI](https://github.com/DataBry00/erm2026-electoral/actions/workflows/ci.yml/badge.svg)
 
-Herramientas en Python para **descargar, validar y analizar** los resultados que ONPE publica por distrito durante el
-conteo de las **Elecciones Regionales y Municipales 2026** (Perú): un *poller* que guarda cortes fechados con la hora
-del servidor, un validador que los compara con los totales oficiales y análisis del avance del recuento.
-
-> **Resultados parciales, no oficiales.** Los datos son los que ONPE publica en su portal mientras el recuento sigue
-> en curso. Las cifras de este repositorio corresponden a un corte concreto y no sustituyen a las de ONPE ni a las del JNE.
-
-Proyecto personal de portafolio (ingeniería y análisis de datos). Las capturas cubren los 25 departamentos (1892
-distritos, incluido el Callao) y los cargos provincial, regional, consejero y distrital.
+**[Ver la demo: primera elección](https://databry00.github.io/erm2026-electoral/)** · **[Segunda elección regional](https://databry00.github.io/erm2026-electoral/segunda-eleccion.html)**
 
 ![Página de la segunda elección regional: mapa y resultados del conteo](docs/img/segunda-eleccion.png)
 
-*Página generada por el proyecto para la segunda elección regional (corte del 17-dic-2026).*
+> **Datos no oficiales.** Provienen del portal de ONPE y corresponden a cortes concretos. No sustituyen a las cifras de
+> ONPE ni a las del JNE.
 
-## Qué responde
+## En resumen
 
-- **¿Cómo avanza el recuento?** Actas contabilizadas, enviadas al JEE y pendientes, por cargo y departamento, y cómo
-  cambian entre cortes.
-- **¿Qué tan ajustados están los resultados?** Margen entre el primer y el segundo lugar, estabilidad del orden entre
-  cortes y una prueba de sensibilidad bajo un supuesto deliberadamente extremo sobre las actas en el JEE (no es una
-  predicción).
-- **¿Dónde se concentran las actas en el JEE?** Mapa por distrito de la provincia de Lima.
-- **¿Quién va primero en cada región?** Mapa nacional del partido en primer lugar por departamento (gobernador
-  regional) y en Lima Metropolitana (alcalde), con los resultados más ajustados y las regiones donde el primer lugar
-  no llega al 30 % de los votos válidos.
-- **¿Los datos son coherentes?** Sumas de votos por distrito y comparación con los totales oficiales agregados de ONPE.
+Proyecto personal de ingeniería y análisis de datos sobre las Elecciones Regionales y Municipales 2026 del Perú. Un
+*pipeline* en Python descarga los resultados por distrito, los valida contra los totales oficiales y los convierte en
+análisis y páginas interactivas.
 
-## Ejemplos de resultados
+## El caso
 
-> Las salidas 01 a 04 son fotos de la primera elección con el conteo en curso, no resultados finales.
+### Problema
 
-Salidas versionadas en [`analisis/salidas/`](analisis/salidas) (resultados parciales). Las salidas 01 a 03 se
-calcularon con las capturas de Lima, Cajamarca, La Libertad y Cusco, verificadas hasta el
-**21 de octubre de 2026, 23:40 UTC**; la salida 04 usa los 25 departamentos, con el último corte de ONPE registrado
-el **31 de octubre de 2026, 22:05 UTC**.
+El portal permite consultar el conteo, pero seguir **cómo cambia** exige guardar cada corte, comparar miles de unidades
+y saber si las cifras cuadran. Además, ONPE puede cambiar de corte a mitad de una descarga, y los datos de la primera
+elección dejaron de estar disponibles por el mismo endpoint cuando empezó la segunda.
 
-**Partido en primer lugar por región (25 departamentos y Lima Metropolitana)**
+### Objetivo
+
+Responder con datos verificables:
+
+- ¿Cómo avanza el recuento y cuántas actas siguen en el JEE?
+- ¿Qué tan ajustados están los resultados?
+- ¿Quién va primero en cada región y qué cambió en la segunda elección?
+
+### Solución
+
+`Portal de ONPE → poller → validación → cortes fechados → análisis → páginas web`
+
+### Alcance
+
+| Dimensión | Cobertura |
+|---|---|
+| Primera elección | 25 departamentos, 1892 distritos; cargos provincial, regional, consejero y distrital |
+| Segunda elección regional | 15 regiones, 1180 distritos, 42 929 actas |
+
+## Resultados destacados
+
+- En **7 de las 15 regiones** de la segunda elección ganó quien no iba primero en la primera.
+- Tumbes, Moquegua, Piura y Loreto se definieron por menos de 1 punto de los votos válidos.
+- La segunda elección quedó cubierta hasta el corte del 17-dic-2026, sin actas en el JEE ni pendientes.
+
+![Margen final y remontadas en la segunda elección regional](analisis/salidas/06_margen_y_remontadas.png)
+
+Se reproduce con `python analisis/comparar_elecciones.py`, que necesita los datos descargados. Los porcentajes no dicen
+de quién vinieron los votos.
+
+**Primera elección: partido en primer lugar por región** (foto parcial del 31-oct-2026, 22:05 UTC)
 
 ![Partido en primer lugar por región](analisis/salidas/04_mapa_nacional.png)
 
-El color es el partido que va primero en votos válidos; el rayado marca márgenes menores a un punto y el asterisco,
-las regiones donde el primer lugar no llega al 30 % (para gobernador pasarían a una segunda elección regional; la
-lista oficial la define el JNE). Los votos se suman por distrito y se validan contra los totales oficiales de ONPE.
-
-**Actas enviadas al JEE por departamento y cargo**
-
-![Actas enviadas al JEE por departamento y cargo](analisis/salidas/01_pct_en_jee.png)
-
-**Evolución de las actas enviadas al JEE**
-
-![Evolución de las actas enviadas al JEE](analisis/salidas/01_serie_actas_jee.png)
-
-**Margen entre el primer y el segundo lugar**
+**Primera elección: margen entre el primer y el segundo lugar** (foto parcial del 21-oct-2026, 23:40 UTC)
 
 ![Distribución del margen entre el primer y el segundo lugar](analisis/salidas/02_histograma_margenes.png)
 
-**Actas enviadas al JEE por distrito de Lima (cargo distrital)**
+Más tablas y gráficos en [`analisis/salidas/`](analisis/salidas).
 
-![Mapa de actas enviadas al JEE por distrito de Lima](analisis/salidas/03_mapa_jee_lima_distrital.png)
+## Retos técnicos y decisiones
 
-**Primera y segunda elección regional**
-
-De las 15 regiones con segunda elección, en 7 ganó quien no iba primero. Tumbes, Moquegua, Piura y Loreto se
-definieron por menos de 1 punto. Los porcentajes son sobre votos válidos y no dicen de quién vinieron los votos.
-Se reproduce con `python analisis/comparar_elecciones.py`. Usa el corte del 17-dic-2026 de la segunda elección.
-
-![Margen final y remontadas en la segunda elección regional](analisis/salidas/06_margen_y_remontadas.png)
+| Reto | Decisión | Beneficio |
+|---|---|---|
+| ONPE cambia de corte entre dos peticiones | Reintentar y, si persiste, poner en cuarentena | No se guardan lecturas incoherentes como válidas |
+| La hora del corte avanza sin que cambien los datos | Deduplicar por huella de contenido | Solo se guardan cambios reales |
+| Saber si la descarga es correcta | Comparar sumas con los totales oficiales | Diferencias visibles y clasificadas |
+| `/actas` responde con un desafío anti-bots | No eludirlo y trabajar con agregados por distrito | Respeto a los controles del portal, sin detalle por acta |
+| La primera elección ya no se puede volver a descargar | Versionar un resumen por región | La comparación queda disponible en el repo |
 
 ## Instalación
 
@@ -159,38 +162,6 @@ tests/              pruebas sin red; tests/fixtures guarda respuestas reales de 
 docs/               documentos de cada fase y hallazgos sobre ubigeos, más index.html (la página del dashboard, generada)
 ```
 
-## Dashboard
-
-Página interactiva con el avance de actas, la participación, un mapa por región y provincia, hallazgos y una tarjeta por circunscripción. Para regenerarla con datos al día:
-
-```bash
-python -m erm2026.poller --departamento cusco --cargos provincial regional consejero distrital --una-vez   # repetir por departamento (acepta varios)
-python -m erm2026.participacion                      # participación (unos 2,5 min; incluye provincias)
-python analisis/dashboard.py --salida docs --nombre index.html
-```
-
-La página usa los cuatro cargos, y el poller por defecto solo baja dos: si se omiten `consejero` y `distrital`, esas tarjetas quedan con un corte anterior.
-
-**Segunda elección regional (6-dic-2026).** Solo hubo gobernador regional, en 15 regiones. Sus datos van aparte, en `data_ser2026/` (también fuera de git), para no mezclarlos con los de la primera elección:
-
-    python -m erm2026.poller --data-dir data_ser2026 --departamento amazonas ancash arequipa cajamarca junin "la libertad" lambayeque lima loreto moquegua pasco piura puno tacna tumbes --cargos regional --una-vez
-    ln -sfn "$(pwd)/data/geo" data_ser2026/geo    # mapas por región; -n evita crear el enlace dentro de data/geo si ya existe
-    python -m erm2026.participacion --data-dir data_ser2026 --solo-departamentos --departamentos-esperados 15
-    python analisis/dashboard.py --data-dir data_ser2026 --salida docs --nombre segunda-eleccion.html --historial analisis/datos/primera_eleccion_regional.json --eyebrow "Especial electoral · Segunda Elección Regional 2026" --titulo "Mapa nacional y resultados del conteo de la segunda elección regional" --nota "Solo hubo segunda elección para gobernador regional en 15 regiones; el resto del mapa aparece sin datos." --enlace-texto "Ver la primera elección" --enlace-url index.html
-
-- `--eyebrow`, `--titulo` y `--nota` cambian los textos de la cabecera; sin ellos la página sale con los de la primera elección.
-- `--historial` activa el modo de segunda elección: agrega a cada región el resumen de la primera elección (`analisis/datos/primera_eleccion_regional.json`), muestra solo el cargo que tiene datos, apaga las regiones sin segunda elección y marca en cada tarjeta si cambió el primer lugar. Ese archivo se genera una vez con `python analisis/resumen_primera_eleccion.py` a partir de `data/snapshots` y sí se versiona, porque los datos crudos no y la primera elección ya no se puede volver a descargar.
-- Las dos páginas se enlazan entre sí con `--enlace-texto` y `--enlace-url` (ruta relativa; van juntas): la primera lleva `--enlace-texto "Ver la segunda elección regional" --enlace-url segunda-eleccion.html` y la segunda, `--enlace-texto "Ver la primera elección" --enlace-url index.html`.
-- Lima Metropolitana no votó en la segunda elección: la participación de Lima se toma del departamento completo.
-- **La primera elección ya no se puede refrescar:** ONPE dejó de servir sus datos por el mismo endpoint (responde 204, sin datos), así que `docs/index.html` se genera con `--nota` indicando el corte del 23/11/2026 19:00 UTC. No ejecutes el poller regional sobre `data/`: ONPE sirve ahí la segunda elección y se mezclarían.
-
-El conteo sale del último snapshot de cada distrito en `data/snapshots/` (se actualiza con el poller). Los datos crudos no se versionan (`.gitignore`), así que para regenerar la página hay que volver a descargarlos.
-
-- **Registros nulos:** a veces ONPE publica un cargo de un distrito con todos los votos como nulos y ningún voto válido. Esos registros se excluyen de los totales de blancos y nulos y de la participación, y se listan en un aviso de la página, generado desde los datos. Las tarjetas de región y provincia indican cuántos distritos se excluyeron.
-- **Empates:** si las dos primeras listas tienen los mismos votos, el hallazgo lo dice como empate exacto.
-- **Límites:** son resultados parciales y no oficiales. El mapa por distrito existe solo para Lima Metropolitana; el resto llega hasta provincias. Los distritos con registro nulo no tienen tarjeta distrital.
-- **Publicar la página:** `docs/index.html`, `docs/segunda-eleccion.html` y `docs/.nojekyll` están pensados para GitHub Pages (rama `main`, carpeta `/docs`), que exige un repositorio público en cuentas gratuitas.
-
 ## Pruebas y calidad
 
 Las pruebas no usan red: reproducen respuestas reales de ONPE guardadas en `tests/fixtures`.
@@ -201,8 +172,9 @@ ruff check erm2026 analisis tests
 ruff format --check erm2026 analisis tests
 ```
 
-La integración continua (GitHub Actions) ejecuta los tres comandos en cada `push` y `pull request`, además de una
-prueba de humo que corre los comandos de «Prueba rápida sin red» sobre la muestra.
+La integración continua (GitHub Actions) ejecuta esos tres comandos en cada *pull request* y en cada `push` a `main`,
+incluida una prueba de humo de «Prueba rápida sin red». Un segundo trabajo prueba las dos páginas publicadas con jsdom
+(`npm ci && npm run test:web`).
 
 ## Documentos
 
@@ -212,11 +184,12 @@ prueba de humo que corre los comandos de «Prueba rápida sin red» sobre la mue
 - [`docs/bitacora-cusco-erm2026.md`](docs/bitacora-cusco-erm2026.md): bitácora de la captura de Cusco.
 - [`docs/cierre-mejoras-erm2026.md`](docs/cierre-mejoras-erm2026.md): cierre de mejoras.
 - [`docs/segunda-eleccion-regional-erm2026.md`](docs/segunda-eleccion-regional-erm2026.md): descarga y página de la segunda elección regional, con su bitácora de comandos.
+- [`docs/dashboard.md`](docs/dashboard.md): cómo regenerar y publicar las páginas.
 
 ## Limitaciones
 
-- Los resultados son parciales y cambian con cada corte; las salidas 01 a 03 llegan hasta el 21 de octubre de 2026 y
-  la 04, hasta el 31 de octubre de 2026.
+- La primera elección es una foto parcial: las salidas 01 a 03 llegan hasta el 21 de octubre de 2026, la 04 hasta el
+  31 de octubre y su página hasta el 23 de noviembre.
 - Hay dos mapas: el de actas enviadas al JEE por distrito, solo para la provincia de Lima, y el nacional del primer
   lugar por región. Este último se construyó uniendo las provincias que publica ONPE por departamento (Lima se
   separa en región y Lima Metropolitana) y simplificando unos 550 m: sirve para figuras nacionales, no para medir
